@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Dependency-free structural checks for the review-only KDE target catalogue."""
+"""Schema and policy checks for the review-only KDE target catalogue."""
 import json
 import pathlib
 import unittest
+from jsonschema import Draft202012Validator
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / "config/schemas/kde-distro-targets.schema.json").read_text())
 CATALOGUE = json.loads((ROOT / "config/kde-distro-targets.json").read_text())
 
 class CatalogueTests(unittest.TestCase):
-    def test_schema_version_and_manual_review_gate(self):
-        self.assertEqual(SCHEMA["properties"]["schema_version"]["const"], "1.0.0")
-        self.assertIs(CATALOGUE["source_policy"]["manual_review_required"], True)
+    def test_schema_is_valid_and_catalogue_conforms(self):
+        Draft202012Validator.check_schema(SCHEMA)
+        Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(CATALOGUE)
 
-    def test_unique_stable_ids(self):
+    def test_manual_review_gate_and_unique_ids(self):
+        self.assertIs(CATALOGUE["source_policy"]["manual_review_required"], True)
         ids = [item["id"] for item in CATALOGUE["targets"]]
         self.assertEqual(len(ids), len(set(ids)))
 
@@ -22,11 +24,7 @@ class CatalogueTests(unittest.TestCase):
         items = {item["id"]: item for item in CATALOGUE["targets"]}
         self.assertEqual(set(items), expected)
         for item in items.values():
-            self.assertIn(item["qualification_state"], {"discovered", "candidate", "experimental", "supported", "deprecated", "unsupported"})
             self.assertNotEqual(item["qualification_state"], "supported")
-
-    def test_no_architecture_claim_without_evidence(self):
-        for item in CATALOGUE["targets"]:
             self.assertEqual(item["architectures"], [])
 
 if __name__ == "__main__":
