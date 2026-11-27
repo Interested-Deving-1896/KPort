@@ -38,6 +38,8 @@
 #   bash scripts/kport/kport-detect-cpu.sh --json     # prints JSON
 
 set -uo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/kport-output.sh"
 
 EXPORT_MODE=false
 JSON_MODE=false
@@ -80,11 +82,11 @@ detect_i686() {
   model=$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null \
     | sed 's/model name\s*:\s*//' | tr -s ' ' | head -c 80 || echo "Unknown i686")
 
-  echo "CPU_ARCH=\"i686\""
-  echo "CPU_TIER=\"${tier}\""
-  echo "CPU_FLAGS=\"${flags}\""
-  echo "CPU_CORES=\"${cores}\""
-  echo "CPU_MODEL=\"${model}\""
+  printf 'CPU_ARCH=%q\n' "i686"
+  printf 'CPU_TIER=%q\n' "$tier"
+  printf 'CPU_FLAGS=%q\n' "$flags"
+  printf 'CPU_CORES=%q\n' "$cores"
+  printf 'CPU_MODEL=%q\n' "$model"
 }
 
 # ── x86-64 detection ─────────────────────────────────────────────────────────
@@ -136,11 +138,11 @@ detect_x86_64() {
   model=$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null \
     | sed 's/model name\s*:\s*//' | tr -s ' ' | head -c 80 || echo "Unknown x86")
 
-  echo "CPU_ARCH=\"x86-64\""
-  echo "CPU_TIER=\"${tier}\""
-  echo "CPU_FLAGS=\"${flags}\""
-  echo "CPU_CORES=\"${cores}\""
-  echo "CPU_MODEL=\"${model}\""
+  printf 'CPU_ARCH=%q\n' "x86-64"
+  printf 'CPU_TIER=%q\n' "$tier"
+  printf 'CPU_FLAGS=%q\n' "$flags"
+  printf 'CPU_CORES=%q\n' "$cores"
+  printf 'CPU_MODEL=%q\n' "$model"
 }
 
 # ── aarch64 detection ─────────────────────────────────────────────────────────
@@ -188,11 +190,11 @@ detect_aarch64() {
   local cores
   cores=$(nproc 2>/dev/null || echo "1")
 
-  echo "CPU_ARCH=\"aarch64\""
-  echo "CPU_TIER=\"${tier}\""
-  echo "CPU_FLAGS=\"${flags}\""
-  echo "CPU_CORES=\"${cores}\""
-  echo "CPU_MODEL=\"${model}\""
+  printf 'CPU_ARCH=%q\n' "aarch64"
+  printf 'CPU_TIER=%q\n' "$tier"
+  printf 'CPU_FLAGS=%q\n' "$flags"
+  printf 'CPU_CORES=%q\n' "$cores"
+  printf 'CPU_MODEL=%q\n' "$model"
 }
 
 # ── riscv64 detection ─────────────────────────────────────────────────────────
@@ -244,11 +246,11 @@ detect_riscv64() {
   local cores
   cores=$(nproc 2>/dev/null || echo "1")
 
-  echo "CPU_ARCH=\"riscv64\""
-  echo "CPU_TIER=\"${tier}\""
-  echo "CPU_FLAGS=\"${flags}\""
-  echo "CPU_CORES=\"${cores}\""
-  echo "CPU_MODEL=\"${model}\""
+  printf 'CPU_ARCH=%q\n' "riscv64"
+  printf 'CPU_TIER=%q\n' "$tier"
+  printf 'CPU_FLAGS=%q\n' "$flags"
+  printf 'CPU_CORES=%q\n' "$cores"
+  printf 'CPU_MODEL=%q\n' "$model"
 }
 
 # ── Run detection ─────────────────────────────────────────────────────────────
@@ -266,11 +268,7 @@ case "$ARCH" in
     # but we report them as i686-baseline rather than unknown.
     raw_output=$(detect_i686) ;;
   *)
-    raw_output="CPU_ARCH=\"unknown\""$'\n'
-    raw_output+="CPU_TIER=\"unknown\""$'\n'
-    raw_output+="CPU_FLAGS=\"\""$'\n'
-    raw_output+="CPU_CORES=\"$(nproc 2>/dev/null || echo 1)\""$'\n'
-    raw_output+="CPU_MODEL=\"${ARCH}\""
+    printf -v raw_output 'CPU_ARCH=%q\nCPU_TIER=%q\nCPU_FLAGS=%q\nCPU_CORES=%q\nCPU_MODEL=%q' "unknown" "unknown" "" "$(nproc 2>/dev/null || echo 1)" "$ARCH"
     ;;
 esac
 
@@ -278,9 +276,9 @@ esac
 
 if [[ "$JSON_MODE" == "true" ]]; then
   eval "$raw_output"
-  printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}\n' \
-    "${CPU_ARCH:-unknown}" "${CPU_TIER}" "${CPU_FLAGS}" "${CPU_CORES}" \
-    "${CPU_MODEL//\"/\\\"}"
+  printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}\n' \\
+    "$(kport_json_escape "${CPU_ARCH:-unknown}")" "$(kport_json_escape "$CPU_TIER")" \\
+    "$(kport_json_escape "$CPU_FLAGS")" "$CPU_CORES" "$(kport_json_escape "$CPU_MODEL")"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
 else
