@@ -22,8 +22,10 @@ PY
 
 # Every public detector mode and the orchestrator must emit valid JSON.
 for detector in cpu gpu npu; do
-  bash "$ROOT/scripts/kport/kport-detect-${detector}.sh" --json |
+  echo "Validating ${detector} detector JSON output"
+  timeout 30s bash "$ROOT/scripts/kport/kport-detect-${detector}.sh" --json |
     python3 -c 'import json,sys; json.load(sys.stdin)'
 done
-bash "$ROOT/scripts/kport/kport-detect.sh" --json |
+echo "Validating orchestrator JSON output"
+timeout 60s bash "$ROOT/scripts/kport/kport-detect.sh" --json |
   python3 -c 'import json,sys; json.load(sys.stdin)'
