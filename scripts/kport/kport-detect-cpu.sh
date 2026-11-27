@@ -276,8 +276,8 @@ esac
 
 if [[ "$JSON_MODE" == "true" ]]; then
   eval "$raw_output"
-  printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}\n' \\
-    "$(kport_json_escape "${CPU_ARCH:-unknown}")" "$(kport_json_escape "$CPU_TIER")" \\
+  printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}\n' \
+    "$(kport_json_escape "${CPU_ARCH:-unknown}")" "$(kport_json_escape "$CPU_TIER")" \
     "$(kport_json_escape "$CPU_FLAGS")" "$CPU_CORES" "$(kport_json_escape "$CPU_MODEL")"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
