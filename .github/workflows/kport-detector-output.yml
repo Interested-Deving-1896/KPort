@@ -31,6 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Validate shell syntax
-        run: bash -n scripts/kport/kport-output.sh scripts/kport/kport-detect.sh scripts/kport/kport-detect-cpu.sh scripts/kport/kport-detect-gpu.sh scripts/kport/kport-detect-npu.sh
+        run: |
+          for script in scripts/kport/kport-output.sh scripts/kport/kport-detect.sh scripts/kport/kport-detect-cpu.sh scripts/kport/kport-detect-gpu.sh scripts/kport/kport-detect-npu.sh; do
+            bash -n "$script"
+          done
       - name: Test safe assignment and JSON output
         run: bash tests/kport/test-output-escaping.sh
