@@ -206,19 +206,19 @@ conf_content=$(build_conf)
 # ── Output ────────────────────────────────────────────────────────────────────
 
 if [[ "$JSON_MODE" == "true" ]]; then
-  cpu_json=$(printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}' \\
-    "$(kport_json_escape "${CPU_ARCH:-unknown}")" "$(kport_json_escape "$CPU_TIER")" \\
+  cpu_json=$(printf '{"cpu_arch":"%s","cpu_tier":"%s","cpu_flags":"%s","cpu_cores":%s,"cpu_model":"%s"}' \
+    "$(kport_json_escape "${CPU_ARCH:-unknown}")" "$(kport_json_escape "$CPU_TIER")" \
     "$(kport_json_escape "$CPU_FLAGS")" "$CPU_CORES" "$(kport_json_escape "$CPU_MODEL")")
-  gpu_json=$(printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}' \\
-    "$(kport_json_escape "$GPU_TIER")" "$(kport_json_escape "$GPU_VENDOR")" \\
+  gpu_json=$(printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}' \
+    "$(kport_json_escape "$GPU_TIER")" "$(kport_json_escape "$GPU_VENDOR")" \
     "$(kport_json_escape "$GPU_FLAGS")" "$(kport_json_escape "$GPU_MODEL")" "$GPU_VRAM_MB")
-  npu_json=$(printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}' \\
-    "$(kport_json_escape "$NPU_TIER")" "$(kport_json_escape "$NPU_FLAGS")" \\
+  npu_json=$(printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}' \
+    "$(kport_json_escape "$NPU_TIER")" "$(kport_json_escape "$NPU_FLAGS")" \
     "$(kport_json_escape "$NPU_MODEL")" "$NPU_TOPS")
-  printf '{\n  "cpu": %s,\n  "gpu": %s,\n  "npu": %s,\n  "use_flags": {\n    "vulkan": %s, "opengl": %s, "vaapi": %s, "vdpau": %s,\n    "cuda": %s, "rocm": %s, "opencl": %s, "npu": %s, "llm_local": %s\n  }\n}\n' \\
-    "$cpu_json" "$gpu_json" "$npu_json" \\
-    "${USE_VULKAN:-false}" "${USE_OPENGL:-true}" "${USE_VAAPI:-false}" \\
-    "${USE_VDPAU:-false}" "${USE_CUDA:-false}" "${USE_ROCM:-false}" \\
+  printf '{\n  "cpu": %s,\n  "gpu": %s,\n  "npu": %s,\n  "use_flags": {\n    "vulkan": %s, "opengl": %s, "vaapi": %s, "vdpau": %s,\n    "cuda": %s, "rocm": %s, "opencl": %s, "npu": %s, "llm_local": %s\n  }\n}\n' \
+    "$cpu_json" "$gpu_json" "$npu_json" \
+    "${USE_VULKAN:-false}" "${USE_OPENGL:-true}" "${USE_VAAPI:-false}" \
+    "${USE_VDPAU:-false}" "${USE_CUDA:-false}" "${USE_ROCM:-false}" \
     "${USE_OPENCL:-false}" "${USE_NPU:-false}" "${USE_LLM_LOCAL:-false}"
   exit 0
 fi
