@@ -33,6 +33,8 @@
 #   bash scripts/kport/kport-detect-npu.sh --json
 
 set -uo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/kport-output.sh"
 
 EXPORT_MODE=false
 JSON_MODE=false
@@ -356,14 +358,13 @@ NPU_FLAGS="${npu_flags[*]:-}"
 
 # ── Output ────────────────────────────────────────────────────────────────────
 
-raw_output="NPU_TIER=\"${NPU_TIER}\""$'\n'
-raw_output+="NPU_FLAGS=\"${NPU_FLAGS}\""$'\n'
-raw_output+="NPU_MODEL=\"${NPU_MODEL}\""$'\n'
-raw_output+="NPU_TOPS=\"${NPU_TOPS}\""
+printf -v raw_output 'NPU_TIER=%q\nNPU_FLAGS=%q\nNPU_MODEL=%q\nNPU_TOPS=%q' \\
+  "$NPU_TIER" "$NPU_FLAGS" "$NPU_MODEL" "$NPU_TOPS"
 
 if [[ "$JSON_MODE" == "true" ]]; then
-  printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}\n' \
-    "$NPU_TIER" "$NPU_FLAGS" "${NPU_MODEL//\"/\\\"}" "$NPU_TOPS"
+  printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}\n' \\
+    "$(kport_json_escape "$NPU_TIER")" "$(kport_json_escape "$NPU_FLAGS")" \\
+    "$(kport_json_escape "$NPU_MODEL")" "$NPU_TOPS"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
 else
