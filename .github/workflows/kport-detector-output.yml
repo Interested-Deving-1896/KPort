@@ -1,0 +1,36 @@
+name: KPort detector output safety
+
+on:
+  pull_request:
+    paths:
+      - scripts/kport/kport-output.sh
+      - scripts/kport/kport-detect.sh
+      - scripts/kport/kport-detect-cpu.sh
+      - scripts/kport/kport-detect-gpu.sh
+      - scripts/kport/kport-detect-npu.sh
+      - tests/kport/test-output-escaping.sh
+      - .github/workflows/kport-detector-output.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/kport/kport-output.sh
+      - scripts/kport/kport-detect.sh
+      - scripts/kport/kport-detect-cpu.sh
+      - scripts/kport/kport-detect-gpu.sh
+      - scripts/kport/kport-detect-npu.sh
+      - tests/kport/test-output-escaping.sh
+      - .github/workflows/kport-detector-output.yml
+
+permissions:
+  contents: read
+
+jobs:
+  detector-output:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate shell syntax
+        run: bash -n scripts/kport/kport-output.sh scripts/kport/kport-detect.sh scripts/kport/kport-detect-cpu.sh scripts/kport/kport-detect-gpu.sh scripts/kport/kport-detect-npu.sh
+      - name: Test safe assignment and JSON output
+        run: bash tests/kport/test-output-escaping.sh
