@@ -44,6 +44,8 @@
 #   bash scripts/kport/kport-detect-gpu.sh --json
 
 set -uo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/kport-output.sh"
 
 EXPORT_MODE=false
 JSON_MODE=false
@@ -511,16 +513,14 @@ detect_capability_flags
 
 # ── Output ────────────────────────────────────────────────────────────────────
 
-raw_output="GPU_TIER=\"${GPU_TIER}\""$'\n'
-raw_output+="GPU_VENDOR=\"${GPU_VENDOR}\""$'\n'
-raw_output+="GPU_FLAGS=\"${GPU_FLAGS}\""$'\n'
-raw_output+="GPU_MODEL=\"${GPU_MODEL}\""$'\n'
-raw_output+="GPU_VRAM_MB=\"${GPU_VRAM_MB}\""
+printf -v raw_output 'GPU_TIER=%q\nGPU_VENDOR=%q\nGPU_FLAGS=%q\nGPU_MODEL=%q\nGPU_VRAM_MB=%q' \\
+  "$GPU_TIER" "$GPU_VENDOR" "$GPU_FLAGS" "$GPU_MODEL" "$GPU_VRAM_MB"
 
 if [[ "$JSON_MODE" == "true" ]]; then
   eval "$raw_output"
-  printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}\n' \
-    "$GPU_TIER" "$GPU_VENDOR" "$GPU_FLAGS" "${GPU_MODEL//\"/\\\"}" "$GPU_VRAM_MB"
+  printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}\n' \\
+    "$(kport_json_escape "$GPU_TIER")" "$(kport_json_escape "$GPU_VENDOR")" \\
+    "$(kport_json_escape "$GPU_FLAGS")" "$(kport_json_escape "$GPU_MODEL")" "$GPU_VRAM_MB"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
 else
