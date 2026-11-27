@@ -358,12 +358,12 @@ NPU_FLAGS="${npu_flags[*]:-}"
 
 # ── Output ────────────────────────────────────────────────────────────────────
 
-printf -v raw_output 'NPU_TIER=%q\nNPU_FLAGS=%q\nNPU_MODEL=%q\nNPU_TOPS=%q' \\
+printf -v raw_output 'NPU_TIER=%q\nNPU_FLAGS=%q\nNPU_MODEL=%q\nNPU_TOPS=%q' \
   "$NPU_TIER" "$NPU_FLAGS" "$NPU_MODEL" "$NPU_TOPS"
 
 if [[ "$JSON_MODE" == "true" ]]; then
-  printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}\n' \\
-    "$(kport_json_escape "$NPU_TIER")" "$(kport_json_escape "$NPU_FLAGS")" \\
+  printf '{"npu_tier":"%s","npu_flags":"%s","npu_model":"%s","npu_tops":%s}\n' \
+    "$(kport_json_escape "$NPU_TIER")" "$(kport_json_escape "$NPU_FLAGS")" \
     "$(kport_json_escape "$NPU_MODEL")" "$NPU_TOPS"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
