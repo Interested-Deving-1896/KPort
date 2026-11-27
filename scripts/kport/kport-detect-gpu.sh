@@ -513,13 +513,13 @@ detect_capability_flags
 
 # ── Output ────────────────────────────────────────────────────────────────────
 
-printf -v raw_output 'GPU_TIER=%q\nGPU_VENDOR=%q\nGPU_FLAGS=%q\nGPU_MODEL=%q\nGPU_VRAM_MB=%q' \\
+printf -v raw_output 'GPU_TIER=%q\nGPU_VENDOR=%q\nGPU_FLAGS=%q\nGPU_MODEL=%q\nGPU_VRAM_MB=%q' \
   "$GPU_TIER" "$GPU_VENDOR" "$GPU_FLAGS" "$GPU_MODEL" "$GPU_VRAM_MB"
 
 if [[ "$JSON_MODE" == "true" ]]; then
   eval "$raw_output"
-  printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}\n' \\
-    "$(kport_json_escape "$GPU_TIER")" "$(kport_json_escape "$GPU_VENDOR")" \\
+  printf '{"gpu_tier":"%s","gpu_vendor":"%s","gpu_flags":"%s","gpu_model":"%s","gpu_vram_mb":%s}\n' \
+    "$(kport_json_escape "$GPU_TIER")" "$(kport_json_escape "$GPU_VENDOR")" \
     "$(kport_json_escape "$GPU_FLAGS")" "$(kport_json_escape "$GPU_MODEL")" "$GPU_VRAM_MB"
 elif [[ "$EXPORT_MODE" == "true" ]]; then
   echo "$raw_output" | sed 's/^/export /'
