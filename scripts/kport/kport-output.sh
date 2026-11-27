@@ -11,13 +11,13 @@ kport_json_escape() {
   for ((i = 0; i < ${#input}; i++)); do
     char=${input:i:1}
     case "$char" in
-      '"') output+='\\"' ;;
-      '\\') output+='\\\\' ;;
-      $'\\b') output+='\\b' ;;
-      $'\\f') output+='\\f' ;;
-      $'\\n') output+='\\n' ;;
-      $'\\r') output+='\\r' ;;
-      $'\\t') output+='\\t' ;;
+      '"') output+='\"' ;;
+      '\') output+='\\' ;;
+      $'\b') output+='\b' ;;
+      $'\f') output+='\f' ;;
+      $'\n') output+='\n' ;;
+      $'\r') output+='\r' ;;
+      $'\t') output+='\t' ;;
       *)
         printf -v code '%d' "'$char"
         if ((code < 32)); then
