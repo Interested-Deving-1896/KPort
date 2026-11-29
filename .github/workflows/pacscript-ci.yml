@@ -23,6 +23,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/test_alpine_apk_index.py'
   workflow_dispatch:
 
 concurrency:
