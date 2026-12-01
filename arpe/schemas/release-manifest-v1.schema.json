@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/arpe/schemas/release-manifest-v1.schema.json",
+  "title": "KPort ARPE Release Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "engine",
+    "package",
+    "source_url",
+    "requested_revision",
+    "resolved_commit",
+    "namespace_path",
+    "files"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "engine": { "const": "KPort ARPE" },
+    "package": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._+-]+$"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https|ssh|file)://"
+    },
+    "requested_revision": { "type": "string", "minLength": 1 },
+    "resolved_commit": {
+      "type": "string",
+      "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+    },
+    "namespace_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$)).+$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    }
+  }
+}
