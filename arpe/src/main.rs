@@ -289,8 +289,14 @@ fn import_source(
         ],
         None,
     )?;
+    // Fetch the requested ref explicitly: --no-tags keeps the clone lean, but
+    // must not prevent callers from selecting a tag or non-default branch.
     git(
-        ["checkout", "--quiet", "--detach", &revision],
+        ["fetch", "--quiet", "--no-tags", "origin", &revision],
+        Some(&checkout_path),
+    )?;
+    git(
+        ["checkout", "--quiet", "--detach", "FETCH_HEAD"],
         Some(&checkout_path),
     )?;
     let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?
