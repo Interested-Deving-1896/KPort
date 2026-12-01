@@ -21,8 +21,8 @@ KPort participates in the Liqxanmod / Liquorix / XanMod and BDFS stack as the ta
 ## Data flow
 
 1. A versioned target profile identifies the intended machine and OS: architecture, ABI, endianness, word size, CPU baseline, libc, distribution/release, initramfs implementation, package ecosystem and relevant hardware capabilities.
-2. KPort validates the target profile against the shared FSA–BDFS–KPort architecture/hardware evidence contract. It emits a deterministic plan and a typed kernel-build request; it does not execute Kbuild.
-3. LKF validates the request and executes Kbuild using explicit source and output trees, ARCH, compiler/toolchain, CROSS_COMPILE or LLVM configuration, kernel configuration and pinned inputs. Its KPort-facing strict module mode is being added in [LKF PR #13](https://github.com/Interested-Deving-1896/lkf/pull/13): `--require-explicit` rejects implicit host KDIR/ARCH/compiler/source defaults and forbids installation.
+2. KPort validates the target profile and emits a deterministic plan-only JSON record. A typed KPort-to-LKF external-module request schema defines the future handoff shape, but the current planner does not yet produce or dispatch a runnable request.
+3. LKF's KPort-facing strict module mode is implemented in [LKF PR #13](https://github.com/Interested-Deving-1896/lkf/pull/13): `--require-explicit` rejects implicit host KDIR/ARCH/compiler/source defaults and forbids installation. It remains an external-module Kbuild interface; the current KPort planner does not dispatch it.
 4. LKF emits kernel/module artifacts and build metadata. The manifest records source commit, patch/config/toolchain digests, kernel release, architecture, ABI, headers and Module.symvers identity, artifact hashes, module vermagic, signing state and build provenance.
 5. KPort qualifies target-specific kernel-adjacent packages (for example firmware, graphics/compute userspace, headers and initramfs dependencies) against the exact kernel and distribution tuple. Package build success is not driver or runtime proof.
 6. BDFS verifies the manifests and stages compatible artifacts into a disposable BDFS RootFS or image workspace. BTRFS writable staging/snapshots and DwarFS archival/lower layers retain immutable artifact identity and provenance.
@@ -84,9 +84,9 @@ CI and ordinary pull-request workflows must not install a kernel on the runner, 
 
 ## Delivery milestones
 
-1. **Contract:** versioned profile schema, schema negotiation and positive/negative fixtures.
-2. **Plan:** deterministic, offline KPort plan-only command/report; no host mutation or build execution.
-3. **Handoff:** typed KPort-to-LKF request/response contract and mock tests.
+1. **Contract — implemented in this branch:** versioned profile schema, four planning-only architecture fixtures, positive/negative contract tests and focused CI.
+2. **Plan — implemented in this branch:** deterministic offline `kport kernel-plan PROFILE.json` command; emits a plan-only record and never builds, dispatches or mutates the host.
+3. **Handoff contract — schema defined:** typed KPort-to-LKF external-module request schema requires explicit target/KDIR/source/toolchain/provenance fields and `install: false`; request production, LKF parsing and mock round-trip tests remain outstanding.
 4. **Build proof:** LKF fixture proves explicit target architecture, toolchain and source/output paths are used.
 5. **Package proof:** KPort validates kernel-adjacent package metadata and exact kernel/ABI compatibility.
 6. **BDFS proof:** manifest verification and disposable RootFS staging, including mismatch and tamper rejection.
