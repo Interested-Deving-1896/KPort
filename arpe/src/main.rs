@@ -29,7 +29,7 @@ enum Commands {
         /// Path to an already-mounted BDFS blended namespace. ARPE never mounts filesystems itself.
         #[arg(long)]
         namespace_root: PathBuf,
-        /// Relative path below the namespace root; defaults to packages/<package>.
+        /// Relative path below the namespace root; defaults to packages/<package>/<resolved-commit>.
         #[arg(long)]
         namespace_path: Option<PathBuf>,
     },
@@ -206,13 +206,29 @@ fn import_source(
         return Err("revision must be a non-empty Git ref or commit and must not begin with '-'".into());
     }
     let source_url = validate_source_url(source)?;
-    let relative = namespace_path.map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("packages").join(package));
-    validate_relative_path(&relative)?;
+    let requested_namespace_path = namespace_path.map(Path::to_path_buf);
+    if let Some(path) = requested_namespace_path.as_deref() {
+        validate_relative_path(path)?;
+    }
 
     if !namespace_root.is_dir() {
         return Err("namespace root must already exist and be a mounted, writable BDFS blended namespace; ARPE will not create or mount it".into());
     }
     let root = fs::canonicalize(namespace_root).map_err(|e| format!("cannot resolve namespace root: {e}"))?;
+
+    let checkout = Builder::new().prefix("arpe-source-").tempdir().map_err(|e| e.to_string())?;
+    let checkout_path = checkout.path().join("repo");
+    git(["clone", "--quiet", "--no-tags", "--filter=blob:none", "--no-checkout", "--", &source_url, checkout_path.to_str().ok_or("invalid checkout path")?], None)?;
+    git(["checkout", "--quiet", "--detach", &revision], Some(&checkout_path))?;
+    let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?.trim().to_string();
+    if resolved_commit.len() != 40 || !resolved_commit.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("Git did not return a full commit object ID".into());
+    }
+
+    // Immutable, version-addressed releases may coexist without replacing one another.
+    let relative = requested_namespace_path
+        .unwrap_or_else(|| PathBuf::from("packages").join(package).join(&resolved_commit));
+    validate_relative_path(&relative)?;
     let final_dir = root.join(&relative);
     if final_dir.exists() {
         return Err(format!("destination already exists: {}; refusing to overwrite a published release", final_dir.display()));
@@ -223,15 +239,6 @@ fn import_source(
         if !parent_real.starts_with(&root) {
             return Err("namespace destination escapes the mounted namespace root".into());
         }
-    }
-
-    let checkout = Builder::new().prefix("arpe-source-").tempdir().map_err(|e| e.to_string())?;
-    let checkout_path = checkout.path().join("repo");
-    git(["clone", "--quiet", "--no-tags", "--filter=blob:none", "--no-checkout", "--", &source_url, checkout_path.to_str().ok_or("invalid checkout path")?], None)?;
-    git(["checkout", "--quiet", "--detach", &revision], Some(&checkout_path))?;
-    let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?.trim().to_string();
-    if resolved_commit.len() != 40 || !resolved_commit.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err("Git did not return a full commit object ID".into());
     }
 
     let files = collect_files(&checkout_path, false)?;
