@@ -1,0 +1,40 @@
+name: Kernel target profile fixtures
+
+on:
+  pull_request:
+    paths:
+      - "schemas/kernel-target-profile.schema.json"
+      - "tests/fixtures/kernel-target-profile/**"
+      - "tests/test_kernel_target_profile.py"
+      - ".github/workflows/kernel-target-profile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "schemas/kernel-target-profile.schema.json"
+      - "tests/fixtures/kernel-target-profile/**"
+      - "tests/test_kernel_target_profile.py"
+      - ".github/workflows/kernel-target-profile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  profile-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse schema and fixture JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          json.loads(Path("schemas/kernel-target-profile.schema.json").read_text())
+          for path in sorted(Path("tests/fixtures/kernel-target-profile").glob("*.json")):
+              json.loads(path.read_text())
+              print(f"valid JSON: {path}")
+          PY
+      - name: Run fail-closed profile contract tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
