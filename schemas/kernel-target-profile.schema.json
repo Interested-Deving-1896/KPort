@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/schemas/kernel-target-profile.schema.json",
+  "title": "KPort Linux Kernel Target Profile",
+  "description": "A target-scoped planning contract. A valid profile is not evidence that a kernel was built, booted, or hardware-tested.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "build_host", "target", "kernel", "toolchain", "qualification"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "build_host": { "$ref": "#/$defs/platform" },
+    "target": {
+      "allOf": [
+        { "$ref": "#/$defs/platform" },
+        {
+          "type": "object",
+          "required": ["kernel_arch", "package_arch", "target_triple", "abi", "endianness", "word_size_bits", "cpu_baseline"],
+          "properties": {
+            "kernel_arch": { "enum": ["x86", "arm", "arm64", "riscv", "loongarch", "powerpc", "s390", "unknown"] },
+            "package_arch": { "type": "string", "minLength": 1 },
+            "target_triple": { "type": "string", "minLength": 1 },
+            "abi": { "type": "string", "minLength": 1 },
+            "endianness": { "enum": ["little", "big", "unknown"] },
+            "word_size_bits": { "enum": [32, 64, "unknown"] },
+            "cpu_baseline": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        }
+      ]
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_lane", "source_repository", "source_commit", "config_digest"],
+      "properties": {
+        "product_lane": { "enum": ["liqxanmod", "liquorix", "xanmod", "other"] },
+        "source_repository": { "type": "string", "format": "uri" },
+        "source_commit": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
+        "patchset_digest": { "type": ["string", "null"], "pattern": "^(sha256:)?[0-9a-f]{64}$" },
+        "config_digest": { "type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$" },
+        "source_tree": { "type": ["string", "null"] },
+        "output_tree": { "type": ["string", "null"] },
+        "kernel_release": { "type": ["string", "null"] },
+        "headers_digest": { "type": ["string", "null"], "pattern": "^(sha256:)?[0-9a-f]{64}$" },
+        "module_symvers_digest": { "type": ["string", "null"], "pattern": "^(sha256:)?[0-9a-f]{64}$" }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compiler", "linker", "toolchain_digest"],
+      "properties": {
+        "compiler": { "type": "string", "minLength": 1 },
+        "linker": { "type": "string", "minLength": 1 },
+        "binutils_or_llvm": { "type": ["string", "null"] },
+        "cross_compile_prefix": { "type": ["string", "null"] },
+        "llvm": { "type": "boolean" },
+        "sysroot": { "type": ["string", "null"] },
+        "sysroot_digest": { "type": ["string", "null"], "pattern": "^(sha256:)?[0-9a-f]{64}$" },
+        "toolchain_digest": { "type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "feature", "state", "evidence"],
+        "properties": {
+          "component": { "enum": ["cpu", "gpu", "npu", "firmware", "driver", "other"] },
+          "feature": { "type": "string", "minLength": 1 },
+          "state": { "enum": ["unknown", "observed", "detected", "build-target-supported", "cross-build-validated", "native-runtime-tested", "driver-validated", "verified-supported", "unsupported"] },
+          "evidence": { "type": ["string", "null"] },
+          "observed_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidence"],
+      "properties": {
+        "state": { "enum": ["planning-only", "build-validated", "module-abi-validated", "package-validated", "initramfs-tested", "vm-boot-tested", "hardware-tested", "verified-supported", "unsupported", "unknown"] },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "distribution": { "type": ["string", "null"] },
+        "distribution_release": { "type": ["string", "null"] },
+        "libc": { "type": ["string", "null"] },
+        "initramfs": { "type": ["string", "null"] },
+        "package_ecosystem": { "type": ["string", "null"] },
+        "known_limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architecture"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "distribution": { "type": ["string", "null"] },
+        "release": { "type": ["string", "null"] },
+        "kernel": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
