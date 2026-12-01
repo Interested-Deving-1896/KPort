@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "debian-i386-baseline",
+  "build_host": {
+    "os": "linux",
+    "architecture": "x86_64",
+    "distribution": "ubuntu",
+    "release": "24.04",
+    "kernel": "runner-kernel"
+  },
+  "target": {
+    "os": "linux",
+    "architecture": "i386",
+    "distribution": "debian",
+    "release": "trixie",
+    "kernel": "linux",
+    "kernel_arch": "x86",
+    "package_arch": "i386",
+    "target_triple": "i686-unknown-linux-gnu",
+    "abi": "gnu",
+    "endianness": "little",
+    "word_size_bits": 32,
+    "cpu_baseline": [
+      "i686"
+    ]
+  },
+  "kernel": {
+    "product_lane": "liqxanmod",
+    "source_repository": "https://github.com/Interested-Deving-1896/liqxanmod",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567",
+    "patchset_digest": null,
+    "config_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_tree": null,
+    "output_tree": null,
+    "kernel_release": null,
+    "headers_digest": null,
+    "module_symvers_digest": null
+  },
+  "toolchain": {
+    "compiler": "gcc (fixture)",
+    "linker": "ld (fixture)",
+    "binutils_or_llvm": "binutils (fixture)",
+    "cross_compile_prefix": null,
+    "llvm": false,
+    "sysroot": null,
+    "sysroot_digest": null,
+    "toolchain_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "capabilities": [],
+  "qualification": {
+    "state": "planning-only",
+    "evidence": [],
+    "distribution": "Debian",
+    "distribution_release": "trixie",
+    "libc": "glibc",
+    "initramfs": "initramfs-tools",
+    "package_ecosystem": "deb",
+    "known_limitations": [
+      "Fixture only; no build or runtime support asserted."
+    ]
+  }
+}\n
