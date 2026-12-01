@@ -184,6 +184,16 @@ fn collect_files(root: &Path, exclude_release_manifest: bool) -> Result<Vec<File
             .map_err(|e| format!("cannot open {}: {e}", relative.display()))?;
         let mut hasher = Sha256::new();
         let mut buffer = [0u8; 64 * 1024];
+        let prefix_len = file
+            .read(&mut buffer)
+            .map_err(|e| format!("cannot read {}: {e}", relative.display()))?;
+        if buffer[..prefix_len].starts_with(b"version https://git-lfs.github.com/spec/v1") {
+            return Err(format!(
+                "source contains an unresolved Git LFS pointer at {}; LFS object materialization is not supported in ARPE v1",
+                relative.display()
+            ));
+        }
+        hasher.update(&buffer[..prefix_len]);
         loop {
             let count = file
                 .read(&mut buffer)
@@ -299,6 +309,13 @@ fn import_source(
         ["checkout", "--quiet", "--detach", "FETCH_HEAD"],
         Some(&checkout_path),
     )?;
+    let tree = git(
+        ["ls-tree", "-r", "--full-tree", "HEAD"],
+        Some(&checkout_path),
+    )?;
+    if tree.lines().any(|line| line.starts_with("160000 commit ")) {
+        return Err("source contains Git submodules; recursive submodule acquisition and per-submodule provenance are not supported in ARPE v1".into());
+    }
     let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?
         .trim()
         .to_string();
@@ -472,6 +489,7 @@ fn imports_local_git_source_into_versioned_namespace() {
     fs::write(source_dir.join("payload.txt"), "fixture release").unwrap();
     git(["add", "payload.txt"], Some(&source_dir)).unwrap();
     git(["commit", "--quiet", "-m", "fixture"], Some(&source_dir)).unwrap();
+    git(["tag", "v1.0.0"], Some(&source_dir)).unwrap();
 
     let source_url = url::Url::from_directory_path(&source_dir)
         .unwrap()
@@ -480,7 +498,7 @@ fn imports_local_git_source_into_versioned_namespace() {
         .unwrap()
         .trim()
         .to_string();
-    import_source(&source_url, "HEAD", "fixture", &namespace, None).unwrap();
+    import_source(&source_url, "v1.0.0", "fixture", &namespace, None).unwrap();
 
     let release_dir = namespace.join("packages").join("fixture").join(commit);
     assert!(release_dir.join("payload.txt").is_file());
