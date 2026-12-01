@@ -1,0 +1,67 @@
+# KPort ARPE — Agnostic Release Pipeline Engine
+
+ARPE is KPort's provider-neutral release orchestration path:
+
+`Git source → Rust processing and verification → BDFS blended namespace`
+
+It is an additive engine. It does not replace Pacstall, KDE Neon source discovery, target-specific package backends, or KPort's existing package definitions.
+
+## Current implementation boundary
+
+The first implementation imports a pinned Git revision, checks out the exact commit, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` provenance/integrity manifest, and atomically stages the release below an already-mounted BDFS blended namespace.
+
+The BDFS destination is a filesystem namespace, not a package registry API. ARPE writes through the mounted namespace as an ordinary filesystem client. It does **not** mount BDFS, load kernel modules, run privileged commands, publish to external package repositories, sign artifacts, or claim target-specific packages are buildable. Those remain separate, capability-gated integrations.
+
+## Build
+
+Requirements: Rust/Cargo (stable) and Git.
+
+```sh
+cd arpe
+cargo fmt --check
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo build --release
+```
+
+## Import a source release
+
+The namespace root must already be mounted and writable by the invoking user. Credentials should be supplied through the normal Git credential helper or SSH agent; never put tokens in source URLs.
+
+```sh
+arpe import \
+  --source https://github.com/KDE/karchive.git \
+  --revision <tag-or-commit> \
+  --package kf6-karchive \
+  --namespace-root /mnt/bdfs-blend
+```
+
+The default destination is `packages/<package>`. Supply `--namespace-path` to select another clean relative path below the namespace root. Existing destinations are never overwritten.
+
+## Verify an exported release
+
+```sh
+arpe verify --release-dir /mnt/bdfs-blend/packages/kf6-karchive
+```
+
+Verification recomputes every regular-file hash and rejects missing, changed, or additional files.
+
+## Safety and semantics
+
+- GitHub, GitLab, and other Git servers are accessed through Git itself; ARPE does not assume a provider-specific API.
+- HTTPS, SSH URL form (`ssh://`), and local `file://` sources are accepted. URL-embedded credentials are rejected.
+- The requested ref is detached at an exact commit; the resolved commit ID is recorded.
+- Symlinks and special filesystem entries are rejected in this initial export profile rather than silently dereferenced.
+- Package identifiers and namespace-relative paths are validated; path traversal and overwriting an existing release are refused.
+- A failed import never promotes a partial staging tree.
+- The manifest records source, requested revision, resolved commit, namespace path, and file hashes. It is an integrity/provenance record, not a signed attestation or SBOM.
+
+## Roadmap / extension points
+
+1. Add provider capability adapters without changing the Git-source contract.
+2. Add package-backend adapters (Pacstall, Debian, APK/cports, FreeBSD ports, Craft, Android, Windows/ReactOS) behind explicit target capabilities.
+3. Add package metadata, license and SBOM collection, build/toolchain provenance, signatures and attestations.
+4. Add a BDFS capability handshake and optional BDFS CLI/daemon adapter. Keep filesystem staging as the portable baseline.
+5. Add promotion policies and publication adapters only in protected trusted release workflows.
+
+Unsupported operations must return an explicit unsupported result; source import must never be mistaken for a successful target build or package publication.
