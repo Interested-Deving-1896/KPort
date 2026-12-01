@@ -1,0 +1,507 @@
+use clap::{Parser, Subcommand};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    io::Read,
+    path::{Component, Path, PathBuf},
+    process::{Command, Stdio},
+};
+use tempfile::Builder;
+use walkdir::WalkDir;
+
+#[derive(Parser)]
+#[command(name = "arpe", version, about = "Agnostic Release Pipeline Engine")]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Fetch a Git source, verify its checkout, and stage it into a mounted BDFS blend namespace.
+    Import {
+        #[arg(long)]
+        source: String,
+        #[arg(long, default_value = "HEAD")]
+        revision: String,
+        #[arg(long)]
+        package: String,
+        /// Path to an already-mounted BDFS blended namespace. ARPE never mounts filesystems itself.
+        #[arg(long)]
+        namespace_root: PathBuf,
+        /// Relative path below the namespace root; defaults to packages/<package>/<resolved-commit>.
+        #[arg(long)]
+        namespace_path: Option<PathBuf>,
+    },
+    /// Verify file hashes and source metadata in an existing ARPE release manifest.
+    Verify {
+        #[arg(long)]
+        release_dir: PathBuf,
+    },
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct ReleaseManifest {
+    schema_version: u32,
+    engine: String,
+    package: String,
+    source_url: String,
+    requested_revision: String,
+    resolved_commit: String,
+    namespace_path: String,
+    files: Vec<FileRecord>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct FileRecord {
+    path: String,
+    size: u64,
+    sha256: String,
+}
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("arpe: error: {error}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<(), String> {
+    match Cli::parse().command {
+        Commands::Import {
+            source,
+            revision,
+            package,
+            namespace_root,
+            namespace_path,
+        } => import_source(
+            &source,
+            &revision,
+            &package,
+            &namespace_root,
+            namespace_path.as_deref(),
+        ),
+        Commands::Verify { release_dir } => verify_release(&release_dir),
+    }
+}
+
+fn valid_identifier(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 128
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '+'))
+        && value != "."
+        && value != ".."
+}
+
+fn validate_relative_path(path: &Path) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Err("namespace path must not be empty".into());
+    }
+    for component in path.components() {
+        match component {
+            Component::Normal(_) => {}
+            _ => return Err("namespace path must be a clean relative path without '.', '..', or root components".into()),
+        }
+    }
+    Ok(())
+}
+
+fn validate_source_url(source: &str) -> Result<String, String> {
+    let parsed = url::Url::parse(source).map_err(|_| {
+        "source must be an absolute HTTPS, SSH, or file URL (use ssh:// form for SSH)".to_string()
+    })?;
+    if !matches!(parsed.scheme(), "https" | "ssh" | "file") {
+        return Err("only https, ssh, and file Git source URLs are supported".into());
+    }
+    if parsed.password().is_some() || (parsed.scheme() != "ssh" && !parsed.username().is_empty()) {
+        return Err("credentials must not be embedded in source URLs; use Git credential helpers or SSH agents".into());
+    }
+    if parsed.query().is_some() || parsed.fragment().is_some() {
+        return Err("source URLs must not contain query strings or fragments".into());
+    }
+    Ok(parsed.to_string())
+}
+
+fn git<I, S>(args: I, cwd: Option<&Path>) -> Result<String, String>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<std::ffi::OsStr>,
+{
+    let mut command = Command::new("git");
+    command
+        .args(args)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(path) = cwd {
+        command.current_dir(path);
+    }
+    let output = command
+        .output()
+        .map_err(|e| format!("could not execute git: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "git command failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    String::from_utf8(output.stdout).map_err(|e| format!("git returned non-UTF-8 output: {e}"))
+}
+
+fn collect_files(root: &Path, exclude_release_manifest: bool) -> Result<Vec<FileRecord>, String> {
+    let mut files = Vec::new();
+    for entry in WalkDir::new(root).follow_links(false).sort_by_file_name() {
+        let entry = entry.map_err(|e| format!("cannot walk source tree: {e}"))?;
+        if entry.path() == root {
+            continue;
+        }
+        let relative = entry.path().strip_prefix(root).map_err(|e| e.to_string())?;
+        if relative.components().any(|c| c.as_os_str() == ".git")
+            || (exclude_release_manifest && relative == Path::new("arpe-release.json"))
+        {
+            continue;
+        }
+        let metadata = fs::symlink_metadata(entry.path())
+            .map_err(|e| format!("cannot inspect {}: {e}", relative.display()))?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!(
+                "source contains symlink {}; refusing an ambiguous namespace export",
+                relative.display()
+            ));
+        }
+        if metadata.is_dir() {
+            continue;
+        }
+        if !metadata.is_file() {
+            return Err(format!(
+                "source contains unsupported filesystem entry {}",
+                relative.display()
+            ));
+        }
+        let mut file = fs::File::open(entry.path())
+            .map_err(|e| format!("cannot open {}: {e}", relative.display()))?;
+        let mut hasher = Sha256::new();
+        let mut buffer = [0u8; 64 * 1024];
+        let prefix_len = file
+            .read(&mut buffer)
+            .map_err(|e| format!("cannot read {}: {e}", relative.display()))?;
+        if buffer[..prefix_len].starts_with(b"version https://git-lfs.github.com/spec/v1") {
+            return Err(format!(
+                "source contains an unresolved Git LFS pointer at {}; LFS object materialization is not supported in ARPE v1",
+                relative.display()
+            ));
+        }
+        hasher.update(&buffer[..prefix_len]);
+        loop {
+            let count = file
+                .read(&mut buffer)
+                .map_err(|e| format!("cannot hash {}: {e}", relative.display()))?;
+            if count == 0 {
+                break;
+            }
+            hasher.update(&buffer[..count]);
+        }
+        let digest = format!("{:x}", hasher.finalize());
+        files.push(FileRecord {
+            path: relative.to_string_lossy().replace('\\', "/"),
+            size: metadata.len(),
+            sha256: digest,
+        });
+    }
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(files)
+}
+
+fn copy_tree(source: &Path, destination: &Path) -> Result<(), String> {
+    for entry in WalkDir::new(source).follow_links(false).sort_by_file_name() {
+        let entry = entry.map_err(|e| format!("cannot walk checked-out source: {e}"))?;
+        if entry.path() == source {
+            continue;
+        }
+        let relative = entry
+            .path()
+            .strip_prefix(source)
+            .map_err(|e| e.to_string())?;
+        if relative.components().any(|c| c.as_os_str() == ".git") {
+            continue;
+        }
+        let metadata = fs::symlink_metadata(entry.path()).map_err(|e| e.to_string())?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!(
+                "source contains symlink {}; export rejected",
+                relative.display()
+            ));
+        }
+        let target = destination.join(relative);
+        if metadata.is_dir() {
+            fs::create_dir_all(&target)
+                .map_err(|e| format!("cannot create {}: {e}", target.display()))?;
+        } else if metadata.is_file() {
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            fs::copy(entry.path(), &target)
+                .map_err(|e| format!("cannot copy {}: {e}", relative.display()))?;
+        } else {
+            return Err(format!("unsupported source entry {}", relative.display()));
+        }
+    }
+    Ok(())
+}
+
+fn import_source(
+    source: &str,
+    revision: &str,
+    package: &str,
+    namespace_root: &Path,
+    namespace_path: Option<&Path>,
+) -> Result<(), String> {
+    if !valid_identifier(package) {
+        return Err(
+            "package identifier may contain only ASCII letters, digits, '.', '+', '_' or '-'"
+                .into(),
+        );
+    }
+    if revision.is_empty() || revision.starts_with('-') || revision.chars().any(char::is_control) {
+        return Err(
+            "revision must be a non-empty Git ref or commit and must not begin with '-'".into(),
+        );
+    }
+    let source_url = validate_source_url(source)?;
+    let requested_namespace_path = namespace_path.map(Path::to_path_buf);
+    if let Some(path) = requested_namespace_path.as_deref() {
+        validate_relative_path(path)?;
+    }
+
+    if !namespace_root.is_dir() {
+        return Err("namespace root must already exist and be a mounted, writable BDFS blended namespace; ARPE will not create or mount it".into());
+    }
+    let root = fs::canonicalize(namespace_root)
+        .map_err(|e| format!("cannot resolve namespace root: {e}"))?;
+
+    let checkout = Builder::new()
+        .prefix("arpe-source-")
+        .tempdir()
+        .map_err(|e| e.to_string())?;
+    let checkout_path = checkout.path().join("repo");
+    git(
+        [
+            "clone",
+            "--quiet",
+            "--no-tags",
+            "--filter=blob:none",
+            "--no-checkout",
+            "--",
+            &source_url,
+            checkout_path.to_str().ok_or("invalid checkout path")?,
+        ],
+        None,
+    )?;
+    // Fetch the requested ref explicitly: --no-tags keeps the clone lean, but
+    // must not prevent callers from selecting a tag or non-default branch.
+    git(
+        ["fetch", "--quiet", "--no-tags", "origin", revision],
+        Some(&checkout_path),
+    )?;
+    git(
+        ["checkout", "--quiet", "--detach", "FETCH_HEAD"],
+        Some(&checkout_path),
+    )?;
+    let tree = git(
+        ["ls-tree", "-r", "--full-tree", "HEAD"],
+        Some(&checkout_path),
+    )?;
+    if tree.lines().any(|line| line.starts_with("160000 commit ")) {
+        return Err("source contains Git submodules; recursive submodule acquisition and per-submodule provenance are not supported in ARPE v1".into());
+    }
+    let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?
+        .trim()
+        .to_string();
+    if !matches!(resolved_commit.len(), 40 | 64)
+        || !resolved_commit.chars().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err("Git did not return a full commit object ID".into());
+    }
+
+    // Immutable, version-addressed releases may coexist without replacing one another.
+    let relative = requested_namespace_path.unwrap_or_else(|| {
+        PathBuf::from("packages")
+            .join(package)
+            .join(&resolved_commit)
+    });
+    validate_relative_path(&relative)?;
+    let final_dir = root.join(&relative);
+    if final_dir.exists() {
+        return Err(format!(
+            "destination already exists: {}; refusing to overwrite a published release",
+            final_dir.display()
+        ));
+    }
+    if let Some(parent) = final_dir.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("cannot create namespace parent: {e}"))?;
+        let parent_real = fs::canonicalize(parent).map_err(|e| e.to_string())?;
+        if !parent_real.starts_with(&root) {
+            return Err("namespace destination escapes the mounted namespace root".into());
+        }
+    }
+
+    let files = collect_files(&checkout_path, false)?;
+    if files.is_empty() {
+        return Err("source checkout is empty; refusing to publish an empty release".into());
+    }
+    if files.iter().any(|file| file.path == "arpe-release.json") {
+        return Err("source contains reserved path arpe-release.json; refusing to replace source content with the release manifest".into());
+    }
+    let staging = Builder::new()
+        .prefix(".arpe-staging-")
+        .tempdir_in(&root)
+        .map_err(|e| e.to_string())?;
+    copy_tree(&checkout_path, staging.path())?;
+    let manifest = ReleaseManifest {
+        schema_version: 1,
+        engine: "KPort ARPE".into(),
+        package: package.into(),
+        source_url,
+        requested_revision: revision.into(),
+        resolved_commit,
+        namespace_path: relative.to_string_lossy().replace('\\', "/"),
+        files,
+    };
+    let manifest_path = staging.path().join("arpe-release.json");
+    let serialized = serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?;
+    fs::write(&manifest_path, serialized)
+        .map_err(|e| format!("cannot write release manifest: {e}"))?;
+    let staging_path = staging.path().to_path_buf();
+    fs::rename(&staging_path, &final_dir)
+        .map_err(|e| format!("cannot atomically promote release into BDFS namespace: {e}"))?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?
+    );
+    Ok(())
+}
+
+fn verify_release(release_dir: &Path) -> Result<(), String> {
+    let manifest_path = release_dir.join("arpe-release.json");
+    let raw = fs::read(&manifest_path).map_err(|e| format!("cannot read release manifest: {e}"))?;
+    let manifest: ReleaseManifest =
+        serde_json::from_slice(&raw).map_err(|e| format!("invalid release manifest: {e}"))?;
+    if manifest.schema_version != 1 || manifest.engine != "KPort ARPE" {
+        return Err("unsupported ARPE manifest schema or engine identifier".into());
+    }
+    let actual = collect_files(release_dir, true)?;
+    let mut expected = manifest.files;
+    expected.sort_by(|a, b| a.path.cmp(&b.path));
+    if actual.len() != expected.len() {
+        return Err(format!(
+            "file count mismatch: manifest has {}, release has {}",
+            expected.len(),
+            actual.len()
+        ));
+    }
+    for (got, want) in actual.iter().zip(expected.iter()) {
+        if got.path != want.path || got.size != want.size || got.sha256 != want.sha256 {
+            return Err(format!("integrity mismatch for {}", want.path));
+        }
+    }
+    println!(
+        "verified {} files for {} at {}",
+        actual.len(),
+        manifest.package,
+        manifest.resolved_commit
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identifiers_are_constrained() {
+        assert!(valid_identifier("kf6-karchive"));
+        assert!(valid_identifier("app+extras_1.0"));
+        assert!(!valid_identifier("../escape"));
+        assert!(!valid_identifier(""));
+    }
+
+    #[test]
+    fn namespace_paths_must_be_relative_and_clean() {
+        assert!(validate_relative_path(Path::new("packages/foo")).is_ok());
+        assert!(validate_relative_path(Path::new("../outside")).is_err());
+        assert!(validate_relative_path(Path::new("/absolute")).is_err());
+        assert!(validate_relative_path(Path::new("")).is_err());
+    }
+
+    #[test]
+    fn source_urls_reject_embedded_credentials() {
+        assert!(validate_source_url("https://github.com/example/project.git").is_ok());
+        assert!(validate_source_url("https://user:token@example.com/project.git").is_err());
+        assert!(validate_source_url("ssh://git@github.com/example/project.git").is_ok());
+        assert!(validate_source_url("ftp://example.com/project.git").is_err());
+    }
+
+    #[test]
+    fn release_verification_detects_mutation_and_extra_files() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("payload.txt"), "original").unwrap();
+        let files = collect_files(dir.path(), false).unwrap();
+        let manifest = ReleaseManifest {
+            schema_version: 1,
+            engine: "KPort ARPE".into(),
+            package: "fixture".into(),
+            source_url: "https://example.invalid/fixture.git".into(),
+            requested_revision: "v1".into(),
+            resolved_commit: "0123456789012345678901234567890123456789".into(),
+            namespace_path: "packages/fixture".into(),
+            files,
+        };
+        fs::write(
+            dir.path().join("arpe-release.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(verify_release(dir.path()).is_ok());
+        fs::write(dir.path().join("payload.txt"), "modified").unwrap();
+        assert!(verify_release(dir.path()).is_err());
+        fs::write(dir.path().join("payload.txt"), "original").unwrap();
+        fs::write(dir.path().join("unexpected.txt"), "extra").unwrap();
+        assert!(verify_release(dir.path()).is_err());
+    }
+}
+
+#[test]
+fn imports_local_git_source_into_versioned_namespace() {
+    let temp = tempfile::tempdir().unwrap();
+    let source_dir = temp.path().join("source");
+    let namespace = temp.path().join("namespace");
+    fs::create_dir_all(&source_dir).unwrap();
+    fs::create_dir_all(&namespace).unwrap();
+    git(["init", "--quiet"], Some(&source_dir)).unwrap();
+    git(
+        ["config", "user.email", "arpe-test@example.invalid"],
+        Some(&source_dir),
+    )
+    .unwrap();
+    git(["config", "user.name", "ARPE Test"], Some(&source_dir)).unwrap();
+    fs::write(source_dir.join("payload.txt"), "fixture release").unwrap();
+    git(["add", "payload.txt"], Some(&source_dir)).unwrap();
+    git(["commit", "--quiet", "-m", "fixture"], Some(&source_dir)).unwrap();
+    git(["tag", "v1.0.0"], Some(&source_dir)).unwrap();
+
+    let source_url = url::Url::from_directory_path(&source_dir)
+        .unwrap()
+        .to_string();
+    let commit = git(["rev-parse", "HEAD"], Some(&source_dir))
+        .unwrap()
+        .trim()
+        .to_string();
+    import_source(&source_url, "v1.0.0", "fixture", &namespace, None).unwrap();
+
+    let release_dir = namespace.join("packages").join("fixture").join(commit);
+    assert!(release_dir.join("payload.txt").is_file());
+    assert!(release_dir.join("arpe-release.json").is_file());
+    assert!(verify_release(&release_dir).is_ok());
+}
