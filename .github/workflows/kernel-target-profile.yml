@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "schemas/kernel-target-profile.schema.json"
+      - "schemas/kport-lkf-module-request.schema.json"
       - "tests/fixtures/kernel-target-profile/**"
       - "tests/test_kernel_target_profile.py"
       - "tests/test_kernel_plan.py"
@@ -41,6 +42,8 @@ jobs:
 
           schema = json.loads(Path("schemas/kernel-target-profile.schema.json").read_text())
           Draft202012Validator.check_schema(schema)
+          handoff = json.loads(Path("schemas/kport-lkf-module-request.schema.json").read_text())
+          Draft202012Validator.check_schema(handoff)
           validator = Draft202012Validator(schema)
           fixtures = sorted(Path("tests/fixtures/kernel-target-profile").glob("*.json"))
           assert fixtures, "no kernel target profile fixtures found"
