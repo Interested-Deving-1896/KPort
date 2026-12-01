@@ -36,7 +36,7 @@ arpe import \
   --namespace-root /mnt/bdfs-blend
 ```
 
-The default destination is `packages/<package>`. Supply `--namespace-path` to select another clean relative path below the namespace root. Existing destinations are never overwritten.
+The default destination is `packages/<package>/<resolved-commit>`, so multiple immutable revisions can coexist. Supply `--namespace-path` to select another clean relative path below the namespace root. Existing destinations are never overwritten.
 
 ## Verify an exported release
 
