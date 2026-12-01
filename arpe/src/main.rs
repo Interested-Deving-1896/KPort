@@ -102,7 +102,7 @@ fn validate_source_url(source: &str) -> Result<String, String> {
     if !matches!(parsed.scheme(), "https" | "ssh" | "file") {
         return Err("only https, ssh, and file Git source URLs are supported".into());
     }
-    if !parsed.username().is_empty() || parsed.password().is_some() {
+    if parsed.password().is_some() || (parsed.scheme() != "ssh" && !parsed.username().is_empty()) {
         return Err("credentials must not be embedded in source URLs; use Git credential helpers or SSH agents".into());
     }
     if parsed.query().is_some() || parsed.fragment().is_some() {
@@ -128,7 +128,7 @@ where
     String::from_utf8(output.stdout).map_err(|e| format!("git returned non-UTF-8 output: {e}"))
 }
 
-fn collect_files(root: &Path) -> Result<Vec<FileRecord>, String> {
+fn collect_files(root: &Path, exclude_release_manifest: bool) -> Result<Vec<FileRecord>, String> {
     let mut files = Vec::new();
     for entry in WalkDir::new(root).follow_links(false).sort_by_file_name() {
         let entry = entry.map_err(|e| format!("cannot walk source tree: {e}"))?;
@@ -136,7 +136,9 @@ fn collect_files(root: &Path) -> Result<Vec<FileRecord>, String> {
             continue;
         }
         let relative = entry.path().strip_prefix(root).map_err(|e| e.to_string())?;
-        if relative.components().any(|c| c.as_os_str() == ".git") {
+        if relative.components().any(|c| c.as_os_str() == ".git")
+            || (exclude_release_manifest && relative == Path::new("arpe-release.json"))
+        {
             continue;
         }
         let metadata = fs::symlink_metadata(entry.path()).map_err(|e| format!("cannot inspect {}: {e}", relative.display()))?;
@@ -207,7 +209,9 @@ fn import_source(
     let relative = namespace_path.map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("packages").join(package));
     validate_relative_path(&relative)?;
 
-    fs::create_dir_all(namespace_root).map_err(|e| format!("cannot access namespace root: {e}"))?;
+    if !namespace_root.is_dir() {
+        return Err("namespace root must already exist and be a mounted, writable BDFS blended namespace; ARPE will not create or mount it".into());
+    }
     let root = fs::canonicalize(namespace_root).map_err(|e| format!("cannot resolve namespace root: {e}"))?;
     let final_dir = root.join(&relative);
     if final_dir.exists() {
@@ -230,7 +234,7 @@ fn import_source(
         return Err("Git did not return a full commit object ID".into());
     }
 
-    let files = collect_files(&checkout_path)?;
+    let files = collect_files(&checkout_path, false)?;
     if files.is_empty() {
         return Err("source checkout is empty; refusing to publish an empty release".into());
     }
@@ -249,8 +253,7 @@ fn import_source(
     let manifest_path = staging.path().join("arpe-release.json");
     let serialized = serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?;
     fs::write(&manifest_path, serialized).map_err(|e| format!("cannot write release manifest: {e}"))?;
-    staging.keep();
-    let staging_path = staging.path().to_path_buf();
+    let staging_path = staging.keep();
     fs::rename(&staging_path, &final_dir).map_err(|e| format!("cannot atomically promote release into BDFS namespace: {e}"))?;
     println!("{}", serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?);
     Ok(())
@@ -263,7 +266,7 @@ fn verify_release(release_dir: &Path) -> Result<(), String> {
     if manifest.schema_version != 1 || manifest.engine != "KPort ARPE" {
         return Err("unsupported ARPE manifest schema or engine identifier".into());
     }
-    let actual = collect_files(release_dir)?;
+    let actual = collect_files(release_dir, true)?;
     let mut expected = manifest.files;
     expected.sort_by(|a, b| a.path.cmp(&b.path));
     if actual.len() != expected.len() {
@@ -302,6 +305,35 @@ mod tests {
     fn source_urls_reject_embedded_credentials() {
         assert!(validate_source_url("https://github.com/example/project.git").is_ok());
         assert!(validate_source_url("https://user:token@example.com/project.git").is_err());
+        assert!(validate_source_url("ssh://git@github.com/example/project.git").is_ok());
         assert!(validate_source_url("ftp://example.com/project.git").is_err());
+    }
+
+    #[test]
+    fn release_verification_detects_mutation_and_extra_files() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("payload.txt"), "original").unwrap();
+        let files = collect_files(dir.path(), false).unwrap();
+        let manifest = ReleaseManifest {
+            schema_version: 1,
+            engine: "KPort ARPE".into(),
+            package: "fixture".into(),
+            source_url: "https://example.invalid/fixture.git".into(),
+            requested_revision: "v1".into(),
+            resolved_commit: "0123456789012345678901234567890123456789".into(),
+            namespace_path: "packages/fixture".into(),
+            files,
+        };
+        fs::write(
+            dir.path().join("arpe-release.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(verify_release(dir.path()).is_ok());
+        fs::write(dir.path().join("payload.txt"), "modified").unwrap();
+        assert!(verify_release(dir.path()).is_err());
+        fs::write(dir.path().join("payload.txt"), "original").unwrap();
+        fs::write(dir.path().join("unexpected.txt"), "extra").unwrap();
+        assert!(verify_release(dir.path()).is_err());
     }
 }
