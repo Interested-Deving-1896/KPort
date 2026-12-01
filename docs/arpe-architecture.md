@@ -54,7 +54,7 @@ The first exporter:
 - rejects symlinks and special files in the initial profile;
 - stages to a temporary directory under the namespace root;
 - promotes by same-filesystem rename;
-- refuses to overwrite an existing release.
+- refuses to overwrite an existing release. By default, releases are stored at `packages/<package>/<resolved-commit>` so revisions coexist.
 
 A later BDFS adapter may negotiate capabilities and call BDFS-specific operations, but the portable filesystem exporter remains available.
 
