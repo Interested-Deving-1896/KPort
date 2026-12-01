@@ -245,6 +245,9 @@ fn import_source(
     if files.is_empty() {
         return Err("source checkout is empty; refusing to publish an empty release".into());
     }
+    if files.iter().any(|file| file.path == "arpe-release.json") {
+        return Err("source contains reserved path arpe-release.json; refusing to replace source content with the release manifest".into());
+    }
     let staging = Builder::new().prefix(".arpe-staging-").tempdir_in(&root).map_err(|e| e.to_string())?;
     copy_tree(&checkout_path, staging.path())?;
     let manifest = ReleaseManifest {
@@ -260,7 +263,7 @@ fn import_source(
     let manifest_path = staging.path().join("arpe-release.json");
     let serialized = serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?;
     fs::write(&manifest_path, serialized).map_err(|e| format!("cannot write release manifest: {e}"))?;
-    let staging_path = staging.keep();
+    let staging_path = staging.path().to_path_buf();
     fs::rename(&staging_path, &final_dir).map_err(|e| format!("cannot atomically promote release into BDFS namespace: {e}"))?;
     println!("{}", serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?);
     Ok(())
@@ -344,3 +347,27 @@ mod tests {
         assert!(verify_release(dir.path()).is_err());
     }
 }
+
+    #[test]
+    fn imports_local_git_source_into_versioned_namespace() {
+        let temp = tempfile::tempdir().unwrap();
+        let source_dir = temp.path().join("source");
+        let namespace = temp.path().join("namespace");
+        fs::create_dir_all(&source_dir).unwrap();
+        fs::create_dir_all(&namespace).unwrap();
+        git(["init", "--quiet"], Some(&source_dir)).unwrap();
+        git(["config", "user.email", "arpe-test@example.invalid"], Some(&source_dir)).unwrap();
+        git(["config", "user.name", "ARPE Test"], Some(&source_dir)).unwrap();
+        fs::write(source_dir.join("payload.txt"), "fixture release").unwrap();
+        git(["add", "payload.txt"], Some(&source_dir)).unwrap();
+        git(["commit", "--quiet", "-m", "fixture"], Some(&source_dir)).unwrap();
+
+        let source_url = url::Url::from_directory_path(&source_dir).unwrap().to_string();
+        let commit = git(["rev-parse", "HEAD"], Some(&source_dir)).unwrap().trim().to_string();
+        import_source(&source_url, "HEAD", "fixture", &namespace, None).unwrap();
+
+        let release_dir = namespace.join("packages").join("fixture").join(commit);
+        assert!(release_dir.join("payload.txt").is_file());
+        assert!(release_dir.join("arpe-release.json").is_file());
+        assert!(verify_release(&release_dir).is_ok());
+    }
