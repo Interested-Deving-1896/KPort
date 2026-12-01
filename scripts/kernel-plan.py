@@ -27,6 +27,9 @@ def validate(p):
         ("build_host", "target", "kernel", "toolchain", "qualification"))
     require(isinstance(host, dict) and host.get("architecture"), "build_host.architecture is required")
     require(isinstance(target, dict), "target must be an object")
+    require(isinstance(kernel, dict), "kernel must be an object")
+    require(isinstance(toolchain, dict), "toolchain must be an object")
+    require(isinstance(qualification, dict), "qualification must be an object")
     for key in ("architecture", "kernel_arch", "package_arch", "target_triple", "abi",
                 "endianness", "word_size_bits", "cpu_baseline"):
         require(key in target and target[key] not in (None, ""), f"target.{key} is required")
@@ -40,12 +43,10 @@ def validate(p):
                        ("toolchain_digest", toolchain.get("toolchain_digest"))):
         digest = str(value or "").removeprefix("sha256:")
         require(re.fullmatch(r"[0-9a-fA-F]{64}", digest) is not None, f"{key} must be a SHA-256 digest")
-    require(isinstance(qualification, dict) and qualification.get("state") in STATES,
-            "invalid qualification.state")
+    require(qualification.get("state") in STATES, "invalid qualification.state")
     require(isinstance(qualification.get("evidence"), list), "qualification.evidence must be an array")
     if qualification["state"] == "planning-only":
         require(not qualification["evidence"], "planning-only profile cannot claim validation evidence")
-    require(isinstance(toolchain, dict), "toolchain must be an object")
     return host, target, kernel, toolchain, qualification
 
 
