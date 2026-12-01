@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     fs,
+    io::Read,
     path::{Component, Path, PathBuf},
     process::{Command, Stdio},
 };
@@ -151,8 +152,17 @@ fn collect_files(root: &Path, exclude_release_manifest: bool) -> Result<Vec<File
         if !metadata.is_file() {
             return Err(format!("source contains unsupported filesystem entry {}", relative.display()));
         }
-        let bytes = fs::read(entry.path()).map_err(|e| format!("cannot read {}: {e}", relative.display()))?;
-        let digest = format!("{:x}", Sha256::digest(&bytes));
+        let mut file = fs::File::open(entry.path()).map_err(|e| format!("cannot open {}: {e}", relative.display()))?;
+        let mut hasher = Sha256::new();
+        let mut buffer = [0u8; 64 * 1024];
+        loop {
+            let count = file.read(&mut buffer).map_err(|e| format!("cannot hash {}: {e}", relative.display()))?;
+            if count == 0 {
+                break;
+            }
+            hasher.update(&buffer[..count]);
+        }
+        let digest = format!("{:x}", hasher.finalize());
         files.push(FileRecord {
             path: relative.to_string_lossy().replace('\\', "/"),
             size: metadata.len(),
@@ -221,7 +231,7 @@ fn import_source(
     git(["clone", "--quiet", "--no-tags", "--filter=blob:none", "--no-checkout", "--", &source_url, checkout_path.to_str().ok_or("invalid checkout path")?], None)?;
     git(["checkout", "--quiet", "--detach", &revision], Some(&checkout_path))?;
     let resolved_commit = git(["rev-parse", "HEAD"], Some(&checkout_path))?.trim().to_string();
-    if resolved_commit.len() != 40 || !resolved_commit.chars().all(|c| c.is_ascii_hexdigit()) {
+    if !matches!(resolved_commit.len(), 40 | 64) || !resolved_commit.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err("Git did not return a full commit object ID".into());
     }
 
