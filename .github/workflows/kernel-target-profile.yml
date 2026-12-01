@@ -6,6 +6,10 @@ on:
       - "schemas/kernel-target-profile.schema.json"
       - "tests/fixtures/kernel-target-profile/**"
       - "tests/test_kernel_target_profile.py"
+      - "tests/test_kernel_plan.py"
+      - "scripts/kernel-plan.py"
+      - "lib/kport/cmd/kernel-plan.sh"
+      - "bin/kport"
       - ".github/workflows/kernel-target-profile.yml"
   push:
     branches: [main]
