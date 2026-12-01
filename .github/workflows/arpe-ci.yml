@@ -45,6 +45,9 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Validate release manifest schema JSON
+        run: python3 -m json.tool schemas/release-manifest-v1.schema.json > /dev/null
+
       - name: Run tests
         run: cargo test --all-targets
 
