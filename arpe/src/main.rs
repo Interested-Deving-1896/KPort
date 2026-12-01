@@ -302,7 +302,7 @@ fn import_source(
     // Fetch the requested ref explicitly: --no-tags keeps the clone lean, but
     // must not prevent callers from selecting a tag or non-default branch.
     git(
-        ["fetch", "--quiet", "--no-tags", "origin", &revision],
+        ["fetch", "--quiet", "--no-tags", "origin", revision],
         Some(&checkout_path),
     )?;
     git(
