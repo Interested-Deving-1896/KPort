@@ -26,7 +26,7 @@ cargo build --release
 
 ## Import a source release
 
-The namespace root must already be mounted and writable by the invoking user. Credentials should be supplied through the normal Git credential helper or SSH agent; never put tokens in source URLs.
+The namespace root must already exist and must be the mounted, writable BDFS blend selected by the operator. ARPE checks that the directory exists, but does not independently prove its mount type or mount state. Credentials should be supplied through the normal Git credential helper or SSH agent; never put tokens in source URLs.
 
 ```sh
 arpe import \
@@ -51,7 +51,7 @@ Verification recomputes every regular-file hash and rejects missing, changed, or
 - GitHub, GitLab, and other Git servers are accessed through Git itself; ARPE does not assume a provider-specific API.
 - HTTPS, SSH URL form (`ssh://`), and local `file://` sources are accepted. URL-embedded credentials are rejected.
 - The requested ref is detached at an exact commit; the resolved commit ID is recorded.
-- Symlinks and special filesystem entries are rejected in this initial export profile rather than silently dereferenced.
+- Symlinks, special filesystem entries, Git submodules, and unresolved Git LFS pointers are rejected in this initial export profile rather than silently omitted or dereferenced.
 - Package identifiers and namespace-relative paths are validated; path traversal and overwriting an existing release are refused.
 - A failed import never promotes a partial staging tree.
 - The manifest records source, requested revision, resolved commit, namespace path, and file hashes. It is an integrity/provenance record, not a signed attestation or SBOM.
