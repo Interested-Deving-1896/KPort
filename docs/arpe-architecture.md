@@ -49,9 +49,9 @@ BDFS currently provides a unified filesystem namespace over a writable BTRFS upp
 
 The first exporter:
 
-- requires an existing writable namespace root;
+- requires an existing namespace root; the operator is responsible for confirming it is the intended writable BDFS blend (ARPE does not independently identify the mount type);
 - accepts only clean relative destination paths;
-- rejects symlinks and special files in the initial profile;
+- rejects symlinks, special files, Git submodules and unresolved Git LFS pointers in the initial profile;
 - stages to a temporary directory under the namespace root;
 - promotes by same-filesystem rename;
 - refuses to overwrite an existing release. By default, releases are stored at `packages/<package>/<resolved-commit>` so revisions coexist.
