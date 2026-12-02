@@ -80,3 +80,5 @@ The source-bundle builder independently verifies that the checkout and profile r
 The current reference gate is ARM64-only (`aarch64`/`arm64`) and enforces at least 16 GiB of host RAM with at least 8 GiB declared for the XNU reservation. A passing candidate profile is still not sufficient: the BDFS qualification state must independently be `buildable`, `boot-tested`, or `runtime-qualified` for the gate to pass.
 
 The current workflow pins the BDFS schema checkout to `db46aa2142a8a8d0fd42ac3237265f36ee64b56c`, the current capability-contract PR head. Move this pin only when a reviewed BDFS schema revision supersedes it.
+
+The KPort reusable/manual workflow also runs the profile consumer shipped by the exact checked-out xnulinux source revision in `build` mode before KPort's own packaging gate. This makes both the source project and KPort independently reject candidate-only or mismatched profiles before producing the source hand-off artifact.
