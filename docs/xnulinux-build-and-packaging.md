@@ -48,3 +48,17 @@ Keep artifact formats adapter-driven (for example, Debian packages, RPMs, Arch/P
 ## FSA integration
 
 FSA coordinates KPort recipe validation, dependency updates, CI dispatch and consumer reconciliation using the existing orchestration and integration mechanisms. Workflow dispatch success is not package-build success; the artifact digest, test result and profile revision must be read back and verified before promotion.
+
+## Enforced profile gate
+
+The repository now includes `scripts/xnulinux-profile-gate.py`. KPort build automation must call it with the BDFS-owned schema, the host profile, the exact xnulinux source commit, and the exact target Linux kernel release before compiling a profile-specific artifact:
+
+```sh
+python3 scripts/xnulinux-profile-gate.py \
+  --schema /path/to/btrfs-dwarfs-framework/schemas/xnulinux-platform-capability.schema.json \
+  --profile /path/to/xnulinux-host-profile.json \
+  --source-revision "$XNULINUX_SOURCE_REVISION" \
+  --kernel-release "$TARGET_KERNEL_RELEASE"
+```
+
+The gate rejects candidate-only profiles, stale source revisions, kernel ABI mismatches, missing required CPU features, unavailable kernel headers, and page-size mismatches. Passing this gate authorizes a build attempt only; it does not promote the profile to boot-tested or runtime-qualified. The `xnulinux-profile-gate.yml` workflow runs regression tests for the gate itself.
