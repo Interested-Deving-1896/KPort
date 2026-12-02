@@ -99,8 +99,8 @@ jobs:
             --revision "${{ inputs.source_revision }}" \
             --profile "${{ runner.temp }}/xnulinux-profile.json" \
             --output "${{ runner.temp }}/xnulinux-source-bundle.tar.gz"
-          sha256sum "${{ runner.temp }}/xnulinux-source-bundle.tar.gz" \
-            > "${{ runner.temp }}/xnulinux-source-bundle.tar.gz.sha256"
+          (cd "${{ runner.temp }}" && sha256sum xnulinux-source-bundle.tar.gz \
+            > xnulinux-source-bundle.tar.gz.sha256)
       - name: Upload source bundle and digest
         uses: actions/upload-artifact@v4
         with:
