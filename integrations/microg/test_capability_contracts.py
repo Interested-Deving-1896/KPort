@@ -53,3 +53,21 @@ class CapabilityContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BuildToolchainContractTests(unittest.TestCase):
+    def test_request_can_declare_build_and_compiler_constraints(self):
+        schema = self.load("capability-request.schema.json")
+        target = schema["properties"]["targets"]["items"]["properties"]
+        build = target["build_requirements"]["properties"]
+        for field in ("source_language", "language_standard", "build_frontends", "compilers", "runtime_requirements", "require_reproducible_build", "require_offline_build"):
+            self.assertIn(field, build)
+
+    def test_result_reports_build_qualification_separately_from_runtime(self):
+        schema = self.load("capability-result.schema.json")
+        target = schema["properties"]["targets"]["items"]["properties"]
+        build = target["build_qualification"]
+        self.assertEqual(set(build["properties"]["status"]["enum"]), {"qualified", "partial", "unqualified", "blocked"})
+        self.assertIn("frontend_results", build["properties"])
+        self.assertIn("compiler_results", build["properties"])
+        self.assertIn("reproducible", build["properties"])
