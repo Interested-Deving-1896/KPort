@@ -69,9 +69,8 @@ def validate(data: object) -> list[str]:
 
     target = data.get("target_id")
     namespace = data.get("bdfs_namespace")
-    if (
+    if not isinstance(namespace, str) or (
         isinstance(target, str)
-        and isinstance(namespace, str)
         and namespace != f"var/lib/bdfs/namespaces/microg/{target}"
     ):
         errors.append(
@@ -81,11 +80,12 @@ def validate(data: object) -> list[str]:
     api_level = data.get("android_api_level")
     if isinstance(api_level, bool) or not isinstance(api_level, int) or api_level < 1:
         errors.append("android_api_level must be a positive integer")
-    if data.get("abi") not in SUPPORTED_ABIS:
+    abi = data.get("abi")
+    if not isinstance(abi, str) or abi not in SUPPORTED_ABIS:
         errors.append("unsupported abi")
 
     adapter_state = data.get("adapter_state")
-    if adapter_state not in ADAPTER_STATES:
+    if not isinstance(adapter_state, str) or adapter_state not in ADAPTER_STATES:
         errors.append("unsupported adapter_state")
 
     packages = data.get("packages")
