@@ -13,9 +13,9 @@ SPEC.loader.exec_module(MODULE)
 def example():
     return {
         "schema_version": "1.0",
-        "package_set_id": "microg-lineage-arm64-example",
-        "target_id": "lineage-arm64-example",
-        "bdfs_namespace": "var/lib/bdfs/namespaces/microg/lineage-arm64-example",
+        "package_set_id": "microg-example-lineageos-arm64",
+        "target_id": "example-lineageos-arm64",
+        "bdfs_namespace": "var/lib/bdfs/namespaces/microg/example-lineageos-arm64",
         "android_api_level": 35,
         "abi": "arm64-v8a",
         "adapter_state": "contract-only",
@@ -64,6 +64,14 @@ class PackageSetTests(unittest.TestCase):
 
     def test_rejects_windows_path_separators(self):
         self.assertFalse(MODULE._safe_apk_path(r"artifacts\\GmsCore.apk"))
+
+    def test_rejects_non_normalized_and_non_apk_paths(self):
+        for path in ("artifacts//GmsCore.apk", "./GmsCore.apk", "artifacts/GmsCore.zip"):
+            with self.subTest(path=path):
+                self.assertFalse(MODULE._safe_apk_path(path))
+
+    def test_rejects_control_characters(self):
+        self.assertFalse(MODULE._safe_apk_path("artifacts/GmsCore.apk\\n"))
 
     def test_rejects_duplicate_package_ids_names_and_paths(self):
         data = example()
