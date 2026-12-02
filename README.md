@@ -158,10 +158,17 @@ for the underlying accessibility reference.
 <!-- AI:end:license -->
 
 
-## MicroG / Android package integration
+## MicroG platform capability
 
-KPort consumes BDFS-qualified MicroG APK artifacts through the versioned
-contract in [integrations/microg](integrations/microg/README.md). BDFS remains
-the Android build, provenance, signature-verification, and blended-namespace
-owner; KPort owns package metadata and delivery. The integration is contract-
-only until verified APK artifacts and ROM delivery interfaces are available.
+KPort's MicroG capability is designed to be available across repository admission,
+package/dependency resolution, integrations, build/compile/package workflows,
+artifact staging and the release-engine pipeline. Each request is resolved
+against an immutable source revision and an authorized target matrix.
+
+The platform-neutral request/result contracts and compatibility model are
+documented in [integrations/microg](integrations/microg/README.md). The existing
+APK package set is the first Android-specific adapter, not the global
+capability. Non-Android targets require a compatible Android runtime or a
+separately qualified adapter; unsupported targets continue their normal
+pipeline without MicroG. KPort does not infer support from repository presence
+or package format alone.
