@@ -11,7 +11,8 @@
     "source",
     "entry_point",
     "targets",
-    "requested_components"
+    "requested_components",
+    "authorization"
   ],
   "properties": {
     "schema_version": {
@@ -171,6 +172,29 @@
           "default": false
         },
         "authorized_target_matrix_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admission_evidence_ref",
+        "target_matrix_ref",
+        "release_policy_ref"
+      ],
+      "properties": {
+        "admission_evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_matrix_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_policy_ref": {
           "type": "string",
           "minLength": 1
         }
