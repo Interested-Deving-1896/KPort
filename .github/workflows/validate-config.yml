@@ -41,6 +41,7 @@ on:
       - .github/workflows/**
       - .github/dependabot.yml
       - .yamllint.yml
+      - docs/xnulinux-build-and-packaging.md
   pull_request:
     paths:
       - config/gitlab-subgroups.yml
@@ -76,6 +77,7 @@ on:
       - .github/workflows/**
       - .github/dependabot.yml
       - .yamllint.yml
+      - docs/xnulinux-build-and-packaging.md
   workflow_dispatch:
     inputs:
       config_file:
