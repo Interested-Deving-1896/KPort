@@ -130,6 +130,87 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "build_requirements": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_language": {
+                "type": "string",
+                "minLength": 1
+              },
+              "language_standard": {
+                "type": "string",
+                "minLength": 1
+              },
+              "build_frontends": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "compilers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "target_triple": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "runtime_requirements": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "build_host": {
+                "type": "string",
+                "minLength": 1
+              },
+              "require_reproducible_build": {
+                "type": "boolean",
+                "default": true
+              },
+              "require_offline_build": {
+                "type": "boolean",
+                "default": false
+              }
+            }
           }
         }
       }
