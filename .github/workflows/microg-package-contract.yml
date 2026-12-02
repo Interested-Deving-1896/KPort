@@ -20,4 +20,4 @@ jobs:
       - name: Validate package-set example
         run: python3 integrations/microg/validate-package-set.py integrations/microg/package-set.example.json
       - name: Run package-set contract tests
-        run: python3 -m unittest integrations/microg/test_validate_package_set.py -v
+        run: python3 -m unittest discover -s integrations/microg -p 'test_validate_package_set.py' -v
