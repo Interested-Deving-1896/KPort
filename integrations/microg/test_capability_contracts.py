@@ -51,10 +51,6 @@ class CapabilityContractTests(unittest.TestCase):
         self.assertIn("evidence_refs", target)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class BuildToolchainContractTests(unittest.TestCase):
     def test_request_can_declare_build_and_compiler_constraints(self):
         schema = self.load("capability-request.schema.json")
@@ -71,3 +67,7 @@ class BuildToolchainContractTests(unittest.TestCase):
         self.assertIn("frontend_results", build["properties"])
         self.assertIn("compiler_results", build["properties"])
         self.assertIn("reproducible", build["properties"])
+
+
+if __name__ == "__main__":
+    unittest.main()
