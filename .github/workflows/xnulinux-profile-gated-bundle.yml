@@ -85,6 +85,17 @@ jobs:
               os.environ["PROFILE_JSON"], encoding="utf-8"
           )
           PY
+      - name: Install BDFS schema validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+      - name: Consume profile using the exact xnulinux source revision
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
+        run: |
+          python3 xnulinux-src/scripts/xnulinux/consume-bdfs-profile.py \
+            --schema bdfs-contract/schemas/xnulinux-platform-capability.schema.json \
+            --profile "${{ runner.temp }}/xnulinux-profile.json" \
+            --source-revision "$SOURCE_REVISION" \
+            --purpose build
       - name: Validate profile against the BDFS contract
         env:
           SOURCE_REVISION: ${{ inputs.source_revision }}
