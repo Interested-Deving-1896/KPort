@@ -86,17 +86,22 @@ jobs:
           )
           PY
       - name: Validate profile against the BDFS contract
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
+          KERNEL_RELEASE: ${{ inputs.kernel_release }}
         run: |
           python3 scripts/xnulinux-profile-gate.py \
             --schema bdfs-contract/schemas/xnulinux-platform-capability.schema.json \
             --profile "${{ runner.temp }}/xnulinux-profile.json" \
-            --source-revision "${{ inputs.source_revision }}" \
-            --kernel-release "${{ inputs.kernel_release }}"
+            --source-revision "$SOURCE_REVISION" \
+            --kernel-release "$KERNEL_RELEASE"
       - name: Create deterministic, profile-bound source bundle
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
         run: |
           python3 scripts/xnulinux-source-bundle.py \
             --source xnulinux-src \
-            --revision "${{ inputs.source_revision }}" \
+            --revision "$SOURCE_REVISION" \
             --profile "${{ runner.temp }}/xnulinux-profile.json" \
             --output "${{ runner.temp }}/xnulinux-source-bundle.tar.gz"
           (cd "${{ runner.temp }}" && sha256sum xnulinux-source-bundle.tar.gz \
