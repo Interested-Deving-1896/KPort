@@ -76,3 +76,5 @@ The `.github/workflows/xnulinux-profile-gated-bundle.yml` workflow can be called
 The workflow checks out xnulinux at that immutable commit, validates the profile against the BDFS schema revision pinned in the workflow, and produces a deterministic, SHA-256-addressed source archive with an embedded provenance manifest. The archive is a source hand-off artifact, **not** a compiled KPort package or proof that XNU boots. Candidate profiles are deliberately rejected. A later integration must replace the pinned BDFS schema commit when the contract is intentionally versioned forward.
 
 The source-bundle builder independently verifies that the checkout and profile refer to the same xnulinux commit. It does not execute build scripts, load modules, reserve memory, or alter the runner.
+
+The current reference gate is ARM64-only (`aarch64`/`arm64`) and enforces at least 16 GiB of host RAM with at least 8 GiB declared for the XNU reservation. A passing candidate profile is still not sufficient: the BDFS qualification state must independently be `buildable`, `boot-tested`, or `runtime-qualified` for the gate to pass.
