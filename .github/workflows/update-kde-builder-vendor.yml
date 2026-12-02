@@ -73,15 +73,15 @@ jobs:
         run: |
           set -euo pipefail
           commit_msg=$(cat <<EOF
-vendor: update kde-builder to $(git rev-parse --short FETCH_HEAD)
+          vendor: update kde-builder to $(git rev-parse --short FETCH_HEAD)
 
-Pulled from https://github.com/KDE/kde-builder @ $KDE_BUILDER_REF
+          Pulled from https://github.com/KDE/kde-builder @ $KDE_BUILDER_REF
 
-Review lib/build/ for any upstream changes that should be reflected in:
-  - lib/build/module_resolver.py
-  - lib/build/dependency_resolver.py
-  - lib/build/kde_projects_reader.py
-EOF
+          Review lib/build/ for any upstream changes that should be reflected in:
+            - lib/build/module_resolver.py
+            - lib/build/dependency_resolver.py
+            - lib/build/kde_projects_reader.py
+          EOF
           )
           GIT_EXEC_PATH=/usr/lib/git-core git subtree pull \
             --prefix=vendor/kde-builder \
