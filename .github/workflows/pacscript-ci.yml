@@ -24,6 +24,8 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'integrations/microg/**'
+      - '.github/workflows/microg-package-contract.yml'
   workflow_dispatch:
 
 concurrency:
