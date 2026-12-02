@@ -154,3 +154,12 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/KPort/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+
+## MicroG / Android package integration
+
+KPort consumes BDFS-qualified MicroG APK artifacts through the versioned
+contract in [integrations/microg](integrations/microg/README.md). BDFS remains
+the Android build, provenance, signature-verification, and blended-namespace
+owner; KPort owns package metadata and delivery. The integration is contract-
+only until verified APK artifacts and ROM delivery interfaces are available.
