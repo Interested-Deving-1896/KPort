@@ -90,3 +90,17 @@ Where a target cannot host the Android APIs and no separately qualified native i
 The existing `integrations/microg/package-set.schema.json` and APK validator remain the Android-specific package-set adapter. They are not the global capability contract. The platform-neutral request/result schemas define the KPort handoff and target status model; they do not assert every target currently has an executable MicroG adapter.
 
 The BDFS MicroG work provides target/environment/userspace and blended-namespace planning. The KPort Android package-set work validates a contract but has not built, signed, published or installed APKs. GmsCore neutral-module extraction, non-Android adapters, real target builds, target-native package publication, runtime activation and acceptance tests remain implementation milestones. Do not mark a target `supported` until those gates pass.
+
+
+## Build-system, compiler and language independence
+
+The MicroG capability request/result contract is intentionally independent of any one build system or compiler. Extend that principle to implementation and artifact qualification:
+
+- Record source language/standard, compiler family/version/target, build frontend/version, dependency lock/provenance, build-host requirements, runtime/ABI and artifact format for every component.
+- Keep build-time tooling separate from runtime dependencies. Gradle/Android Gradle Plugin may build the Android adapter, but must not be imposed on native Linux/BDFS or other target adapters.
+- Require reproducible, pinned inputs and shared contract tests across independent build frontends and conforming compilers where supported by the implementation language.
+- Define cross-language APIs in versioned language-neutral schemas/protocols; generated bindings are derived outputs and must be tested against shared conformance vectors.
+- Do not call a component compiler-agnostic merely because one compiler succeeds, or build-system-agnostic because one frontend can shell out to another tool.
+- Keep runtime, compiler, build-system, target ABI and packaging format as distinct compatibility dimensions in qualification evidence.
+
+The first GmsCore extraction may use a plain-JVM module to prove Android dependency isolation, but that is an intermediate step only: a JVM-only module is still runtime-dependent. Long-term native capabilities must be independently implementable and buildable for non-JVM targets without requiring Android Gradle Plugin, Android SDK or Gradle at runtime. No component becomes supported until its actual compiler/build/runtime/adapter matrix and acceptance evidence pass.
