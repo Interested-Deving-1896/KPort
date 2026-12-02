@@ -37,9 +37,9 @@ class KPortXnuLinuxGateTests(unittest.TestCase):
         self.document = {
             "schema_version": "1.0.0",
             "host": {"kernel_release": "test-kernel", "kernel_headers": "/headers", "page_size_bytes": 4096},
-            "cpu": {"features": ["FEAT_PAuth"]},
+            "cpu": {"architecture": "aarch64", "features": ["FEAT_PAuth"]},
             "memory": {"total_bytes": 17179869184, "xnu_reserved_bytes": 8589934592},
-            "xnulinux": {"source_revision": "0123456789abcdef", "required_page_size_bytes": 4096, "required_cpu_features": ["FEAT_PAuth"]},
+            "xnulinux": {"source_revision": "0123456789abcdef0123456789abcdef01234567", "required_page_size_bytes": 4096, "required_cpu_features": ["FEAT_PAuth"]},
             "qualification": {"state": "buildable"},
         }
         self.write_profile()
@@ -51,7 +51,7 @@ class KPortXnuLinuxGateTests(unittest.TestCase):
         self.profile.write_text(json.dumps(self.document), encoding="utf-8")
 
     def run_gate(self) -> list[str]:
-        return MODULE.validate(self.schema, self.profile, "0123456789abcdef", "test-kernel")
+        return MODULE.validate(self.schema, self.profile, "0123456789abcdef0123456789abcdef01234567", "test-kernel")
 
     def test_buildable_matching_profile_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])
@@ -63,13 +63,23 @@ class KPortXnuLinuxGateTests(unittest.TestCase):
 
     def test_kernel_abi_mismatch_is_rejected(self) -> None:
         self.assertTrue(any("kernel_release" in item for item in MODULE.validate(
-            self.schema, self.profile, "0123456789abcdef", "different-kernel"
+            self.schema, self.profile, "0123456789abcdef0123456789abcdef01234567", "different-kernel"
         )))
 
     def test_missing_cpu_feature_is_rejected(self) -> None:
         self.document["cpu"]["features"] = []
         self.write_profile()
         self.assertTrue(any("missing required CPU features" in item for item in self.run_gate()))
+
+    def test_non_arm64_architecture_is_rejected(self) -> None:
+        self.document["cpu"]["architecture"] = "x86_64"
+        self.write_profile()
+        self.assertTrue(any("ARM64 only" in item for item in self.run_gate()))
+
+    def test_less_than_reference_memory_is_rejected(self) -> None:
+        self.document["memory"]["total_bytes"] = 8 * 1024 ** 3
+        self.write_profile()
+        self.assertTrue(any("16 GiB" in item for item in self.run_gate()))
 
 
 if __name__ == "__main__":
