@@ -52,6 +52,10 @@ class CapabilityContractTests(unittest.TestCase):
 
 
 class BuildToolchainContractTests(unittest.TestCase):
+    def load(self, filename):
+        with (ROOT / filename).open(encoding="utf-8") as handle:
+            return json.load(handle)
+
     def test_request_can_declare_build_and_compiler_constraints(self):
         schema = self.load("capability-request.schema.json")
         target = schema["properties"]["targets"]["items"]["properties"]
