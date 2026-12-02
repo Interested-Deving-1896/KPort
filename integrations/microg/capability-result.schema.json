@@ -116,6 +116,117 @@
               "omit-microg-continue-target",
               "block-promotion"
             ]
+          },
+          "build_qualification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "qualified",
+                  "partial",
+                  "unqualified",
+                  "blocked"
+                ]
+              },
+              "source_language": {
+                "type": "string"
+              },
+              "language_standard": {
+                "type": "string"
+              },
+              "frontend_results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version",
+                    "status"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "failed",
+                        "not-run"
+                      ]
+                    },
+                    "evidence_ref": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "compiler_results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version",
+                    "status"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "target_triple": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "failed",
+                        "not-run"
+                      ]
+                    },
+                    "evidence_ref": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "runtime_requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reproducible": {
+                "type": "boolean"
+              },
+              "offline_build": {
+                "type": "boolean"
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
