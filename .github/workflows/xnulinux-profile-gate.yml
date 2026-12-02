@@ -1,0 +1,24 @@
+name: xnulinux Profile Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  profile-gate-tests:
+    name: Capability gate regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install validator dependency
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+      - name: Run gate tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
