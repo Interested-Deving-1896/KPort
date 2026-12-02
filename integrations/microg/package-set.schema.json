@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kport.dev/schemas/microg-package-set.schema.json",
+  "title": "KPort MicroG APK Package Set",
+  "description": "A provenance-first handoff contract for verified APKs produced by BDFS; it is not a second Android build or install engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_set_id",
+    "target_id",
+    "bdfs_namespace",
+    "android_api_level",
+    "abi",
+    "adapter_state",
+    "packages"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "package_set_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$" },
+    "target_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$" },
+    "bdfs_namespace": {
+      "type": "string",
+      "pattern": "^var/lib/bdfs/namespaces/microg/[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "android_api_level": { "type": "integer", "minimum": 1 },
+    "abi": { "enum": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"] },
+    "adapter_state": { "enum": ["contract-only", "ready-for-verified-artifacts"] },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "package_id",
+          "package_name",
+          "version",
+          "apk_path",
+          "sha256",
+          "signing_certificate_sha256",
+          "source_commit",
+          "bdfs_artifact_ref",
+          "qualification"
+        ],
+        "properties": {
+          "package_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+          "package_name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.]*$" },
+          "version": { "type": "string", "minLength": 1 },
+          "apk_path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\\\)(?!.*(^|/)\\.\\.?(/|$))(?!.*//)[A-Za-z0-9._/-]+\\.apk$"
+          },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "signing_certificate_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "source_commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+          "bdfs_artifact_ref": { "type": "string", "minLength": 1 },
+          "qualification": { "const": "verified" }
+        }
+      }
+    }
+  }
+}
