@@ -1,0 +1,111 @@
+name: xnulinux Profile-Gated Source Bundle
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source_revision:
+        description: Full 40-character xnulinux Git commit SHA
+        required: true
+        type: string
+      kernel_release:
+        description: Exact Linux kernel ABI release represented by the profile
+        required: true
+        type: string
+      profile_json:
+        description: Complete BDFS capability profile JSON; must be build-qualified
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      source_revision:
+        description: Full 40-character xnulinux Git commit SHA
+        required: true
+        type: string
+      kernel_release:
+        description: Exact Linux kernel ABI release represented by the profile
+        required: true
+        type: string
+      profile_json:
+        description: Complete BDFS capability profile JSON; must be build-qualified
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  regression-tests:
+    name: Profile gate and source bundle tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install profile validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+      - name: Run xnulinux gate and bundle tests
+        run: python3 -m unittest discover -s tests -p 'test_xnulinux_*.py' -v
+
+  profile-gated-source-bundle:
+    name: Produce profile-bound xnulinux source bundle
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'
+    needs: regression-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out KPort
+        uses: actions/checkout@v6
+      - name: Check out xnulinux at the requested immutable revision
+        uses: actions/checkout@v6
+        with:
+          repository: Interested-Deving-1896/xnulinux
+          ref: ${{ inputs.source_revision }}
+          path: xnulinux-src
+          persist-credentials: false
+      - name: Check out the BDFS capability contract
+        uses: actions/checkout@v6
+        with:
+          repository: Interested-Deving-1896/btrfs-dwarfs-framework
+          ref: dacb884c66e51e97c615195a73630eb3f184be00
+          path: bdfs-contract
+          persist-credentials: false
+      - name: Materialize supplied profile
+        env:
+          PROFILE_JSON: ${{ inputs.profile_json }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          Path("${{ runner.temp }}/xnulinux-profile.json").write_text(
+              os.environ["PROFILE_JSON"], encoding="utf-8"
+          )
+          PY
+      - name: Validate profile against the BDFS contract
+        run: |
+          python3 scripts/xnulinux-profile-gate.py \
+            --schema bdfs-contract/schemas/xnulinux-platform-capability.schema.json \
+            --profile "${{ runner.temp }}/xnulinux-profile.json" \
+            --source-revision "${{ inputs.source_revision }}" \
+            --kernel-release "${{ inputs.kernel_release }}"
+      - name: Create deterministic, profile-bound source bundle
+        run: |
+          python3 scripts/xnulinux-source-bundle.py \
+            --source xnulinux-src \
+            --revision "${{ inputs.source_revision }}" \
+            --profile "${{ runner.temp }}/xnulinux-profile.json" \
+            --output "${{ runner.temp }}/xnulinux-source-bundle.tar.gz"
+          sha256sum "${{ runner.temp }}/xnulinux-source-bundle.tar.gz" \
+            > "${{ runner.temp }}/xnulinux-source-bundle.tar.gz.sha256"
+      - name: Upload source bundle and digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: xnulinux-source-bundle-${{ inputs.source_revision }}
+          path: |
+            ${{ runner.temp }}/xnulinux-source-bundle.tar.gz
+            ${{ runner.temp }}/xnulinux-source-bundle.tar.gz.sha256
+          if-no-files-found: error
