@@ -62,3 +62,5 @@ python3 scripts/xnulinux-profile-gate.py \
 ```
 
 The gate rejects candidate-only profiles, stale source revisions, kernel ABI mismatches, missing required CPU features, unavailable kernel headers, and page-size mismatches. Passing this gate authorizes a build attempt only; it does not promote the profile to boot-tested or runtime-qualified. The `xnulinux-profile-gate.yml` workflow runs regression tests for the gate itself.
+
+The canonical profile collector is maintained by BDFS at `scripts/bdfs-xnulinux-inventory.py`; the similarly named xnulinux helper is a local convenience preflight. KPort must consume the BDFS schema/profile and must not treat either inventory result as qualification evidence.
