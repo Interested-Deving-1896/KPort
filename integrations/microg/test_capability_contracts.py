@@ -24,6 +24,9 @@ class CapabilityContractTests(unittest.TestCase):
         self.assertIn("source", schema["required"])
         self.assertIn("entry_point", schema["required"])
         self.assertIn("targets", schema["required"])
+        self.assertIn("authorization", schema["required"])
+        authorization = schema["properties"]["authorization"]
+        self.assertEqual(set(authorization["required"]), {"admission_evidence_ref", "target_matrix_ref", "release_policy_ref"})
         self.assertIn("release-engine", schema["properties"]["entry_point"]["enum"])
         self.assertIn("release-promotion", schema["properties"]["entry_point"]["enum"])
         self.assertIn("revision", schema["properties"]["source"]["properties"])
