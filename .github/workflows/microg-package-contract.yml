@@ -1,0 +1,23 @@
+name: MicroG Package Contract
+on:
+  push:
+    branches: [main]
+    paths:
+      - "integrations/microg/**"
+      - ".github/workflows/microg-package-contract.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "integrations/microg/**"
+      - ".github/workflows/microg-package-contract.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate package-set example
+        run: python3 integrations/microg/validate-package-set.py integrations/microg/package-set.example.json
+      - name: Run package-set contract tests
+        run: python3 -m unittest integrations/microg/test_validate_package_set.py -v
