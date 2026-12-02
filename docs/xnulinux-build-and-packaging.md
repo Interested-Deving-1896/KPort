@@ -64,3 +64,15 @@ python3 scripts/xnulinux-profile-gate.py \
 The gate rejects candidate-only profiles, stale source revisions, kernel ABI mismatches, missing required CPU features, unavailable kernel headers, and page-size mismatches. Passing this gate authorizes a build attempt only; it does not promote the profile to boot-tested or runtime-qualified. The `xnulinux-profile-gate.yml` workflow runs regression tests for the gate itself.
 
 The canonical profile collector is maintained by BDFS at `scripts/bdfs-xnulinux-inventory.py`; the similarly named xnulinux helper is a local convenience preflight. KPort must consume the BDFS schema/profile and must not treat either inventory result as qualification evidence.
+
+## Executable profile-gated source hand-off
+
+The `.github/workflows/xnulinux-profile-gated-bundle.yml` workflow can be called by another workflow or started manually. It requires:
+
+- The exact 40-character xnulinux source commit.
+- The exact Linux kernel release represented by the profile.
+- A complete BDFS profile JSON document in a build-qualified state.
+
+The workflow checks out xnulinux at that immutable commit, validates the profile against the BDFS schema revision pinned in the workflow, and produces a deterministic, SHA-256-addressed source archive with an embedded provenance manifest. The archive is a source hand-off artifact, **not** a compiled KPort package or proof that XNU boots. Candidate profiles are deliberately rejected. A later integration must replace the pinned BDFS schema commit when the contract is intentionally versioned forward.
+
+The source-bundle builder independently verifies that the checkout and profile refer to the same xnulinux commit. It does not execute build scripts, load modules, reserve memory, or alter the runner.
