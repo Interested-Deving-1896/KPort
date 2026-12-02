@@ -1,111 +1,75 @@
-# KPort MicroG APK package integration
+# KPort MicroG capability and package integration
 
-KPort is the APK package metadata and delivery boundary for MicroG components
-selected and built by BDFS. This integration is a package-set engine contract;
-it does not turn Pacstall/pacscript into an Android APK installer and does not
-duplicate BDFS Android build qualification.
+KPort treats MicroG as a **platform-agnostic capability across its stack**, not as an Android APK-only feature. The capability can be requested at repository admission, package/dependency resolution, integration, build/compile/package, artifact staging, and release-engine stages. Every request is resolved against an explicit target and immutable source revision.
+
+Start with [Platform-Agnostic Architecture](PLATFORM-AGNOSTIC-ARCHITECTURE.md), then use the platform-neutral [capability request schema](capability-request.schema.json) and [capability result schema](capability-result.schema.json) for the KPort handoff. The result is resolved per target and per MicroG component.
+
+## Important compatibility boundary
+
+MicroG implements Android framework/service APIs. The goal is to make MicroG's reusable functionality available across more operating systems and platforms, but the existing Android implementation does not become natively portable merely because KPort can package its APKs.
+
+A non-Android target is eligible only when it provides a compatible Android runtime/container/VM/compatibility layer or a separately qualified adapter exposing the required APIs and lifecycle. KPort reports one of `supported`, `partial`, `adapter-required`, `unsupported`, or `blocked`. Unsupported targets continue their ordinary build/release without MicroG; no false compatibility claim is made.
+
+Genuine portability may require changes to MicroG upstream itself: separating reusable service logic from Android framework bindings and implementing qualified platform adapters. KPort's package metadata and build recipes alone do not constitute that upstream port.
 
 ## Upstream sources
 
-| Project | Role | KPort/BDFS treatment |
+| Project | Role | KPort treatment |
 |---|---|---|
-| [microG GmsCore](https://github.com/microg/GmsCore) | FLOSS compatibility services for apps designed for Google Play Services | Primary component; BDFS pins the exact source revision and target |
-| [microG UnifiedNlp](https://github.com/microg/UnifiedNlp) | Plugin-based network location provider | Optional component; backend choice is separate and target-specific |
-| [Interested-Deving-1896/safetynet-fix](https://github.com/Interested-Deving-1896/safetynet-fix) | Legacy SafetyNet workaround research | Historical reference only; excluded from package selection, builds, and delivery |
+| [microG GmsCore](https://github.com/microg/GmsCore) | FLOSS compatibility services for apps designed for Google Play Services | Primary upstream component; pin exact source revision and select only for a compatible runtime |
+| [microG UnifiedNlp](https://github.com/microg/UnifiedNlp) | Plugin-based network location provider | Optional component; backend choice and API compatibility are target-specific |
+| [Interested-Deving-1896/safetynet-fix](https://github.com/Interested-Deving-1896/safetynet-fix) | Legacy SafetyNet workaround research | Historical reference only; excluded from components, builds, package sets and delivery |
 
-MicroG upstream repositories remain authoritative. BDFS owns source revision
-pinning and Android target planning. KPort must not silently fork, rewrite,
-vendor, or substitute upstream sources. Re-check upstream release and
-maintenance state before qualifying a component; repository existence alone
-does not establish current support.
+MicroG upstream repositories remain authoritative. KPort must not silently fork, rewrite, vendor, or substitute upstream sources. Repository existence does not establish current maintenance or support; re-check upstream status before qualification.
 
 ## Ownership
 
-- **BDFS** owns Android target/environment/userspace planning, source build
-  qualification, artifact production, provenance, signature verification,
-  and the Btrfs/DwarFS blended namespace.
-- **KPort** owns APK package-set metadata, package selection/dependency policy,
-  package validation, repository publication, and package delivery through an
-  Android-capable adapter. Pacstall remains a Linux package workflow and is
-  not used as an APK installer.
-- **FSA** owns source orchestration, authorization, workflow lifecycle, and
-  evidence correlation.
-- **BDFS environment and userspace engines** remain authoritative for their
-  respective directories and lifecycle.
-- The Android ROM/userspace owner owns partition mapping, privileged
-  permissions, signing policy, and device-level acceptance.
+- **FSA** owns repository admission, immutable source/revision pinning, authorization, release orchestration, workflow lifecycle and cross-repository evidence correlation.
+- **BDFS** owns target capability discovery, environment/userspace composition, build provenance/verification and Btrfs/DwarFS blended-namespace semantics where BDFS builds the target.
+- **KPort** owns MicroG capability request/result contracts, package selection/dependency policy, target-native package metadata, validation, repository publication and delivery.
+- **MicroG upstream/build adapters** own the actual platform binding and reproducible component build for their supported targets.
+- **OS/ROM/runtime adapters** own activation, permissions, IPC/service lifecycle and acceptance testing.
 
-## Package-set contract
+No duplicate package manager, environment manager, namespace implementation or release orchestrator is introduced. KPort consumes documented BDFS/FSA interfaces and must not guess engine APIs or mutate BDFS namespaces.
 
-`package-set.schema.json` describes a target-specific package set. Every
-deliverable APK must carry its package name/version, safe relative APK path,
-SHA-256 digest, signing-certificate SHA-256, pinned 40-character source
-commit, BDFS artifact reference, and `qualification: verified`.
+## Android APK adapter
 
-The validator rejects:
-- unverified or incomplete package metadata;
-- absolute paths, traversal, non-normalized paths, and Windows separators;
-- duplicate package IDs, Android package names, or APK paths;
-- invalid hashes/source revisions and unsupported ABIs;
-- a `ready-for-verified-artifacts` set with no packages;
-- package entries in the `contract-only` example state.
+The Android-specific [package-set schema](package-set.schema.json), example, and `validate-package-set.py` validator remain the first concrete delivery adapter. It requires package identity/version, safe relative APK path, SHA-256, signing-certificate SHA-256, pinned source commit, BDFS artifact reference and `qualification: verified`.
 
-Validate the example offline:
+The example intentionally contains no APKs and remains `contract-only`. It does not claim that packages have been built, signed, published or installed. Pacstall is a Linux package workflow, not an Android APK installer. APK is not the universal MicroG package format.
+
+Validate the Android package-set example offline:
 
 ~~~sh
 python3 integrations/microg/validate-package-set.py \
   integrations/microg/package-set.example.json
-python3 -m unittest discover -s integrations/microg \
-  -p 'test_validate_package_set.py' -v
+python3 -m unittest discover -s integrations/microg -p 'test_*.py' -v
 ~~~
 
-The example intentionally contains no APKs and uses `adapter_state:
-contract-only`. It does not claim that MicroG packages have been built,
-signed, published, or installed.
+## Release-engine behavior
 
-## BDFS blended namespace and handoff
+Any Git project intentionally admitted to a KPort release path can request MicroG capability resolution, regardless of which KPort stage receives it. The request must carry repository identity, immutable commit, admission evidence, release intent and an authorized target matrix. A repository merely mirrored, indexed, synchronized or present in KPort is not automatically executable or authorized for build/publication.
 
-The shared logical namespace is:
+The resolver emits a per-target result and evidence references. A target proceeds only when its required APIs, adapter, source provenance, licensing, artifact verification and release authorization are satisfied. A missing adapter stops MicroG work for that target without silently changing the ordinary OS/project release. A policy/provenance/signature failure blocks promotion.
+
+## BDFS blended namespace and artifact handoff
+
+For BDFS-backed targets, the shared logical namespace is:
 
 `var/lib/bdfs/namespaces/microg/<target_id>/`
 
-BDFS defines the Btrfs writable upper and DwarFS read-only lower. Only
-verified immutable APK artifacts may enter the lower layer. The namespace
-also carries target manifest, component plan, artifact, and evidence
-references. KPort consumes the exact target ID and BDFS artifact references;
-it must not mount or mutate the namespace itself.
+BDFS defines the Btrfs writable upper and DwarFS read-only lower. Only verified immutable artifacts may enter the lower layer. Mutable target-specific configuration/state belongs in the upper layer. KPort consumes exact target IDs and BDFS artifact references; it does not mount or mutate the namespace.
 
-The intended handoff is:
+## Safety and trust
 
-1. BDFS environment/userspace engines declare the target and their owned
-   directories; MicroG discovery/planning remains read-only.
-2. BDFS pins MicroG component source commits and validates Android API,
-   ROM, ABI, and signing/privilege compatibility.
-3. A future authorized BDFS build adapter produces APKs and provenance,
-   verifies package signatures and hashes, and records target qualification.
-4. KPort validates a package-set manifest and the immutable BDFS artifact
-   references before making packages available through a supported Android
-   delivery adapter.
-5. The ROM owner maps packages into its own partitions/permissions and runs
-   emulator/device acceptance tests; evidence is returned without changing
-   the meaning of the BDFS qualification state.
+This integration does not implement or operationalize bypasses of SafetyNet, Play Integrity, hardware-backed key attestation, app/device integrity checks or other trust controls. The `safetynet-fix` fork is not a MicroG component and must never be automatically built, bundled, installed or invoked. Compatibility limitations and attestation results must be reported honestly.
 
-This PR defines the package contract and its offline validator. It does not
-yet fetch or build upstream source, create APK artifacts, verify APK contents
-against a live keystore, mount BDFS, publish a repository, install packages,
-or prove ROM/device compatibility. Those require the corresponding BDFS and
-ROM adapter interfaces and real verified artifacts.
+Discovery/planning does not execute untrusted source. Build, signing, publication, namespace promotion and device activation are separate gated stages requiring explicit authorization and evidence. No implicit root, bootloader, keystore, TEE or device access is granted.
 
-## SafetyNet / Play Integrity boundary
+## Current implementation status
 
-The supplied `safetynet-fix` fork describes Android 8–11-era modifications
-intended to defeat hardware-backed SafetyNet attestation. It is not a MicroG
-component and is not included in the component catalogue. KPort must never
-automatically build, bundle, install, or invoke it.
-
-This integration does not implement or operationalize bypasses of SafetyNet,
-Play Integrity, hardware-backed key attestation, app/device integrity checks,
-or other trust controls. It may report compatibility limitations and
-attestation results honestly, but must not falsify or circumvent them.
-MicroG integration does not guarantee compatibility with every
-Google-dependent application or any device-integrity verdict.
+- Platform-neutral request/result contracts and architecture are documented in this directory.
+- Android APK package-set contract and offline validator are implemented.
+- BDFS target/environment/userspace and blended-namespace planning is tracked in the BDFS MicroG PR.
+- Real upstream portability work, non-Android runtime adapters, reproducible builds, verified artifacts, target-native publication, runtime activation and target acceptance tests remain outstanding.
+- Do not report a target as `supported` until the corresponding component/API and runtime acceptance gates pass.
