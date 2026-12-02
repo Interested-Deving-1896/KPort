@@ -91,6 +91,16 @@ class PackageSetTests(unittest.TestCase):
         data["android_api_level"] = True
         self.assertTrue(any("positive integer" in error for error in MODULE.validate(data)))
 
+    def test_rejects_untyped_namespace_abi_and_adapter_state(self):
+        data = example()
+        data["bdfs_namespace"] = ["not", "a", "path"]
+        data["abi"] = {"unexpected": "object"}
+        data["adapter_state"] = ["unexpected"]
+        errors = MODULE.validate(data)
+        self.assertTrue(any("bdfs_namespace" in error for error in errors))
+        self.assertTrue(any("unsupported abi" in error for error in errors))
+        self.assertTrue(any("unsupported adapter_state" in error for error in errors))
+
     def test_rejects_duplicate_package_id(self):
         data = example()
         data["adapter_state"] = "ready-for-verified-artifacts"
