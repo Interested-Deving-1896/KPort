@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -14,6 +15,8 @@ except ImportError as exc:
     raise SystemExit("jsonschema is required: python3 -m pip install jsonschema") from exc
 
 BUILDABLE_STATES = {"buildable", "boot-tested", "runtime-qualified"}
+MIN_HOST_MEMORY_BYTES = 16 * 1024 ** 3
+MIN_XNU_RESERVED_BYTES = 8 * 1024 ** 3
 
 
 def validate(schema_path: Path, profile_path: Path, source_revision: str, kernel_release: str) -> list[str]:
@@ -31,8 +34,14 @@ def validate(schema_path: Path, profile_path: Path, source_revision: str, kernel
     if errors:
         return errors
 
+    if not re.fullmatch(r"[0-9a-f]{40}", source_revision):
+        errors.append("requested source_revision must be a full lowercase 40-character Git SHA")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(profile["xnulinux"]["source_revision"])):
+        errors.append("profile source_revision must be a full lowercase 40-character Git SHA")
     if profile["xnulinux"]["source_revision"] != source_revision:
         errors.append("profile source_revision does not match the requested build source")
+    if profile["cpu"]["architecture"] not in {"aarch64", "arm64"}:
+        errors.append("xnulinux reference support is ARM64 only; this architecture is not qualified")
     if profile["host"]["kernel_release"] != kernel_release:
         errors.append("profile kernel_release does not match the requested target kernel ABI")
     if profile["qualification"]["state"] not in BUILDABLE_STATES:
@@ -46,6 +55,10 @@ def validate(schema_path: Path, profile_path: Path, source_revision: str, kernel
     )
     if missing_features:
         errors.append("host is missing required CPU features: " + ", ".join(missing_features))
+    if profile["memory"]["total_bytes"] < MIN_HOST_MEMORY_BYTES:
+        errors.append("host total memory is below the 16 GiB reference minimum")
+    if profile["memory"]["xnu_reserved_bytes"] < MIN_XNU_RESERVED_BYTES:
+        errors.append("declared XNU memory reservation is below the 8 GiB reference minimum")
     if profile["memory"]["total_bytes"] < profile["memory"]["xnu_reserved_bytes"]:
         errors.append("host total memory is below the declared XNU reservation")
     return errors
