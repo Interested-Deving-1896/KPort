@@ -19,6 +19,7 @@ KPort consists of modular components for managing KDE Neon packages with Pacstal
 - `db/`: Metadata and dependency information for packages.
 - `generated/`: Auto-generated pacscripts and related files.
 - `lib/`: Shared libraries and helper scripts.
+- `integrations/`: Provider- and platform-specific integration contracts, including MicroG APK package sets.
 - `overlays/`: Custom package overlays for specific configurations.
 - `packages/`: Source definitions for KDE Neon packages.
 - `scripts/`: Automation scripts for tasks like hardware detection and CI.
@@ -69,6 +70,7 @@ cd KPort
 - **neon-build-ci.yml**: Builds and tests KDE Neon packages for compatibility. Requires `NEON_CI_TOKEN` secret.
 - **notify-hw-detect-consumers.yml**: Notifies downstream consumers of hardware detection updates. Requires `WEBHOOK_URL` secret.
 - **pacscript-ci.yml**: Validates and generates pacscripts from KDE Neon packaging. No secrets required.
+- **microg-package-contract.yml**: Validates the BDFS-backed MicroG APK package-set contract and its offline safety tests. No secrets required.
 - **rebase-prs.yml**: Automatically rebases open pull requests on the latest `main` branch. No secrets required.
 - **update-kde-builder-vendor.yml**: Updates vendor dependencies for KDE Neon package building. No secrets required.
 <!-- AI:end:ci -->
