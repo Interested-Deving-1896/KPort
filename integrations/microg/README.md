@@ -6,11 +6,9 @@ Start with [Platform-Agnostic Architecture](PLATFORM-AGNOSTIC-ARCHITECTURE.md), 
 
 ## Important compatibility boundary
 
-MicroG implements Android framework/service APIs. The goal is to make MicroG's reusable functionality available across more operating systems and platforms, but the existing Android implementation does not become natively portable merely because KPort can package its APKs.
+The goal is runtime-agnostic MicroG core plus explicit OS adapters, not merely hosting Android MicroG inside more Android runtimes. GmsCore should separate reusable service/domain logic from Android framework bindings and expose neutral contracts; native adapters implement host facilities for each supported OS. Android remains the compatibility adapter for Android framework/Play Services APIs and arbitrary Android apps. Those Android-facing surfaces still require an Android-compatible API environment, but native MicroG capabilities must not require a complete Android runtime when a qualified native adapter exists. Runtime/container/VM hosting is an optional compatibility route.
 
-A non-Android target is eligible only when it provides a compatible Android runtime/container/VM/compatibility layer or a separately qualified adapter exposing the required APIs and lifecycle. KPort reports one of `supported`, `partial`, `adapter-required`, `unsupported`, or `blocked`. Unsupported targets continue their ordinary build/release without MicroG; no false compatibility claim is made.
-
-Genuine portability may require changes to MicroG upstream itself: separating reusable service logic from Android framework bindings and implementing qualified platform adapters. KPort's package metadata and build recipes alone do not constitute that upstream port.
+The [GmsCore runtime-agnostic architecture proposal](https://github.com/Interested-Deving-1896/GmsCore/pull/1) defines the migration stages. It is documentation-only at present; module extraction and native adapters remain to be implemented and qualified. KPort reports one of `supported`, `partial`, `adapter-required`, `unsupported`, or `blocked` per capability and target. Unsupported targets continue their ordinary build/release without MicroG; no false compatibility claim is made.
 
 ## Upstream sources
 
