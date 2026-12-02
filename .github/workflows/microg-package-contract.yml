@@ -1,4 +1,4 @@
-name: MicroG Package Contract
+name: MicroG Capability and Package Contracts
 
 on:
   push:
@@ -20,7 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-      - name: Validate package-set example
+      - name: Validate platform-neutral capability contracts
+        run: python3 -m unittest discover -s integrations/microg -p 'test_capability_contracts.py' -v
+      - name: Validate Android package-set example
         run: python3 integrations/microg/validate-package-set.py integrations/microg/package-set.example.json
-      - name: Run package-set contract tests
-        run: python3 -m unittest discover -s integrations/microg -p 'test_validate_package_set.py' -v
+      - name: Run all MicroG contract tests
+        run: python3 -m unittest discover -s integrations/microg -p 'test_*.py' -v
