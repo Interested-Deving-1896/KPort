@@ -4,46 +4,186 @@
   "title": "KPort Discover read-only API v1 response",
   "description": "Versioned, read-only response contract for a future KPort service consumed by KDE Discover. This schema does not authorize or describe package mutations.",
   "oneOf": [
-    { "$ref": "#/$defs/successResponse" },
-    { "$ref": "#/$defs/errorResponse" }
+    {
+      "$ref": "#/$defs/successResponse"
+    },
+    {
+      "$ref": "#/$defs/errorResponse"
+    }
   ],
   "$defs": {
-    "protocolVersion": { "type": "string", "const": "1.0" },
+    "protocolVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
     "successResponse": {
       "type": "object",
-      "required": ["protocol_version", "request_id", "method", "result"],
+      "required": [
+        "protocol_version",
+        "request_id",
+        "method",
+        "result"
+      ],
       "properties": {
-        "protocol_version": { "$ref": "#/$defs/protocolVersion" },
-        "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "protocol_version": {
+          "$ref": "#/$defs/protocolVersion"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
         "method": {
           "type": "string",
-          "enum": ["GetCapabilities", "SearchPackages", "GetPackage", "GetUpdates", "GetRepositoryState"]
+          "enum": [
+            "GetCapabilities",
+            "SearchPackages",
+            "GetPackage",
+            "GetUpdates",
+            "GetRepositoryState"
+          ]
         },
-        "result": { "type": "object" }
+        "result": {
+          "type": "object"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "method": { "const": "GetCapabilities" } }, "required": ["method"] }, "then": { "properties": { "result": { "$ref": "#/$defs/capabilities" } } } },
-        { "if": { "properties": { "method": { "const": "SearchPackages" } }, "required": ["method"] }, "then": { "properties": { "result": { "$ref": "#/$defs/packagePage" } } } },
-        { "if": { "properties": { "method": { "const": "GetPackage" } }, "required": ["method"] }, "then": { "properties": { "result": { "$ref": "#/$defs/packageRecord" } } } },
-        { "if": { "properties": { "method": { "const": "GetUpdates" } }, "required": ["method"] }, "then": { "properties": { "result": { "$ref": "#/$defs/packagePage" } } } },
-        { "if": { "properties": { "method": { "const": "GetRepositoryState" } }, "required": ["method"] }, "then": { "properties": { "result": { "$ref": "#/$defs/repositoryState" } } } }
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "GetCapabilities"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/capabilities"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "SearchPackages"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/packagePage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "GetPackage"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/packageRecord"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "GetUpdates"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/packagePage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "GetRepositoryState"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/repositoryState"
+              }
+            }
+          }
+        }
       ],
       "additionalProperties": false
     },
     "errorResponse": {
       "type": "object",
-      "required": ["protocol_version", "request_id", "error"],
+      "required": [
+        "protocol_version",
+        "request_id",
+        "error"
+      ],
       "properties": {
-        "protocol_version": { "$ref": "#/$defs/protocolVersion" },
-        "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "protocol_version": {
+          "$ref": "#/$defs/protocolVersion"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
         "error": {
           "type": "object",
-          "required": ["code", "message", "retryable"],
+          "required": [
+            "code",
+            "message",
+            "retryable"
+          ],
           "properties": {
-            "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
-            "message": { "type": "string", "maxLength": 2048 },
-            "retryable": { "type": "boolean" },
-            "details": { "type": "object" }
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": "object"
+            }
           },
           "additionalProperties": false
         }
@@ -52,70 +192,253 @@
     },
     "capabilities": {
       "type": "object",
-      "required": ["read_only", "methods", "repository_health"],
+      "required": [
+        "read_only",
+        "methods",
+        "repository_health"
+      ],
       "properties": {
-        "read_only": { "const": true },
+        "read_only": {
+          "const": true
+        },
         "methods": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string", "enum": ["GetCapabilities", "SearchPackages", "GetPackage", "GetUpdates", "GetRepositoryState"] }
+          "items": {
+            "type": "string",
+            "enum": [
+              "GetCapabilities",
+              "SearchPackages",
+              "GetPackage",
+              "GetUpdates",
+              "GetRepositoryState"
+            ]
+          }
         },
-        "repository_health": { "type": "string", "enum": ["healthy", "degraded", "unavailable", "untrusted", "unknown"] },
-        "target_architectures": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 64 } }
+        "repository_health": {
+          "type": "string",
+          "enum": [
+            "healthy",
+            "degraded",
+            "unavailable",
+            "untrusted",
+            "unknown"
+          ]
+        },
+        "target_architectures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
       },
       "additionalProperties": false
     },
     "packageRecord": {
       "type": "object",
-      "required": ["package_id", "name", "category", "version", "repository_id", "metadata_revision", "installed", "provenance"],
+      "required": [
+        "package_id",
+        "name",
+        "category",
+        "version",
+        "repository_id",
+        "metadata_revision",
+        "installed",
+        "provenance"
+      ],
       "properties": {
-        "package_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9+._-]*/[a-z0-9][a-z0-9+._-]*$" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "category": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "version": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "summary": { "type": "string", "maxLength": 1024 },
-        "description": { "type": "string", "maxLength": 16384 },
-        "license": { "type": "string", "maxLength": 256 },
-        "architectures": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
-        "dependencies": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9+._-]*/[a-z0-9][a-z0-9+._-]*$" } },
-        "repository_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "metadata_revision": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "installed": { "type": "boolean" },
-        "provenance": { "$ref": "#/$defs/provenance" }
+        "package_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9+._-]*/[a-z0-9][a-z0-9+._-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "license": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "architectures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9+._-]*$"
+          }
+        },
+        "repository_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "metadata_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "installed": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
       },
       "additionalProperties": false
     },
     "provenance": {
       "type": "object",
-      "required": ["source", "trust"],
+      "required": [
+        "source",
+        "trust"
+      ],
       "properties": {
-        "source": { "type": "string", "minLength": 1, "maxLength": 2048 },
-        "trust": { "type": "string", "enum": ["verified", "unverified", "invalid", "unknown"] },
-        "digest": { "type": "string", "pattern": "^(sha256:)?[a-fA-F0-9]{64}$" },
-        "signature_key": { "type": "string", "maxLength": 512 }
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "trust": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        },
+        "signature_key": {
+          "type": "string",
+          "maxLength": 512
+        }
       },
       "additionalProperties": false
     },
     "packagePage": {
       "type": "object",
-      "required": ["packages", "next_page_token"],
+      "required": [
+        "packages",
+        "next_page_token"
+      ],
       "properties": {
-        "packages": { "type": "array", "items": { "$ref": "#/$defs/packageRecord" }, "maxItems": 500 },
-        "next_page_token": { "type": ["string", "null"], "maxLength": 2048 }
+        "packages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/packageRecord"
+          },
+          "maxItems": 500
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
       },
       "additionalProperties": false
     },
     "repositoryState": {
       "type": "object",
-      "required": ["repository_id", "enabled", "health", "metadata_revision", "metadata_freshness", "trust"],
+      "required": [
+        "repository_id",
+        "enabled",
+        "health",
+        "metadata_revision",
+        "metadata_freshness",
+        "trust"
+      ],
       "properties": {
-        "repository_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "enabled": { "type": "boolean" },
-        "health": { "type": "string", "enum": ["healthy", "degraded", "unavailable", "untrusted", "unknown"] },
-        "metadata_revision": { "type": ["string", "null"], "maxLength": 256 },
-        "metadata_freshness": { "type": "string", "enum": ["fresh", "stale", "missing", "unknown"] },
-        "trust": { "type": "string", "enum": ["verified", "unverified", "invalid", "unknown"] },
-        "last_successful_refresh": { "type": ["string", "null"], "format": "date-time" }
+        "repository_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "health": {
+          "type": "string",
+          "enum": [
+            "healthy",
+            "degraded",
+            "unavailable",
+            "untrusted",
+            "unknown"
+          ]
+        },
+        "metadata_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "metadata_freshness": {
+          "type": "string",
+          "enum": [
+            "fresh",
+            "stale",
+            "missing",
+            "unknown"
+          ]
+        },
+        "trust": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "last_successful_refresh": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
       },
       "additionalProperties": false
     }
