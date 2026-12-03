@@ -1,0 +1,32 @@
+name: Architecture Hardware Schema
+
+on:
+  pull_request:
+    paths:
+      - schema/architecture-hardware-capability.schema.json
+      - tests/test_architecture_hardware_schema.py
+      - .github/workflows/architecture-hardware-schema.yml
+  push:
+    branches: [main]
+    paths:
+      - schema/architecture-hardware-capability.schema.json
+      - tests/test_architecture_hardware_schema.py
+      - .github/workflows/architecture-hardware-schema.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate shared capability schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install schema test dependencies
+        run: python -m pip install --disable-pip-version-check jsonschema[format] pytest
+      - name: Validate schema and evidence fixtures
+        run: python -m pytest -q tests/test_architecture_hardware_schema.py
