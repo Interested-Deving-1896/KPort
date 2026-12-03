@@ -1,0 +1,20 @@
+{
+  "protocol_version": "1.0",
+  "request_id": "test-capabilities-001",
+  "method": "GetCapabilities",
+  "result": {
+    "read_only": true,
+    "methods": [
+      "GetCapabilities",
+      "SearchPackages",
+      "GetPackage",
+      "GetUpdates",
+      "GetRepositoryState"
+    ],
+    "repository_health": "healthy",
+    "target_architectures": [
+      "x86_64",
+      "aarch64"
+    ]
+  }
+}
