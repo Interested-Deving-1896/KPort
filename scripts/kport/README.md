@@ -137,3 +137,26 @@ Options:
 
 Cache entries expire after 24 hours. Run with `--force` after adding a new
 source to `config/sources.yml` or after a major KDE release.
+
+
+---
+
+## Alpine APK repository index inspection (read-only)
+
+KPort's Alpine backend starts with a deliberately limited, read-only parser for
+an **extracted plain-text `APKINDEX`**:
+
+```bash
+python3 scripts/kport/alpine_apk_index.py path/to/APKINDEX
+```
+
+The JSON output identifies records as `package_format: alpine-apk` and
+`package_ecosystem: alpine`, and exposes package name, version, architecture,
+dependency, provides, and other index metadata. It explicitly reports
+repository signature, package checksum, and repository-origin verification as
+`not-checked` / `not-verified`.
+
+This first slice does **not** fetch repositories, verify signatures, inspect
+binary `.apk` archives, resolve dependencies, build packages, invoke the host
+package manager, or publish anything. Do not treat parsed metadata as trusted
+until signature and digest verification are implemented independently.
