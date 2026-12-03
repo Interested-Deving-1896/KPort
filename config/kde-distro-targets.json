@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "catalogue_version": "2026.11.22",
+  "source_policy": {
+    "official_kde_directory": "https://kde.org/distributions/",
+    "community_directory": "https://community.kde.org/Distributions",
+    "manual_review_required": true
+  },
+  "targets": [
+    {
+      "id": "kde-neon",
+      "name": "KDE neon",
+      "family": "ubuntu",
+      "upstream_url": "https://neon.kde.org/",
+      "kde_reference_url": "https://kde.org/distributions/",
+      "role": "reference",
+      "qualification_state": "candidate",
+      "package_strategy": "Ubuntu/Debian package ecosystem; native recipes and release-specific dependency validation required",
+      "architectures": [],
+      "notes": "Reference integration lane only; not a universal binary source."
+    },
+    {
+      "id": "kubuntu",
+      "name": "Kubuntu",
+      "family": "ubuntu",
+      "upstream_url": "https://kubuntu.org/",
+      "kde_reference_url": "https://kde.org/distributions/",
+      "role": "candidate",
+      "qualification_state": "candidate",
+      "package_strategy": "Ubuntu/Debian native packages; release-specific source builds and dependency validation required",
+      "architectures": [],
+      "notes": "Do not assume KDE neon binary compatibility without per-release validation."
+    },
+    {
+      "id": "fedora-kde",
+      "name": "Fedora KDE",
+      "family": "fedora",
+      "upstream_url": "https://fedoraproject.org/spins/kde/",
+      "kde_reference_url": "https://kde.org/distributions/",
+      "role": "candidate",
+      "qualification_state": "candidate",
+      "package_strategy": "RPM-native spec/build workflow; Fedora release and ABI validation required",
+      "architectures": [],
+      "notes": "Native RPM builds required; no Debian package reuse."
+    },
+    {
+      "id": "opensuse-leap",
+      "name": "openSUSE Leap",
+      "family": "opensuse",
+      "upstream_url": "https://get.opensuse.org/leap/",
+      "kde_reference_url": "https://kde.org/distributions/",
+      "role": "candidate",
+      "qualification_state": "candidate",
+      "package_strategy": "RPM-native OBS/zypper ecosystem; release-specific validation required",
+      "architectures": [],
+      "notes": "Keep Leap release lifecycle and ABI distinct from Tumbleweed."
+    },
+    {
+      "id": "opensuse-tumbleweed",
+      "name": "openSUSE Tumbleweed",
+      "family": "opensuse",
+      "upstream_url": "https://get.opensuse.org/tumbleweed/",
+      "kde_reference_url": "https://kde.org/distributions/",
+      "role": "candidate",
+      "qualification_state": "candidate",
+      "package_strategy": "RPM-native rolling OBS/zypper ecosystem; snapshot-specific validation required",
+      "architectures": [],
+      "notes": "Rolling snapshot qualification; do not infer stability from Leap."
+    }
+  ]
+}
