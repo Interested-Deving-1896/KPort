@@ -3,7 +3,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "validate-plasma-addons.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "validate-plasma-addons.py"
 SPEC = importlib.util.spec_from_file_location("validate_plasma_addons", SCRIPT)
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
