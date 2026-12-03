@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1.0",
+  "request_id": "test-mutation-001",
+  "method": "InstallPackage",
+  "result": {
+    "package_id": "frameworks/tier1/kf6-attica"
+  }
+}
