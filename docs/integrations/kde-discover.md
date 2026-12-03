@@ -40,7 +40,7 @@ The initial read-only API should expose:
 - GetUpdates(target, page_token) — packages for which KPort has a verified update candidate.
 - GetRepositoryState — enabled/disabled state, metadata freshness, signature status and last successful refresh.
 
-Package IDs must be stable and namespaced. Results must include repository identity, immutable metadata revision, target compatibility and provenance. Search results are data only, never executable instructions. The initial response envelope and read-only result shapes are captured in [`schemas/discover-read-api-v1.schema.json`](schemas/discover-read-api-v1.schema.json). The schema is a contract artifact only: no running service, metadata adapter, or conformance-tested implementation is claimed.
+Package IDs must be stable and namespaced as `category/name`, matching KPort's `KCATEGORY` plus `pkgname` identity. The read adapter maps `pkgdesc` to the summary, `license` to a list of SPDX identifiers, and `depends` to package-name references; it must not source a pacscript to obtain display metadata. Results must include repository identity, immutable metadata revision, target compatibility and provenance. Search results are data only, never executable instructions. The initial response envelope and read-only result shapes are captured in [`schemas/discover-read-api-v1.schema.json`](schemas/discover-read-api-v1.schema.json). The schema is a contract artifact only: no running service, metadata adapter, or conformance-tested implementation is claimed.
 
 ## Typed transaction API
 
