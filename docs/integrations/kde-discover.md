@@ -40,7 +40,7 @@ The initial read-only API should expose:
 - GetUpdates(target, page_token) — packages for which KPort has a verified update candidate.
 - GetRepositoryState — enabled/disabled state, metadata freshness, signature status and last successful refresh.
 
-Package IDs must be stable and namespaced. Results must include repository identity, immutable metadata revision, target compatibility and provenance. Search results are data only, never executable instructions.
+Package IDs must be stable and namespaced. Results must include repository identity, immutable metadata revision, target compatibility and provenance. Search results are data only, never executable instructions. The initial response envelope and read-only result shapes are captured in [`schemas/discover-read-api-v1.schema.json`](schemas/discover-read-api-v1.schema.json). The schema is a contract artifact only: no running service, metadata adapter, or conformance-tested implementation is claimed.
 
 ## Typed transaction API
 
@@ -79,7 +79,7 @@ The backend package should have a distinct package identity and file ownership f
 
 1. **Contract (this PR):** document ownership, API shape, trust boundaries, transaction semantics and non-goals.
 2. **KPort service audit:** map current package/index/transaction capabilities; identify missing APIs; do not claim service capabilities that do not exist.
-3. **Read-only prototype:** implement capability discovery, repository health, search and package details; add protocol schema and fixture-based tests.
+3. **Read-only prototype:** implement capability discovery, repository health, search and package details; validate the schema with positive and negative fixtures and add protocol conformance tests before a service is exposed.
 4. **Transaction planning:** implement dry-run plans, dependency/conflict evidence and authorization preflight; no package mutation yet.
 5. **Controlled transactions:** add install/update/remove through the existing KPort engine, with cancellation checkpoints, audit events, rollback/recovery tests and disposable-target integration tests.
 6. **Discover plugin:** implement and test the native backend against the supported Discover API matrix.
