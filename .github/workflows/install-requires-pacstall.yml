@@ -1,0 +1,26 @@
+name: Install Requires Pacstall
+on:
+  pull_request:
+    paths:
+      - "lib/kport/cmd/install.sh"
+      - "tests/test_install_requires_pacstall.sh"
+      - ".github/workflows/install-requires-pacstall.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lib/kport/cmd/install.sh"
+      - "tests/test_install_requires_pacstall.sh"
+      - ".github/workflows/install-requires-pacstall.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n lib/kport/cmd/install.sh tests/test_install_requires_pacstall.sh
+      - name: Test fail-closed install behavior
+        run: bash tests/test_install_requires_pacstall.sh
