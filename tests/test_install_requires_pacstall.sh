@@ -6,6 +6,10 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/lib" "$tmp/empty"
 cat > "$tmp/lib/resolve.sh" <<'STUB'
+C_BOLD=""
+C_RESET=""
+C_DIM=""
+C_GREEN=""
 kport_die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 kport_info() { printf '%s\n' "$*"; }
 kport_warn() { printf 'WARN: %s\n' "$*"; }
