@@ -75,6 +75,12 @@ if [[ "$DRY_RUN" == "true" ]]; then
   exit 0
 fi
 
+# Pacstall is the supported installation executor. Never silently downgrade to
+# an unsandboxed build; that path is available only through explicit --direct.
+if [[ "$DIRECT" != "true" ]] && ! command -v pacstall &>/dev/null; then
+  kport_die "Pacstall is required for installation; use --direct only for an explicitly requested unsandboxed developer build."
+fi
+
 if [[ "$ASK" == "true" ]]; then
   kport_confirm "Proceed with installation?" || { kport_info "Aborted."; exit 0; }
 fi
@@ -246,10 +252,8 @@ for pkgname in "${INSTALL_ORDER[@]}"; do
       (( failed++ )) || true
     fi
   else
-    # Run build() + package() directly in a temp dir (no pacstall sandbox)
-    [[ "$DIRECT" == "true" ]] \
-      && kport_info "Running build() directly (--direct mode)" \
-      || kport_warn "pacstall not found — running build() directly"
+    # This branch is reachable only when the user explicitly passed --direct.
+    kport_warn "Running build() directly (--direct mode; no pacstall sandbox)"
     _kport_build_direct "$pkgname" "$pkgver" "$category" "$pacscript" "${build_env[@]}" \
       && (( ok++ )) || true \
       || (( failed++ )) || true
