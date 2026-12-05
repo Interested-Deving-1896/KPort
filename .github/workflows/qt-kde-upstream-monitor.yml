@@ -39,7 +39,7 @@ jobs:
         run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
       - name: Publish poll summary
         if: always()
-        run: cat upstream-monitor-report.json >> "$GITHUB_STEP_SUMMARY"
+        run: if [ -f upstream-monitor-report.json ]; then cat upstream-monitor-report.json >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Prepare next baseline
         if: success()
         run: cp upstream-monitor-report.json upstream-monitor-baseline.json
