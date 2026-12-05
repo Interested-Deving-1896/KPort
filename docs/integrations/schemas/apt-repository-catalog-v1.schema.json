@@ -8,7 +8,8 @@
     "catalog_id",
     "provenance",
     "repositories",
-    "edition_profiles"
+    "edition_profiles",
+    "mirror_audit"
   ],
   "properties": {
     "schema_version": {
@@ -39,6 +40,103 @@
       "additionalProperties": {
         "$ref": "#/$defs/profile"
       }
+    },
+    "mirror_audit": {
+      "type": "object",
+      "required": [
+        "observed_at",
+        "branch",
+        "canonical_upstream_commit",
+        "user_fork_commit",
+        "openos_gitlab_mirror_commit",
+        "user_fork_status",
+        "gitlab_mirror_status",
+        "gitlab_mirror_behind_by",
+        "gitlab_mirror_changed_files",
+        "scope_note"
+      ],
+      "properties": {
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_upstream_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "user_fork_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "openos_gitlab_mirror_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "user_fork_status": {
+          "enum": [
+            "synchronized",
+            "stale",
+            "diverged",
+            "unknown"
+          ]
+        },
+        "gitlab_mirror_status": {
+          "enum": [
+            "synchronized",
+            "stale",
+            "diverged",
+            "unknown"
+          ]
+        },
+        "gitlab_mirror_behind_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gitlab_mirror_changed_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "status",
+              "additions",
+              "deletions"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "added",
+                  "modified",
+                  "removed",
+                  "renamed"
+                ]
+              },
+              "additions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deletions": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   },
   "$defs": {
