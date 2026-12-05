@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kport.dev/schemas/apt-repository-catalog-v1.schema.json",
+  "title": "KDE Neon APT repository catalog v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "catalog_id",
+    "provenance",
+    "repositories",
+    "edition_profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalog_id": {
+      "const": "kde-neon-apt-repositories"
+    },
+    "provenance": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/repository"
+      }
+    },
+    "edition_profiles": {
+      "type": "object",
+      "required": [
+        "user",
+        "testing",
+        "developer-stable",
+        "developer-unstable"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/profile"
+      }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "uri",
+        "suites",
+        "components",
+        "types",
+        "architectures",
+        "signed_by",
+        "optional",
+        "enabled_by_default",
+        "trust",
+        "editions",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "role": {
+          "enum": [
+            "ubuntu-base",
+            "neon-channel",
+            "optional-third-party",
+            "optional-debug-symbols"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "suites": {
+          "$ref": "#/$defs/strings"
+        },
+        "components": {
+          "$ref": "#/$defs/strings"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "deb",
+              "deb-src"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "architectures": {
+          "$ref": "#/$defs/strings"
+        },
+        "signed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "enabled_by_default": {
+          "type": "boolean"
+        },
+        "trust": {
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "editions": {
+          "$ref": "#/$defs/strings"
+        },
+        "provenance": {
+          "type": "string",
+          "format": "uri"
+        },
+        "upstream_branch": {
+          "type": "string"
+        },
+        "signing_key_asset": {
+          "type": "string"
+        },
+        "pin_file": {
+          "type": "string"
+        },
+        "pin": {
+          "type": "object",
+          "required": [
+            "package",
+            "origin",
+            "priority"
+          ],
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "origin": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dependency": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "upstream_branch",
+        "ubuntu_series",
+        "archive_uri",
+        "repository_ids"
+      ],
+      "properties": {
+        "upstream_branch": {
+          "type": "string"
+        },
+        "ubuntu_series": {
+          "type": "string"
+        },
+        "archive_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "repository_ids": {
+          "$ref": "#/$defs/strings"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
