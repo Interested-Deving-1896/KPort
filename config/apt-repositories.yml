@@ -6,6 +6,20 @@ provenance:
   user_fork: {url: "https://github.com/Interested-Deving-1896/neon-neon-repositories", branch: "Neon/unstable", role: downstream-working-fork}
   openos_gitlab_mirror: {url: "https://gitlab.com/openos-project/kde-ecosystem-deving/kde-groups/neon/neon/repositories", branch: "Neon/unstable", role: downstream-mirror}
   debian_source_package: {name: neon-repositories, url: "https://github.com/KDE/neon-neon-repositories/tree/Neon/unstable", maintainer_scripts_executable: false, trust: unknown}
+mirror_audit:
+  observed_at: "2026-12-05T18:35:00Z"
+  branch: "Neon/unstable"
+  canonical_upstream_commit: "0324e725ec4cab8469a435d00b183dd8d448056a"
+  user_fork_commit: "0324e725ec4cab8469a435d00b183dd8d448056a"
+  openos_gitlab_mirror_commit: "301199cdc1feebe764ac99a5baef3436c11f2b41"
+  user_fork_status: synchronized
+  gitlab_mirror_status: stale
+  gitlab_mirror_behind_by: 1
+  gitlab_mirror_changed_files:
+    - {path: "org.kde.neon.com.ubuntu.ddebs.metainfo.xml", status: modified, additions: 2, deletions: 0}
+    - {path: "org.kde.neon.packages.mozilla.org.metainfo.xml", status: modified, additions: 2, deletions: 0}
+  scope_note: "Point-in-time audit of Neon/unstable only; KDE Invent was not directly fetched. No other branch parity is implied."
+
 repositories:
   - {id: ubuntu-noble-main, role: ubuntu-base, uri: "https://archive.ubuntu.com/ubuntu", suites: [noble, noble-updates, noble-backports], components: [main, restricted, universe, multiverse], types: [deb, deb-src], architectures: [], signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg, optional: false, enabled_by_default: true, trust: unknown, editions: [user, testing, developer-stable, developer-unstable], provenance: "https://ubuntu.com/"}
   - {id: ubuntu-noble-security, role: ubuntu-base, uri: "https://security.ubuntu.com/ubuntu", suites: [noble-security], components: [main, restricted, universe, multiverse], types: [deb, deb-src], architectures: [], signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg, optional: false, enabled_by_default: true, trust: unknown, editions: [user, testing, developer-stable, developer-unstable], provenance: "https://ubuntu.com/"}
