@@ -12,7 +12,7 @@ This directory is an inert, provenance-pinned source snapshot of KDE's neon-neon
 
 The files are retained as source evidence and are not executed by KPort. In particular, Debian maintainer scripts and debian/rules are untrusted package lifecycle/build inputs. They must not be sourced or run by the repository catalog validator, Discover adapter, metadata indexer, or any ordinary KPort read-only operation. No APT source files are written, no signing keys installed, and no apt-get update invoked by this snapshot.
 
-The upstream .reuse/dep5 entry is a symlink (mode 120000). Its target text was materialized here as a regular file so the REUSE metadata remains inspectable; this intentionally does not preserve the upstream symlink mode. The original symlink blob is recorded separately in SOURCE-MANIFEST.json.
+The upstream .reuse/dep5 entry is a symlink (mode 120000) to ../debian/copyright. Its target text was materialized here as a regular file so the REUSE metadata remains inspectable; this intentionally does not preserve the upstream symlink mode. The original symlink blob and target are recorded separately in SOURCE-MANIFEST.json.
 
 The GitHub contents import preserves file text, not every upstream Git mode. The upstream debian/rules file is executable in the source tree; this vendored copy is inert and must not be treated as a runnable build recipe. Use the pinned upstream Git object when a byte- and mode-faithful source archive is required.
 
