@@ -24,32 +24,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Restore previous observation baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream-monitor-baseline.json
+          key: qt-kde-upstream-state-${{ github.run_id }}
+          restore-keys: |
+            qt-kde-upstream-state-
       - name: Validate monitor configuration
         run: python3 -m json.tool config/qt-kde-upstream-monitor.json >/dev/null
       - name: Run mocked monitor tests
         run: python3 -m unittest tests/test_poll_qt_kde_upstreams.py -v
       - name: Poll official Qt and KDE Git refs
-        run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json
+        run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
       - name: Publish poll summary
         if: always()
-        run: |
-          if [ -f upstream-monitor-report.json ]; then
-            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          data = json.load(open("upstream-monitor-report.json", encoding="utf-8"))
-          print("# Qt and KDE upstream observation")
-          print()
-          print(f"Observed at: {data['observed_at']}")
-          print(f"Snapshot SHA-256: `{data['snapshot_sha256']}`")
-          for family in ("qt", "kde"):
-              print()
-              print(f"## {family.upper()}")
-              for name, repo in data["sources"][family]["repositories"].items():
-                  print(f"- **{name}** — {repo['availability']}; {repo['tag_count']} tags; {repo['prerelease_count']} prerelease tags")
-          print()
-          print(data.get("scope_note", ""))
-          PY
-          fi
+        run: cat upstream-monitor-report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare next baseline
+        if: success()
+        run: cp upstream-monitor-report.json upstream-monitor-baseline.json
+      - name: Save latest observation baseline
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: upstream-monitor-baseline.json
+          key: qt-kde-upstream-state-${{ github.run_id }}
       - name: Archive upstream observation
         if: always()
         uses: actions/upload-artifact@v4
