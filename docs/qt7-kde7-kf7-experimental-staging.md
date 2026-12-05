@@ -1,0 +1,18 @@
+# Qt 7 / KDE 7 / KF7 experimental source lane
+
+KPort provides read-only upstream Git-ref discovery and deterministic, evidence-gated planning for FSA's experimental lane. It does not assume the projects release together or that matching major numbers imply ABI or dependency compatibility.
+
+## Commands
+
+```sh
+python3 -m lib.build.kde_experimental_staging discover --config config/kde-experimental-staging.json
+python3 -m lib.build.kde_experimental_staging plan --discovery discovery.json --selections selections.json
+```
+
+Discovery runs `git ls-remote --heads --tags --refs` against HTTPS origins only. Every returned ref is paired with its immutable Git object ID. A successful empty result is `absent`; transport or command errors are `unknown`. The engine never invents tags, versions or release dates and never chooses a "latest" ref automatically.
+
+A plan requires an exact discovered ref for every configured project and an explicit compatibility attestation with evidence. It is deterministic and marks build, staging, publication, deployment and upstream writes disabled.
+
+## Current boundary
+
+This slice implements the read-only discovery and plan contract with mocked regression tests. It does not fetch source trees, compile packages, convert package formats, create repository metadata, publish packages or deploy systems. Those stages require separate KPort build adapters and FSA authorization/promotion controls. Keep all future artifacts and caches in a lane-specific namespace, separate from KF5 and KF6.
