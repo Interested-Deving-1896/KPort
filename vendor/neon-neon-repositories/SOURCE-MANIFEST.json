@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/KDE/neon-neon-repositories",
+    "canonical_project": "https://invent.kde.org/neon/neon/repositories",
+    "branch": "Neon/unstable",
+    "commit": "0324e725ec4cab8469a435d00b183dd8d448056a",
+    "commit_date": "2026-09-07T02:20:36Z"
+  },
+  "files": [
+    [
+      "LICENSES/FSFAP.txt",
+      "c96c65ebadeac9e6dec67349f4dc06eb186f6d44",
+      "100644"
+    ],
+    [
+      "LICENSES/GPL-2.0-only.txt",
+      "3b6070fcd0c53e0e40d54f61cbe4e0e95b23a431",
+      "100644"
+    ],
+    [
+      "LICENSES/GPL-3.0-only.txt",
+      "599077110a3ad4fd0b729dd03d3ec5b787130f6a",
+      "100644"
+    ],
+    [
+      "LICENSES/LicenseRef-KDE-Accepted-GPL.txt",
+      "60a2dffc9cee5ae6067c259b0f741aeee76e09a6",
+      "100644"
+    ],
+    [
+      "dbgsym-release-key.asc",
+      "3880a966b7b8e5daaadfdf05ef29fc583fc0b776",
+      "100644"
+    ],
+    [
+      "dbgsym-release-key.asc.license",
+      "23c18491745c9103d79d5a005eb50ce1e9748fda",
+      "100644"
+    ],
+    [
+      "debian/changelog",
+      "5cdadfc6401a73b860438d161462ab5757e5db4f",
+      "100644"
+    ],
+    [
+      "debian/control",
+      "a6312802ba5f66217ab93441b2176a0953e9cd61",
+      "100644"
+    ],
+    [
+      "debian/copyright",
+      "aa37ecb570ec431aa42c91dcd349369278d8abef",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-mozilla-firefox.install",
+      "219d90d8f251b6a41342ebae0ba4ebb01c8fe777",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-mozilla-firefox.postinst",
+      "762de891a6118925458987e654a592274b3d233a",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-mozilla-firefox.postrm",
+      "91c4aeb8d82d1ad2f459e9dd7b330e4cdda0547c",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-ubuntu-ddebs.install",
+      "b0594d6ab43a1d1e1d1f62031fb916418f7200ee",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-ubuntu-ddebs.postinst",
+      "785f7143030018296fd673d7207b7c0eec603f3b",
+      "100644"
+    ],
+    [
+      "debian/neon-repositories-ubuntu-ddebs.postrm",
+      "30df1a3417b07c116b1b262d685b053cd69990a8",
+      "100644"
+    ],
+    [
+      "debian/rules",
+      "f108e52955800eed6dd57370788cdd527232e463",
+      "100755"
+    ],
+    [
+      "debian/source/format",
+      "89ae9db8f88b823b6a7eabf55e203658739da122",
+      "100644"
+    ],
+    [
+      "debian/source/options",
+      "74a452b0563b6ebb6544b859bc1348125d71cd24",
+      "100644"
+    ],
+    [
+      "org-kde-neon-packages-mozilla-org-pin",
+      "6a35e35c2676ea74481aa7455bae53498ed51589",
+      "100644"
+    ],
+    [
+      "org.kde.neon.com.ubuntu.ddebs.metainfo.xml",
+      "3093472ca97e604be403270b4c96a9c2bf5c705c",
+      "100644"
+    ],
+    [
+      "org.kde.neon.packages.mozilla.org.asc",
+      "1e2a71ed063bb6dd098b4f8390f853675455a59d",
+      "100644"
+    ],
+    [
+      "org.kde.neon.packages.mozilla.org.asc.license",
+      "23c18491745c9103d79d5a005eb50ce1e9748fda",
+      "100644"
+    ],
+    [
+      "org.kde.neon.packages.mozilla.org.metainfo.xml",
+      "1ee0d1a7ed8e73cdb355697f20d3fa742a5f6833",
+      "100644"
+    ]
+  ],
+  "materialized_symlinks": [
+    {
+      "path": ".reuse/dep5",
+      "upstream_blob_sha": "9543808dfacded2250808693a90e53a12f149e63",
+      "upstream_mode": "120000",
+      "symlink_target": "../debian/copyright",
+      "vendored_mode": "100644",
+      "vendored_content_matches": "debian/copyright"
+    }
+  ],
+  "policy": {
+    "vendored_maintainer_scripts_are_inert": true,
+    "upstream_executable_mode_not_preserved_for_debian_rules": true
+  }
+}
