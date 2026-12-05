@@ -16,3 +16,6 @@ A plan requires an exact discovered ref for every configured project and an expl
 ## Current boundary
 
 This slice implements the read-only discovery and plan contract with mocked regression tests. It does not fetch source trees, compile packages, convert package formats, create repository metadata, publish packages or deploy systems. Those stages require separate KPort build adapters and FSA authorization/promotion controls. Keep all future artifacts and caches in a lane-specific namespace, separate from KF5 and KF6.
+
+
+The checked-in KDE Frameworks and Plasma origins are representative pilot repositories (`kcoreaddons` and `plasma-workspace`), not complete project catalogs. Full qualification must expand discovery to the selected KF and Plasma module/dependency graph; a single repository's refs are not evidence for the entire generation.
