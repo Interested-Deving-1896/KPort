@@ -1,0 +1,59 @@
+name: Qt and KDE Upstream Release Monitor
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'config/qt-kde-upstream-monitor.json'
+      - 'scripts/poll_qt_kde_upstreams.py'
+      - 'lib/build/kde_experimental_staging.py'
+      - 'tests/test_poll_qt_kde_upstreams.py'
+      - '.github/workflows/qt-kde-upstream-monitor.yml'
+permissions:
+  contents: read
+concurrency:
+  group: qt-kde-upstream-monitor
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Restore previous observation baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: upstream-monitor-baseline.json
+          key: qt-kde-upstream-state-${{ github.run_id }}
+          restore-keys: |
+            qt-kde-upstream-state-
+      - name: Validate monitor configuration
+        run: python3 -m json.tool config/qt-kde-upstream-monitor.json >/dev/null
+      - name: Run mocked monitor tests
+        run: python3 -m unittest tests/test_poll_qt_kde_upstreams.py -v
+      - name: Poll official Qt and KDE Git refs
+        run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
+      - name: Publish poll summary
+        if: always()
+        run: if [ -f upstream-monitor-report.json ]; then cat upstream-monitor-report.json >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Prepare next baseline
+        if: success()
+        run: cp upstream-monitor-report.json upstream-monitor-baseline.json
+      - name: Save latest observation baseline
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: upstream-monitor-baseline.json
+          key: qt-kde-upstream-state-${{ github.run_id }}
+      - name: Archive upstream observation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-kde-upstream-observation-${{ github.run_id }}
+          path: upstream-monitor-report.json
+          if-no-files-found: warn
+          retention-days: 90

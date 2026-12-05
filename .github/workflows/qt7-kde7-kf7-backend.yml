@@ -1,0 +1,26 @@
+name: Qt7 KDE7 KF7 Backend
+
+on:
+  pull_request:
+    paths:
+      - 'lib/build/kde_experimental_staging.py'
+      - 'tests/test_kde_experimental_staging.py'
+      - 'config/kde-experimental-staging.json'
+      - 'docs/qt7-kde7-kf7-experimental-staging.md'
+      - '.github/workflows/qt7-kde7-kf7-backend.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile backend
+        run: python3 -m py_compile lib/build/kde_experimental_staging.py
+      - name: Run mocked backend tests
+        run: python3 -m unittest tests/test_kde_experimental_staging.py -v

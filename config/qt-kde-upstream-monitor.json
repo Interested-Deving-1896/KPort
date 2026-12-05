@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "poll_interval": "daily",
+  "sources": {
+    "qt": {"publisher": "The Qt Project", "repositories": [
+      {"name": "qtbase", "origin": "https://code.qt.io/qt/qtbase.git"},
+      {"name": "qtdeclarative", "origin": "https://code.qt.io/qt/qtdeclarative.git"},
+      {"name": "qttools", "origin": "https://code.qt.io/qt/qttools.git"},
+      {"name": "qtwayland", "origin": "https://code.qt.io/qt/qtwayland.git"},
+      {"name": "qtshadertools", "origin": "https://code.qt.io/qt/qtshadertools.git"}
+    ]},
+    "kde": {"publisher": "KDE", "repositories": [
+      {"name": "extra-cmake-modules", "origin": "https://invent.kde.org/frameworks/extra-cmake-modules.git"},
+      {"name": "kcoreaddons", "origin": "https://invent.kde.org/frameworks/kcoreaddons.git"},
+      {"name": "plasma-workspace", "origin": "https://invent.kde.org/plasma/plasma-workspace.git"},
+      {"name": "kpipewire", "origin": "https://invent.kde.org/plasma/kpipewire.git"}
+    ]}
+  },
+  "policy": {"discover_tags_and_branches": true, "classify_prereleases": true, "pin_immutable_git_object_ids": true, "infer_cross_project_compatibility": false, "auto_select_latest": false, "write_upstream": false, "build": false, "publish": false, "deploy": false},
+  "scope_note": "Initial monitored repository set is a representative pilot, not the complete Qt or KDE module catalog. Expand from authoritative project/dependency metadata before declaring generation-wide coverage."
+}
