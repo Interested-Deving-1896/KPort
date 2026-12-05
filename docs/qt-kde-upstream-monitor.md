@@ -24,3 +24,5 @@ The report is the upstream observation input for the compatibility resolver. A l
 ## Activation
 
 GitHub scheduled workflows execute from the repository default branch. This workflow becomes a recurring daily poll after its PR is merged to the default branch. Until then, it can be tested from the PR and manually run where GitHub permits.
+
+The monitor retains the last successful observation using a GitHub Actions cache and reports newly observed or moved tags on subsequent polls. It also highlights tag names that look like target major 7 candidates; these are discovery hints only and require upstream release metadata and compatibility review. The first successful run initializes the baseline rather than treating every existing tag as newly released.
