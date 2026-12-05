@@ -2,10 +2,27 @@
   "schema_version": 1,
   "lane": "experimental-qt7-kde7-kf7",
   "projects": {
-    "qt": {"origin": "https://code.qt.io/qt/qtbase.git"},
-    "kde_frameworks": {"origin": "https://invent.kde.org/frameworks/"},
-    "plasma": {"origin": "https://invent.kde.org/plasma/"}
+    "qt": {
+      "origin": "https://code.qt.io/qt/qtbase.git"
+    },
+    "kde_frameworks": {
+      "origin": "https://invent.kde.org/frameworks/kcoreaddons.git",
+      "scope": "representative-project-pilot"
+    },
+    "plasma": {
+      "origin": "https://invent.kde.org/plasma/plasma-workspace.git",
+      "scope": "representative-project-pilot"
+    }
   },
-  "isolated_from": ["legacy-qt5-kf5", "current-qt6-kf6"],
-  "execution": {"discovery": "read-only", "build": "disabled", "staging": "disabled", "publication": "disabled", "deployment": "disabled"}
+  "isolated_from": [
+    "legacy-qt5-kf5",
+    "current-qt6-kf6"
+  ],
+  "execution": {
+    "discovery": "read-only",
+    "build": "disabled",
+    "staging": "disabled",
+    "publication": "disabled",
+    "deployment": "disabled"
+  }
 }
