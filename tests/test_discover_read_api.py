@@ -93,6 +93,17 @@ class DiscoverReadApiTests(unittest.TestCase):
             self.assert_valid(response)
             self.assertIn("error", response)
 
+    def test_oversized_line_is_bounded_and_next_request_is_processed(self):
+        valid = json.dumps(self.req("GetCapabilities")).encode() + b"\n"
+        payload = b"x" * (64 * 1024 + 1) + b"\n" + valid
+        result = subprocess.run([sys.executable, str(ADAPTER)], input=payload, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=self.env, check=True)
+        responses = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual("REQUEST_TOO_LARGE", responses[0]["error"]["code"])
+        self.assert_valid(responses[0])
+        self.assert_valid(responses[1])
+        self.assertEqual("GetCapabilities", responses[1]["method"])
+
     def test_missing_index_is_reported_without_mutation(self):
         (self.db / "index.json").unlink()
         response = self.invoke([self.req("GetRepositoryState")])[0]
