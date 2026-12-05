@@ -1,0 +1,36 @@
+schema_version: 1
+catalog_id: kde-neon-apt-repositories
+provenance:
+  canonical_upstream: {url: "https://invent.kde.org/neon/neon/repositories", role: canonical-upstream, audit: not-directly-audited}
+  kde_github_mirror: {url: "https://github.com/KDE/neon-neon-repositories", branch: "Neon/unstable", role: public-mirror}
+  user_fork: {url: "https://github.com/Interested-Deving-1896/neon-neon-repositories", branch: "Neon/unstable", role: downstream-working-fork}
+  openos_gitlab_mirror: {url: "https://gitlab.com/openos-project/kde-ecosystem-deving/kde-groups/neon/neon/repositories", branch: "Neon/unstable", role: downstream-mirror}
+  debian_source_package: {name: neon-repositories, url: "https://github.com/KDE/neon-neon-repositories/tree/Neon/unstable", maintainer_scripts_executable: false, trust: unknown}
+mirror_audit:
+  observed_at: "2026-12-05T18:35:00Z"
+  branch: "Neon/unstable"
+  canonical_upstream_commit: "0324e725ec4cab8469a435d00b183dd8d448056a"
+  user_fork_commit: "0324e725ec4cab8469a435d00b183dd8d448056a"
+  openos_gitlab_mirror_commit: "301199cdc1feebe764ac99a5baef3436c11f2b41"
+  user_fork_status: synchronized
+  gitlab_mirror_status: stale
+  gitlab_mirror_behind_by: 1
+  gitlab_mirror_changed_files:
+    - {path: "org.kde.neon.com.ubuntu.ddebs.metainfo.xml", status: modified, additions: 2, deletions: 0}
+    - {path: "org.kde.neon.packages.mozilla.org.metainfo.xml", status: modified, additions: 2, deletions: 0}
+  scope_note: "Point-in-time audit of Neon/unstable only; KDE Invent was not directly fetched. No other branch parity is implied."
+
+repositories:
+  - {id: ubuntu-noble-main, role: ubuntu-base, uri: "https://archive.ubuntu.com/ubuntu", suites: [noble, noble-updates, noble-backports], components: [main, restricted, universe, multiverse], types: [deb, deb-src], architectures: [], signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg, optional: false, enabled_by_default: true, trust: unknown, editions: [user, testing, developer-stable, developer-unstable], provenance: "https://ubuntu.com/"}
+  - {id: ubuntu-noble-security, role: ubuntu-base, uri: "https://security.ubuntu.com/ubuntu", suites: [noble-security], components: [main, restricted, universe, multiverse], types: [deb, deb-src], architectures: [], signed_by: /usr/share/keyrings/ubuntu-archive-keyring.gpg, optional: false, enabled_by_default: true, trust: unknown, editions: [user, testing, developer-stable, developer-unstable], provenance: "https://ubuntu.com/"}
+  - {id: neon-user, role: neon-channel, uri: "http://archive.neon.kde.org/user", suites: [noble], components: [main], types: [deb], architectures: [], signed_by: "neon_archive_key:0x45F4C354638D1F29", optional: false, enabled_by_default: true, trust: unknown, editions: [user], upstream_branch: "Neon/release", provenance: "https://invent.kde.org/neon/neon/repositories"}
+  - {id: neon-testing, role: neon-channel, uri: "http://archive.neon.kde.org/testing", suites: [noble], components: [main], types: [deb], architectures: [], signed_by: "neon_archive_key:0x45F4C354638D1F29", optional: false, enabled_by_default: true, trust: unknown, editions: [testing], upstream_branch: "Neon/release", provenance: "https://invent.kde.org/neon/neon/repositories"}
+  - {id: neon-developer-stable, role: neon-channel, uri: "http://archive.neon.kde.org/dev/stable", suites: [noble], components: [main], types: [deb], architectures: [], signed_by: "neon_archive_key:0x45F4C354638D1F29", optional: false, enabled_by_default: true, trust: unknown, editions: [developer-stable], upstream_branch: "Neon/stable", provenance: "https://invent.kde.org/neon/neon/repositories"}
+  - {id: neon-developer-unstable, role: neon-channel, uri: "http://archive.neon.kde.org/dev/unstable", suites: [noble], components: [main], types: [deb], architectures: [], signed_by: "neon_archive_key:0x45F4C354638D1F29", optional: false, enabled_by_default: true, trust: unknown, editions: [developer-unstable], upstream_branch: "Neon/unstable", provenance: "https://invent.kde.org/neon/neon/repositories"}
+  - {id: mozilla-firefox, role: optional-third-party, uri: "https://packages.mozilla.org/apt", suites: [mozilla], components: [main], types: [deb], architectures: [], signed_by: /etc/apt/keyrings/org.kde.neon.packages.mozilla.org.asc, signing_key_asset: org.kde.neon.packages.mozilla.org.asc, pin_file: org-kde-neon-packages-mozilla-org-pin, pin: {package: firefox, origin: packages.mozilla.org, priority: 1000}, optional: true, enabled_by_default: false, trust: unknown, editions: [], package: neon-repositories-mozilla-firefox, provenance: "https://github.com/KDE/neon-neon-repositories/tree/Neon/unstable"}
+  - {id: ubuntu-ddebs, role: optional-debug-symbols, uri: "http://ddebs.ubuntu.com", suites: [noble, noble-updates, noble-proposed], components: [main, restricted, universe, multiverse], types: [deb], architectures: [], signed_by: /etc/apt/keyrings/dbgsym-release-key.asc, signing_key_asset: dbgsym-release-key.asc, optional: true, enabled_by_default: false, trust: unknown, editions: [], dependency: ubuntu-dbgsym-keyring, package: neon-repositories-ubuntu-ddebs, provenance: "https://github.com/KDE/neon-neon-repositories/tree/Neon/unstable"}
+edition_profiles:
+  user: {upstream_branch: "Neon/release", ubuntu_series: noble, archive_uri: "http://archive.neon.kde.org/user", repository_ids: [ubuntu-noble-main, ubuntu-noble-security, neon-user]}
+  testing: {upstream_branch: "Neon/release", ubuntu_series: noble, archive_uri: "http://archive.neon.kde.org/testing", repository_ids: [ubuntu-noble-main, ubuntu-noble-security, neon-testing]}
+  developer-stable: {upstream_branch: "Neon/stable", ubuntu_series: noble, archive_uri: "http://archive.neon.kde.org/dev/stable", repository_ids: [ubuntu-noble-main, ubuntu-noble-security, neon-developer-stable]}
+  developer-unstable: {upstream_branch: "Neon/unstable", ubuntu_series: noble, archive_uri: "http://archive.neon.kde.org/dev/unstable", repository_ids: [ubuntu-noble-main, ubuntu-noble-security, neon-developer-unstable]}
