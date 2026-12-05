@@ -4,7 +4,7 @@
 # intentionally distro-specific and is excluded by an explicit path allowlist.
 set -euo pipefail
 
-TARGET="\${1:-vendor}"
+if [[ $# -gt 0 && -n "$1" ]]; then TARGET="$1"; else TARGET=vendor; fi
 python3 - "$TARGET" <<'PY'
 import os
 import re
