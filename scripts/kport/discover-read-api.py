@@ -210,8 +210,15 @@ def handle(request):
                 "error": {"code": error.code, "message": str(error)[:2048], "retryable": error.retryable}}
 
 def main():
-    for line in sys.stdin.buffer:
+    stream = sys.stdin.buffer
+    while True:
+        line = stream.readline(MAX_REQUEST + 1)
+        if not line:
+            break
         if len(line) > MAX_REQUEST:
+            # Drain only this oversized record in bounded chunks.
+            while line and not line.endswith(b"\n"):
+                line = stream.readline(MAX_REQUEST + 1)
             response = {"protocol_version": PROTOCOL, "request_id": "invalid-request",
                         "error": {"code": "REQUEST_TOO_LARGE", "message": "Request exceeds 65536 bytes", "retryable": False}}
         else:
