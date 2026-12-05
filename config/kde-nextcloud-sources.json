@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only source provenance for KDE and Nextcloud Craft blueprint inputs.",
+  "reviewed_at": "2026-12-05",
+  "sources": [
+    {
+      "id": "kde-craft-blueprints",
+      "role": "upstream",
+      "repository": "https://github.com/KDE/craft-blueprints-kde",
+      "ref": "master",
+      "reviewed_commit": "12c0494543cd042202414416ca20e9a026f7fadc",
+      "relationship": "canonical-upstream",
+      "sync_policy": "reviewed-selective-adoption-only",
+      "license_review": "required-before-redistribution",
+      "enabled_for_builds": false
+    },
+    {
+      "id": "nextcloud-craft-blueprints-kde",
+      "role": "downstream",
+      "repository": "https://github.com/nextcloud/craft-blueprints-kde",
+      "ref": "master",
+      "reviewed_commit": "3b364ac4bb83c3c45e77a4492f3631f319a2ae0f",
+      "relationship": "downstream-fork-of-kde-craft-blueprints",
+      "sync_policy": "preserve-downstream-history-and-review-selective-adoption",
+      "license_review": "required-before-redistribution",
+      "enabled_for_builds": false
+    }
+  ],
+  "safety": {
+    "network_access_during_validation": false,
+    "automatic_upstream_sync": false,
+    "automatic_downstream_overwrite": false,
+    "credentials_in_metadata": false,
+    "production_build_activation": false
+  }
+}
