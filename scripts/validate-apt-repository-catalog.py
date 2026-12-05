@@ -64,7 +64,16 @@ def main():
             repository = by_id[rid]
             if edition not in repository["editions"]:
                 raise ValueError(f"{edition}: repository {rid} is not compatible with this edition")
-    print(f"JSON Schema and policy validation passed: {len(repositories)} APT sources, four editions")
+    audit = catalog["mirror_audit"]
+    if audit["user_fork_status"] == "synchronized" and audit["canonical_upstream_commit"] != audit["user_fork_commit"]:
+        raise ValueError("user fork is marked synchronized but its pinned commit differs from canonical upstream")
+    if audit["gitlab_mirror_behind_by"] > 0 and audit["gitlab_mirror_status"] != "stale":
+        raise ValueError("GitLab mirror has upstream commits missing but is not marked stale")
+    if audit["gitlab_mirror_behind_by"] == 0 and audit["gitlab_mirror_status"] == "stale":
+        raise ValueError("GitLab mirror is marked stale despite zero commits behind")
+    if audit["gitlab_mirror_behind_by"] > 0 and not audit["gitlab_mirror_changed_files"]:
+        raise ValueError("GitLab mirror drift must include the observed changed-file list")
+    print(f"JSON Schema and policy validation passed: {len(repositories)} APT sources, four editions; mirror audit consistent")
 
 
 if __name__ == "__main__":
