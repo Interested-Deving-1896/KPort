@@ -1,30 +1,75 @@
 #!/usr/bin/env python3
-"""Validate KPort's read-only KDE Neon APT catalog."""
+"""Validate KPort's read-only KDE Neon APT catalog against JSON Schema and policy."""
 from pathlib import Path
-import sys, yaml
-ROOT=Path(__file__).resolve().parents[1]
-REQUIRED={"ubuntu-noble-main","ubuntu-noble-security","neon-user","neon-testing","neon-developer-stable","neon-developer-unstable","mozilla-firefox","ubuntu-ddebs"}
+import json
+import sys
+
+import yaml
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "config/apt-repositories.yml"
+SCHEMA = ROOT / "docs/integrations/schemas/apt-repository-catalog-v1.schema.json"
+REQUIRED = {
+    "ubuntu-noble-main", "ubuntu-noble-security", "neon-user", "neon-testing",
+    "neon-developer-stable", "neon-developer-unstable", "mozilla-firefox", "ubuntu-ddebs",
+}
+EDITIONS = {"user", "testing", "developer-stable", "developer-unstable"}
+
+
+def load_yaml(path):
+    with path.open(encoding="utf-8") as stream:
+        return yaml.safe_load(stream)
+
+
 def main():
-    with (ROOT/"config/apt-repositories.yml").open(encoding="utf-8") as f: c=yaml.safe_load(f)
-    if not isinstance(c,dict) or c.get("schema_version")!=1 or c.get("catalog_id")!="kde-neon-apt-repositories": raise ValueError("invalid catalog identity/version")
-    rs=c.get("repositories")
-    if not isinstance(rs,list) or any(not isinstance(r,dict) for r in rs): raise ValueError("repositories must be mappings")
-    ids=[r.get("id") for r in rs]
-    if len(ids)!=len(set(ids)): raise ValueError("repository IDs are not unique")
-    if REQUIRED-set(ids): raise ValueError("missing IDs: "+", ".join(sorted(REQUIRED-set(ids))))
-    for r in rs:
-        rid=r["id"]
-        for k in ("uri","suites","components","types","architectures","signed_by","provenance","editions"):
-            if k not in r: raise ValueError(f"{rid}: missing {k}")
-        if r.get("trust")!="unknown": raise ValueError(f"{rid}: trust must remain unknown until verification")
-        if r.get("optional") and r.get("enabled_by_default") is not False: raise ValueError(f"{rid}: optional source must be disabled")
-        if not str(r["uri"]).startswith(("https://","http://")): raise ValueError(f"{rid}: invalid URI")
-    p=c.get("edition_profiles",{})
-    if set(p)!={"user","testing","developer-stable","developer-unstable"}: raise ValueError("four edition mappings required")
-    for name,profile in p.items():
+    catalog = load_yaml(CATALOG)
+    with SCHEMA.open(encoding="utf-8") as stream:
+        schema = json.load(stream)
+    Draft202012Validator.check_schema(schema)
+    errors = sorted(
+        Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(catalog),
+        key=lambda error: (list(map(str, error.absolute_path)), error.message),
+    )
+    if errors:
+        for error in errors:
+            location = "/".join(map(str, error.absolute_path)) or "<root>"
+            print(f"SCHEMA {location}: {error.message}", file=sys.stderr)
+        raise ValueError(f"{len(errors)} JSON Schema validation error(s)")
+
+    repositories = catalog["repositories"]
+    ids = [item["id"] for item in repositories]
+    if len(ids) != len(set(ids)):
+        raise ValueError("repository IDs are not unique")
+    if REQUIRED - set(ids):
+        raise ValueError("missing IDs: " + ", ".join(sorted(REQUIRED - set(ids))))
+    by_id = {item["id"]: item for item in repositories}
+
+    for repository in repositories:
+        rid = repository["id"]
+        if repository["trust"] != "unknown":
+            raise ValueError(f"{rid}: trust must remain unknown until cryptographic verification")
+        if repository["optional"] and repository["enabled_by_default"]:
+            raise ValueError(f"{rid}: optional source must be disabled by default")
+        if repository["role"] == "neon-channel" and not repository.get("upstream_branch"):
+            raise ValueError(f"{rid}: Neon channel requires an upstream branch")
+        if repository["role"] == "optional-third-party" and repository.get("pin", {}).get("priority", 0) > 1000:
+            raise ValueError(f"{rid}: pin priority exceeds policy ceiling")
+
+    profiles = catalog["edition_profiles"]
+    if set(profiles) != EDITIONS:
+        raise ValueError("exactly four maintained edition mappings are required")
+    for edition, profile in profiles.items():
         for rid in profile["repository_ids"]:
-            if rid not in ids or name not in next(r for r in rs if r["id"]==rid)["editions"]: raise ValueError(f"{name}: invalid repository mapping {rid}")
-    print(f"Validated {len(rs)} APT sources and four edition mappings (read-only)")
-if __name__=="__main__":
-    try: main()
-    except (OSError,yaml.YAMLError,ValueError,KeyError,TypeError) as e: print(f"ERROR: {e}",file=sys.stderr); sys.exit(1)
+            repository = by_id[rid]
+            if edition not in repository["editions"]:
+                raise ValueError(f"{edition}: repository {rid} is not compatible with this edition")
+    print(f"JSON Schema and policy validation passed: {len(repositories)} APT sources, four editions")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, json.JSONDecodeError, yaml.YAMLError, ValueError, KeyError, TypeError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        sys.exit(1)
