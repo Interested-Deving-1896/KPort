@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: FSFAP
+  SPDX-FileCopyrightText: 2020 Harald Sitter <sitter@kde.org>
+ -->
+<component type="repository">
+  <id>org.kde.neon.com.ubuntu.ddebs</id>
+  <metadata_license>FSFAP</metadata_license>
+  <name>Ubuntu Debug Symbols</name>
+  <name xml:lang="ar">رموز التنقيح أبونتو</name>
+  <name xml:lang="az">Ubuntu Sazlama Simvolları</name>
+  <name xml:lang="ca">Símbols de depuració de l'Ubuntu</name>
+  <name xml:lang="ca-valencia">Símbols de depuració d'Ubuntu</name>
+  <name xml:lang="cs">Ladicí symboly Ubuntu</name>
+  <name xml:lang="de">Ubuntu Debug-Symbole</name>
+  <name xml:lang="el">Σύμβολα αποσφαλμάτωσης του Ubuntu</name>
+  <name xml:lang="en-GB">Ubuntu Debug Symbols</name>
+  <name xml:lang="eo">Ubuntu Sencimigaj Simboloj</name>
+  <name xml:lang="es">Símbolos de depuración de Ubuntu</name>
+  <name xml:lang="eu">Ubuntu arazteko ikurrak</name>
+  <name xml:lang="fi">Ubuntun virheenpaikannussymbolit</name>
+  <name xml:lang="fr">Symboles de débogage pour Ubuntu</name>
+  <name xml:lang="gl">Símbolos de depuración de Ubuntu</name>
+  <name xml:lang="he">סמלי ניפוי השגיאות של אובונטו</name>
+  <name xml:lang="hi">उबुन्टू डीबग संकेत</name>
+  <name xml:lang="hu">Ubuntu hibakeresési szimbólumok</name>
+  <name xml:lang="id">Simbol Debug Ubuntu</name>
+  <name xml:lang="it">Simboli di debug Ubuntu</name>
+  <name xml:lang="ja">Ubuntu デバッグシンボル</name>
+  <name xml:lang="ka">Ubuntu-ს გამართვის სიმბოლოები</name>
+  <name xml:lang="ko">우분투 디버그 기호</name>
+  <name xml:lang="nl">Debugsymbolen voor Ubuntu</name>
+  <name xml:lang="nn">Feilsøkings­symbol for Ubuntu</name>
+  <name xml:lang="pl">Symbole diagnostyczne Ubuntu</name>
+  <name xml:lang="pt">Símbolos de Depuração da Ubuntu</name>
+  <name xml:lang="pt-BR">Símbolos de depuração do Ubuntu</name>
+  <name xml:lang="ro">Simboluri de depanare Ubuntu</name>
+  <name xml:lang="ru">Отладочные символы Ubuntu</name>
+  <name xml:lang="sk">Ladiace symboly Ubuntu</name>
+  <name xml:lang="sl">Ubuntu Debug Symbols</name>
+  <name xml:lang="sv">Ubuntu avlusningssymboler</name>
+  <name xml:lang="ta">உபுண்டு பிழைத்திருத்த குறியீடுகள்</name>
+  <name xml:lang="tr">Ubuntu Hata Ayıklama Sembolleri</name>
+  <name xml:lang="uk">Діагностичні символи Ubuntu</name>
+  <name xml:lang="zh-CN">Ubuntu 调试符号包</name>
+  <name xml:lang="zh-TW">Ubuntu 除錯符號</name>
+  <summary>Debug Symbols for Ubuntu</summary>
+  <summary xml:lang="ar">رموز التنقيح أبونتو</summary>
+  <summary xml:lang="az">Ubuntu üçün Sazlama Simvolları</summary>
+  <summary xml:lang="ca">Símbols de depuració per a l'Ubuntu</summary>
+  <summary xml:lang="ca-valencia">Símbols de depuració per a Ubuntu</summary>
+  <summary xml:lang="cs">Ladicí symboly pro Ubuntu</summary>
+  <summary xml:lang="de">Debug-Symbole für Ubuntu</summary>
+  <summary xml:lang="el">Σύμβολα αποσφαλμάτωσης για το Ubuntu</summary>
+  <summary xml:lang="en-GB">Debug Symbols for Ubuntu</summary>
+  <summary xml:lang="eo">Sencimigaj Simboloj por Ubuntu</summary>
+  <summary xml:lang="es">Símbolos de depuración para Ubuntu</summary>
+  <summary xml:lang="eu">Ubuntu arazteko ikurrak</summary>
+  <summary xml:lang="fi">Virheenpaikannussymbolit Ubuntuun</summary>
+  <summary xml:lang="fr">Symboles de débogage pour Ubuntu</summary>
+  <summary xml:lang="gl">Símbolos de depuración para Ubuntu</summary>
+  <summary xml:lang="he">סמלי ניפוי שגיאות לאובונטו</summary>
+  <summary xml:lang="hi">उबुन्टू के लिए डीबग संकेत</summary>
+  <summary xml:lang="hu">Hibakeresési szimbólumok az Ubuntuhoz</summary>
+  <summary xml:lang="id">Simbol-simbol Debug untuk Ubuntu</summary>
+  <summary xml:lang="it">Simboli di debug per Ubuntu</summary>
+  <summary xml:lang="ja">Ubuntu 用デバッグシンボル</summary>
+  <summary xml:lang="ka">Ubuntu-ს გამართვის სიმბოლოები</summary>
+  <summary xml:lang="ko">우분투 디버그 기호</summary>
+  <summary xml:lang="nl">Debugsymbolen voor Ubuntu</summary>
+  <summary xml:lang="nn">Feilsøkings­symbol for Ubuntu</summary>
+  <summary xml:lang="pl">Symbole diagnostyczne dla Ubuntu</summary>
+  <summary xml:lang="pt">Símbolos de Depuração da Ubuntu</summary>
+  <summary xml:lang="pt-BR">Símbolos de depuração para o Ubuntu</summary>
+  <summary xml:lang="ro">Simboluri de depanare pentru Ubuntu</summary>
+  <summary xml:lang="ru">Отладочные символы для Ubuntu</summary>
+  <summary xml:lang="sk">Ladiace symboly pre Ubuntu</summary>
+  <summary xml:lang="sl">Razhroščevalni simboli za Ubuntu</summary>
+  <summary xml:lang="sv">Avlusningssymboler för Ubuntu</summary>
+  <summary xml:lang="ta">உபுண்டுக்கான பிழைத்திருத்த குறியீடுகள் (debug symbols)</summary>
+  <summary xml:lang="tr">Ubuntu için Hata Ayıklama Sembolleri</summary>
+  <summary xml:lang="uk">Діагностичні символи для Ubuntu</summary>
+  <summary xml:lang="zh-CN">为 Ubuntu 准备的调试符号包</summary>
+  <summary xml:lang="zh-TW">Ubuntu 用的除錯符號</summary>
+  <pkgname>neon-repositories-ubuntu-ddebs</pkgname>
+</component>
