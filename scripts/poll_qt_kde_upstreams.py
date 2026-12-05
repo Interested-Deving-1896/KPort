@@ -3,6 +3,12 @@ from __future__ import annotations
 import argparse, datetime as dt, hashlib, json, sys
 from pathlib import Path
 from typing import Any
+
+# Running this file as a script puts scripts/ on sys.path, not the repository root.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from lib.build.kde_experimental_staging import DiscoveryError, discover_origin
 
 def poll(config: dict[str, Any], runner=None) -> dict[str, Any]:
