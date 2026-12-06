@@ -170,14 +170,21 @@ def config_from_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
             parsed = urlsplit(origin)
             if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
                 raise DiscoveryError(f"{key}: origin must be credential-free HTTPS")
-            dependencies = entry.get("dependencies", [])
-            if not isinstance(dependencies, list) or any(not isinstance(dep, str) or not dep for dep in dependencies):
-                raise DiscoveryError(f"{key}: dependencies must be a list of identifiers")
+            dependencies = entry.get("dependencies")
+            if dependencies is not None and (
+                not isinstance(dependencies, list)
+                or any(not isinstance(dep, str) or not dep for dep in dependencies)
+            ):
+                raise DiscoveryError(f"{key}: dependencies must be a list of identifiers or null when unresolved")
             project = {
                 "origin": origin,
                 "publisher": entry.get("publisher", family),
                 "default_branch": entry.get("default_branch"),
-                "dependencies": sorted(set(dependencies)),
+                "dependencies": sorted(set(dependencies)) if dependencies is not None else None,
+                "dependency_resolution": entry.get(
+                    "dependency_resolution",
+                    "provided-by-catalog" if dependencies is not None else "unresolved",
+                ),
                 "metadata_source": entry.get("metadata_source"),
                 "branch_resolution": entry.get("branch_resolution"),
             }
