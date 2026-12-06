@@ -10,7 +10,7 @@ class UpstreamPollTests(unittest.TestCase):
 
     def test_polls_both_families_and_pins_refs(self):
         sha = "a" * 40
-        runner = Mock(return_value=Mock(stdout=sha + "\\trefs/tags/v7.0.0-alpha1\\n"))
+        runner = Mock(return_value=Mock(stdout=sha + "\trefs/tags/v7.0.0-alpha1\n"))
         result = poll(self.config, runner)
         self.assertEqual({"qt", "kde"}, set(result["sources"]))
         self.assertEqual("alpha", result["sources"]["qt"]["repositories"]["qtbase"]["refs"][0]["state"])
@@ -30,7 +30,7 @@ class UpstreamPollTests(unittest.TestCase):
 
     def test_detects_new_tag_after_baseline(self):
         sha = "b" * 40
-        output = sha + "\\trefs/tags/v7.0.0-alpha1\\n"
+        output = sha + "\trefs/tags/v7.0.0-alpha1\n"
         baseline = {"sources": {"qt": {"repositories": {"qtbase": {"refs": []}}}, "kde": {"repositories": {"kcoreaddons": {"refs": []}}}}}
         result = poll(self.config, Mock(return_value=Mock(stdout=output)), baseline)
         self.assertTrue(result["baseline_available"])
