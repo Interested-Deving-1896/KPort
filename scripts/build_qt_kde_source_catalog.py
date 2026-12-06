@@ -75,6 +75,9 @@ def resolve_qt_module_origin(raw_url: str, module_name: str) -> str:
         candidate = raw_url.rstrip("/").split("/")[-1]
         if not candidate:
             raise CatalogError(f"{module_name}: invalid relative Qt submodule URL")
+        expected = module_name + ".git"
+        if candidate not in (module_name, expected):
+            raise CatalogError(f"{module_name}: relative Qt URL does not identify its declared module")
         if not candidate.endswith(".git"):
             candidate += ".git"
         return _validate_https_origin(QT_MODULE_PREFIX + candidate)
