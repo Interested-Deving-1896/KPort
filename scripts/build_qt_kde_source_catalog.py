@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-KDE_PROJECTS_URL = "https://invent.kde.org/sysadmin/repo-metadata"\nKDE_PROJECTS_ARCHIVE_URL = "https://invent.kde.org/api/v4/projects/sysadmin%2Frepo-metadata/repository/archive.tar.gz?sha=master"
+KDE_PROJECTS_URL = "https://invent.kde.org/sysadmin/repo-metadata"
+KDE_PROJECTS_ARCHIVE_URL = "https://invent.kde.org/api/v4/projects/sysadmin%2Frepo-metadata/repository/archive.tar.gz?sha=master"
 QT_SUPERMODULE_GITMODULES_URL = "https://raw.githubusercontent.com/qt/qt5/dev/.gitmodules"
 QT_SUPERMODULE_ORIGIN = "https://code.qt.io/qt/qt5.git"
 QT_MODULE_PREFIX = "https://code.qt.io/qt/"
