@@ -29,7 +29,7 @@ concurrency:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,29 +49,35 @@ jobs:
       - name: Test authoritative catalog parser
         run: python3 -m unittest tests/test_qt_kde_source_catalog.py -v
       - name: Build authoritative Qt and KDE source catalog
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 scripts/build_qt_kde_source_catalog.py --output qt-kde-source-catalog.json
       - name: Archive source catalog
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: qt-kde-source-catalog-${{ github.run_id }}
           path: qt-kde-source-catalog.json
           retention-days: 90
-      - name: Poll official Qt and KDE Git refs
-        run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
+      - name: Poll full Qt and KDE catalogs (scheduled/manual)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/poll_qt_kde_upstreams.py --catalog qt-kde-source-catalog.json --workers 8 --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
+      - name: Smoke-test pilot upstream refs on pull requests
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python3 scripts/poll_qt_kde_upstreams.py --config config/qt-kde-upstream-monitor.json --workers 2 --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
       - name: Publish poll summary
         if: always()
         run: if [ -f upstream-monitor-report.json ]; then cat upstream-monitor-report.json >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Prepare next baseline
-        if: success()
+        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: cp upstream-monitor-report.json upstream-monitor-baseline.json
       - name: Save latest observation baseline
-        if: success()
+        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: actions/cache/save@v4
         with:
           path: upstream-monitor-baseline.json
           key: qt-kde-upstream-state-${{ github.run_id }}
       - name: Archive upstream observation
-        if: always()
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: qt-kde-upstream-observation-${{ github.run_id }}
