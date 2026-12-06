@@ -60,7 +60,7 @@ jobs:
           retention-days: 90
       - name: Poll full Qt and KDE catalogs (scheduled/manual)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: python3 scripts/poll_qt_kde_upstreams.py --catalog qt-kde-source-catalog.json --workers 8 --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
+        run: python3 scripts/poll_qt_kde_upstreams.py --catalog qt-kde-source-catalog.json --workers 8 --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json --require-complete
       - name: Smoke-test pilot upstream refs on pull requests
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: python3 scripts/poll_qt_kde_upstreams.py --config config/qt-kde-upstream-monitor.json --workers 2 --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
