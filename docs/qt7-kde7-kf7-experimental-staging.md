@@ -23,7 +23,7 @@ python3 -m lib.build.kde_experimental_staging catalog-config \
   --output config/qt-kde-full-discovery.json
 ```
 
-The generated configuration namespaces projects as `qt/<identifier>` and `kde/<identifier>`, carries forward origin, publisher, dependency declarations, metadata provenance, lifecycle and branch-resolution status, and preserves unresolved KDE default branches as `null`. It rejects duplicate project keys, unsafe origins and malformed dependency metadata. This is an inventory-to-discovery handoff only; it does not claim that every catalog project belongs to the Qt 7/KDE 7 generation. Release-family selection and compatibility evidence remain explicit per-project decisions.
+The generated configuration namespaces projects as `qt/<identifier>` and `kde/<identifier>`, carries forward origin, publisher, dependency state, metadata provenance, lifecycle and branch-resolution status, and preserves unresolved KDE default branches and dependency graphs as `null` rather than pretending they are empty. It rejects duplicate project keys, unsafe origins and malformed dependency metadata. KDE branch groups and dependency metadata are separate upstream inputs and are not yet joined by this catalog parser; therefore this output is a source-inventory handoff, not a dependency-complete build graph. It also does not claim that every catalog project belongs to the Qt 7/KDE 7 generation. Release-family selection and compatibility evidence remain explicit per-project decisions.
 
 ## Current boundary
 
