@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 STATES = ("unknown", "absent", "development-snapshot", "alpha", "beta", "release-candidate", "stable")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -96,20 +97,38 @@ def make_plan(discovery: dict[str, Any], selections: dict[str, Any]) -> dict[str
     pins = {}
     for name in sorted(projects):
         requested = selected[name]
+        if not isinstance(requested, dict):
+            raise DiscoveryError(f"{name}: selection must be an object")
         ref = requested.get("ref")
         compatibility = requested.get("compatibility")
         if not isinstance(ref, str) or not ref:
             raise DiscoveryError(f"{name}: an exact upstream ref is required")
-        match = next((item for item in projects[name].get("refs", []) if item["ref"] == ref), None)
+        project = projects[name]
+        origin = project.get("origin")
+        parsed_origin = urlsplit(origin if isinstance(origin, str) else "")
+        if parsed_origin.scheme != "https" or not parsed_origin.hostname or parsed_origin.username or parsed_origin.password or parsed_origin.query or parsed_origin.fragment:
+            raise DiscoveryError(f"{name}: discovery origin must be a credential-free HTTPS URL")
+        if project.get("availability") in ("unknown", "absent"):
+            raise DiscoveryError(f"{name}: upstream availability is not sufficient to create a plan")
+        refs = project.get("refs")
+        if not isinstance(refs, list):
+            raise DiscoveryError(f"{name}: discovered refs must be a list")
+        match = next((item for item in refs if isinstance(item, dict) and item.get("ref") == ref), None)
         if match is None:
             raise DiscoveryError(f"{name}: selected ref was not discovered upstream")
-        if not isinstance(compatibility, dict) or compatibility.get("verified") is not True or not compatibility.get("evidence"):
+        sha = match.get("sha")
+        if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+            raise DiscoveryError(f"{name}: selected ref has no valid immutable object ID")
+        if not isinstance(compatibility, dict) or compatibility.get("verified") is not True:
             raise DiscoveryError(f"{name}: explicit compatibility evidence is required")
+        evidence = compatibility.get("evidence")
+        if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
+            raise DiscoveryError(f"{name}: compatibility evidence must be a non-empty list of references")
         pins[name] = {
-            "origin": projects[name]["origin"],
+            "origin": origin,
             "ref": match["ref"],
-            "sha": match["sha"],
-            "availability": match["state"],
+            "sha": sha,
+            "availability": match.get("state", "unknown"),
             "compatibility": compatibility,
         }
     body = {
