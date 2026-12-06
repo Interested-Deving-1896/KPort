@@ -3,7 +3,7 @@
 KPort is extending its daily ref monitor with two independent upstream catalogs:
 
 - **KDE:** the upstream `sysadmin/repo-metadata` `projects-invent.json` catalog, parsed using the same project identifiers, default branches and dependency declarations consumed by KPort's existing KDE project reader.
-- **Qt:** the official Qt supermodule `.gitmodules` metadata, which enumerates Qt submodule repositories and their source paths.
+- **Qt:** the Qt supermodule `.gitmodules` metadata, read from Qt's official GitHub mirror while preserving canonical `code.qt.io` module origins, which enumerates Qt submodule repositories and their source paths.
 
 Run:
 
