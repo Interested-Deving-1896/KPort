@@ -147,6 +147,54 @@ def make_plan(discovery: dict[str, Any], selections: dict[str, Any]) -> dict[str
     return body
 
 
+def config_from_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
+    """Create a complete, metadata-preserving read-only discovery config."""
+    catalogs = catalog.get("catalogs")
+    if not isinstance(catalogs, dict):
+        raise DiscoveryError("catalog.catalogs must be an object")
+    projects: dict[str, dict[str, Any]] = {}
+    for family in ("qt", "kde"):
+        section = catalogs.get(family)
+        if not isinstance(section, dict) or not isinstance(section.get("repositories"), list):
+            raise DiscoveryError(f"catalog.catalogs.{family}.repositories must be a list")
+        for entry in section["repositories"]:
+            if not isinstance(entry, dict):
+                raise DiscoveryError(f"{family}: catalog repository entry must be an object")
+            identifier = entry.get("identifier")
+            origin = entry.get("origin")
+            if not isinstance(identifier, str) or not identifier or not isinstance(origin, str):
+                raise DiscoveryError(f"{family}: each repository needs an identifier and origin")
+            key = f"{family}/{identifier}"
+            if key in projects:
+                raise DiscoveryError(f"duplicate catalog project: {key}")
+            parsed = urlsplit(origin)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+                raise DiscoveryError(f"{key}: origin must be credential-free HTTPS")
+            dependencies = entry.get("dependencies", [])
+            if not isinstance(dependencies, list) or any(not isinstance(dep, str) or not dep for dep in dependencies):
+                raise DiscoveryError(f"{key}: dependencies must be a list of identifiers")
+            project = {
+                "origin": origin,
+                "publisher": entry.get("publisher", family),
+                "default_branch": entry.get("default_branch"),
+                "dependencies": sorted(set(dependencies)),
+                "metadata_source": entry.get("metadata_source"),
+                "branch_resolution": entry.get("branch_resolution"),
+            }
+            if entry.get("lifecycle") is not None:
+                project["lifecycle"] = entry["lifecycle"]
+            projects[key] = project
+    if not projects:
+        raise DiscoveryError("catalog contains no projects")
+    return {
+        "schema_version": 1,
+        "lane": "experimental-qt7-kde7-kf7",
+        "catalog_sha256": catalog.get("catalog_sha256"),
+        "projects": projects,
+        "execution": {"discovery":"read-only","build":"disabled","staging":"disabled","publication":"disabled","deployment":"disabled","upstream_writes":"disabled"},
+    }
+
+
 def _read(path: str) -> dict[str, Any]:
     value = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(value, dict):
@@ -160,6 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("discover", help="read-only upstream ref discovery")
     d.add_argument("--config", default="config/kde-experimental-staging.json")
     d.add_argument("--output")
+    c = sub.add_parser("catalog-config", help="derive a full discovery config from the authoritative Qt/KDE catalog")
+    c.add_argument("--catalog", required=True)
+    c.add_argument("--output", required=True)
     p = sub.add_parser("plan", help="create a deterministic plan from explicit pinned refs")
     p.add_argument("--discovery", required=True)
     p.add_argument("--selections", required=True)
@@ -168,6 +219,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "discover":
             result = discover(_read(args.config))
+        elif args.command == "catalog-config":
+            result = config_from_catalog(_read(args.catalog))
         else:
             result = make_plan(_read(args.discovery), _read(args.selections))
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
