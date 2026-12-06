@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/build_qt_kde_source_catalog.py'
+      - 'tests/test_qt_kde_source_catalog.py'
+      - 'scripts/poll_qt_kde_upstreams.py'
+      - 'tests/test_poll_qt_kde_upstreams.py'
+      - 'config/qt-kde-upstream-monitor.json'
+      - '.github/workflows/qt-kde-upstream-monitor.yml'
   pull_request:
     paths:
       - 'config/qt-kde-upstream-monitor.json'
