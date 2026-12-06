@@ -125,6 +125,15 @@ def poll(config: dict[str, Any], runner=None, baseline: dict[str, Any] | None = 
     return report
 
 
+def unknown_repositories(report: dict[str, Any]) -> dict[str, list[str]]:
+    """Return incomplete source observations by upstream family."""
+    return {
+        family: data.get("repositories_with_unknown_status", [])
+        for family, data in report.get("sources", {}).items()
+        if data.get("repositories_with_unknown_status", [])
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config/qt-kde-upstream-monitor.json")
@@ -132,6 +141,7 @@ def main(argv=None) -> int:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--output", default="upstream-monitor-report.json")
     parser.add_argument("--baseline", default="upstream-monitor-baseline.json")
+    parser.add_argument("--require-complete", action="store_true", help="fail after writing evidence if any repository status is unknown")
     args = parser.parse_args(argv)
     try:
         if args.catalog:
@@ -151,6 +161,11 @@ def main(argv=None) -> int:
                 if entry["target_major_tag_candidates"] or entry["new_tags_since_baseline"] or entry["changed_tags_since_baseline"] or entry["availability"] == "unknown":
                     print(name + ": " + entry["availability"] + "; " + str(entry["tag_count"]) + " tags; " + str(entry["prerelease_count"]) + " prerelease; " + str(len(entry["target_major_tag_candidates"])) + " target-major candidates; " + str(len(entry["new_tags_since_baseline"])) + " new tags")
         print("Snapshot SHA-256: " + report["snapshot_sha256"])
+        incomplete = unknown_repositories(report)
+        if args.require_complete and incomplete:
+            count = sum(len(names) for names in incomplete.values())
+            print(f"refusing to advance baseline: {count} repository observations are unknown", file=sys.stderr)
+            return 3
     except (OSError, json.JSONDecodeError, KeyError, TypeError, DiscoveryError) as exc:
         print("upstream poll failed: " + str(exc), file=sys.stderr)
         return 2
