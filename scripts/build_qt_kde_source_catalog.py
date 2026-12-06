@@ -38,7 +38,7 @@ def _validate_https_origin(value: str) -> str:
 
 
 def _yaml_scalar(text: str, key: str) -> str | None:
-    match = re.search(r"^" + re.escape(key) + r":\\s*([^\\n#]+)", text, re.MULTILINE)
+    match = re.search(r"^" + re.escape(key) + r":\s*([^\n#]+)", text, re.MULTILINE)
     if not match:
         return None
     return match.group(1).strip().strip(chr(34) + chr(39))
