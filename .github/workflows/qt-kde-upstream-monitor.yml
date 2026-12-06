@@ -9,6 +9,9 @@ on:
       - 'scripts/poll_qt_kde_upstreams.py'
       - 'lib/build/kde_experimental_staging.py'
       - 'tests/test_poll_qt_kde_upstreams.py'
+      - 'scripts/build_qt_kde_source_catalog.py'
+      - 'tests/test_qt_kde_source_catalog.py'
+      - 'docs/qt-kde-source-catalog.md'
       - '.github/workflows/qt-kde-upstream-monitor.yml'
 permissions:
   contents: read
@@ -35,6 +38,16 @@ jobs:
         run: python3 -m json.tool config/qt-kde-upstream-monitor.json >/dev/null
       - name: Run mocked monitor tests
         run: python3 -m unittest tests/test_poll_qt_kde_upstreams.py -v
+      - name: Test authoritative catalog parser
+        run: python3 -m unittest tests/test_qt_kde_source_catalog.py -v
+      - name: Build authoritative Qt and KDE source catalog
+        run: python3 scripts/build_qt_kde_source_catalog.py --output qt-kde-source-catalog.json
+      - name: Archive source catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-kde-source-catalog-${{ github.run_id }}
+          path: qt-kde-source-catalog.json
+          retention-days: 90
       - name: Poll official Qt and KDE Git refs
         run: python3 scripts/poll_qt_kde_upstreams.py --output upstream-monitor-report.json --baseline upstream-monitor-baseline.json
       - name: Publish poll summary
