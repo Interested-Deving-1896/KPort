@@ -41,7 +41,7 @@ def _yaml_scalar(text: str, key: str) -> str | None:
     match = re.search(r"^" + re.escape(key) + r":\\s*([^\\n#]+)", text, re.MULTILINE)
     if not match:
         return None
-    return match.group(1).strip().strip('"\\'')
+    return match.group(1).strip().strip(chr(34) + chr(39))
 
 
 def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
