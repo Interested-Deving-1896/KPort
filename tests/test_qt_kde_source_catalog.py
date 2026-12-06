@@ -36,6 +36,8 @@ class SourceCatalogTests(unittest.TestCase):
         modules = parse_qt_gitmodules(data)
         self.assertEqual(2, len(modules))
         self.assertEqual("https://code.qt.io/qt/qtbase.git", modules[0]["origin"])
+        self.assertIsNone(modules[0]["dependencies"])
+        self.assertEqual("not-provided-by-gitmodules", modules[0]["dependency_resolution"])
 
     def test_qt_absolute_https_url_is_preserved(self):
         self.assertEqual("https://mirror.example/qtbase.git", resolve_qt_module_origin("https://mirror.example/qtbase.git", "qtbase"))
@@ -65,6 +67,8 @@ class SourceCatalogTests(unittest.TestCase):
         self.assertEqual("https://invent.kde.org/frameworks/kcoreaddons.git", projects[0]["origin"])
         self.assertIsNone(projects[0]["default_branch"])
         self.assertEqual("kde-repo-metadata-branch-groups", projects[0]["branch_resolution"])
+        self.assertIsNone(projects[0]["dependencies"])
+        self.assertEqual("not-collected-from-project-metadata", projects[0]["dependency_resolution"])
 
     def test_rejects_empty_kde_archive(self):
         buffer = io.BytesIO()
