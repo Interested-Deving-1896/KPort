@@ -46,13 +46,13 @@ class SourceCatalogTests(unittest.TestCase):
 
     def test_rejects_invalid_qt_metadata(self):
         with self.assertRaises(CatalogError):
-            parse_qt_gitmodules("[submodule \"qtbase\"]\\n    path = qtbase")
+            parse_qt_gitmodules("[submodule \"qtbase\"]\n    path = qtbase")
         with self.assertRaises(CatalogError):
-            parse_qt_gitmodules("[submodule \"qtbase\"]\\n    path = qtbase\\n    url = file:///tmp/qtbase")
+            parse_qt_gitmodules("[submodule \"qtbase\"]\n    path = qtbase\n    url = file:///tmp/qtbase")
 
     def test_catalog_has_deterministic_hash_and_separate_families(self):
         kde = [{"identifier": "frameworks/kcoreaddons"}]
-        qt = '[submodule "qtbase"]\\n    path = qtbase\\n    url = ../qtbase.git'
+        qt = '[submodule "qtbase"]\n    path = qtbase\n    url = ../qtbase.git'
         first = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
         second = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
         self.assertEqual(first["catalog_sha256"], second["catalog_sha256"])
