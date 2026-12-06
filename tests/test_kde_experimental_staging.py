@@ -42,6 +42,25 @@ class ExperimentalKDEStagingTests(unittest.TestCase):
         with self.assertRaises(MODULE.DiscoveryError):
             MODULE.make_plan(discovery, {"projects":{"qt":{"ref":"refs/heads/main","compatibility":{"verified":True,"evidence":["review-1"]}}}})
 
+    def test_plan_rejects_unknown_upstream_observation(self):
+        sha = "d" * 40
+        discovery = {"lane":"experimental","projects":{"qt":{"origin":"https://example.invalid/qt.git","availability":"unknown","refs":[{"ref":"refs/heads/dev","sha":sha,"state":"development-snapshot"}]}}}
+        selections = {"projects":{"qt":{"ref":"refs/heads/dev","compatibility":{"verified":True,"evidence":["review-1"]}}}}
+        with self.assertRaises(MODULE.DiscoveryError):
+            MODULE.make_plan(discovery, selections)
+
+    def test_plan_rejects_credentials_in_origin(self):
+        sha = "e" * 40
+        discovery = {"lane":"experimental","projects":{"qt":{"origin":"https://user:secret@example.invalid/qt.git","availability":"development-snapshot","refs":[{"ref":"refs/heads/dev","sha":sha,"state":"development-snapshot"}]}}}
+        selections = {"projects":{"qt":{"ref":"refs/heads/dev","compatibility":{"verified":True,"evidence":["review-1"]}}}}
+        with self.assertRaises(MODULE.DiscoveryError):
+            MODULE.make_plan(discovery, selections)
+
+    def test_plan_rejects_malformed_pin_and_unstructured_evidence(self):
+        discovery = {"lane":"experimental","projects":{"qt":{"origin":"https://example.invalid/qt.git","availability":"development-snapshot","refs":[{"ref":"refs/heads/dev","sha":"not-a-sha","state":"development-snapshot"}]}}}
+        selections = {"projects":{"qt":{"ref":"refs/heads/dev","compatibility":{"verified":True,"evidence":"review-1"}}}}
+        with self.assertRaises(MODULE.DiscoveryError):
+            MODULE.make_plan(discovery, selections)
     def test_plan_is_deterministic_and_non_deploying(self):
         sha = "c" * 40
         discovery = {"lane":"experimental","projects":{"qt":{"origin":"https://example.invalid/qt.git","refs":[{"ref":"refs/tags/v7-alpha","sha":sha,"state":"alpha"}]}}}
