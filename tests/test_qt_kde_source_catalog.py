@@ -54,7 +54,7 @@ class SourceCatalogTests(unittest.TestCase):
 
 
     def test_parses_real_kde_repo_metadata_archive_layout(self):
-        payload = b"identifier: kcoreaddons\\nrepopath: frameworks/kcoreaddons\\nlifecycle: reviewed\\nrepoactive: true\\n"
+        payload = b"identifier: kcoreaddons\nrepopath: frameworks/kcoreaddons\nlifecycle: reviewed\nrepoactive: true\n"
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
             info = tarfile.TarInfo("repo-metadata-master/projects-invent/frameworks/kcoreaddons/metadata.yaml")
