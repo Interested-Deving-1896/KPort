@@ -26,3 +26,10 @@ The report is the upstream observation input for the compatibility resolver. A l
 GitHub scheduled workflows execute from the repository default branch. This workflow becomes a recurring daily poll after its PR is merged to the default branch. Until then, it can be tested from the PR and manually run where GitHub permits.
 
 The monitor retains the last successful observation using a GitHub Actions cache and reports newly observed or moved tags on subsequent polls. It also highlights tag names that look like target major 7 candidates; these are discovery hints only and require upstream release metadata and compatibility review. The first successful run initializes the baseline rather than treating every existing tag as newly released.
+
+
+## Full-catalog polling
+
+The source catalog is generated from the Qt supermodule and KDE Invent repo-metadata. Scheduled and manually dispatched runs pass the generated catalog to the ref poller, so the poller can inspect every catalog entry rather than only the nine-repository pilot. The poller uses bounded concurrency (default eight workers; maximum 32) and retains per-project unknown status on transport failures.
+
+Pull-request and branch-push validation deliberately stays on the nine-repository pilot to avoid launching more than a thousand upstream Git queries for every code change. Full-catalog polling runs only on the daily schedule or manual dispatch. The workflow timeout is 60 minutes for the full inventory. A baseline is updated only after a successful scheduled/manual run.
