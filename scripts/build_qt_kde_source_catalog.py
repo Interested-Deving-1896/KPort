@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         kde_raw = Path(args.kde_json).read_text(encoding="utf-8") if args.kde_json else fetch_text(KDE_PROJECTS_URL)
         qt_raw = Path(args.qt_gitmodules).read_text(encoding="utf-8") if args.qt_gitmodules else fetch_text(QT_SUPERMODULE_GITMODULES_URL)
         catalog = build_catalog(json.loads(kde_raw), qt_raw)
-        Path(args.output).write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        Path(args.output).write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Qt repositories: {catalog['catalogs']['qt']['repository_count']}")
         print(f"KDE repositories: {catalog['catalogs']['kde']['repository_count']}")
         print(f"Catalog SHA-256: {catalog['catalog_sha256']}")
