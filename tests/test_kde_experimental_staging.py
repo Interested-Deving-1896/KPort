@@ -61,6 +61,24 @@ class ExperimentalKDEStagingTests(unittest.TestCase):
         selections = {"projects":{"qt":{"ref":"refs/heads/dev","compatibility":{"verified":True,"evidence":"review-1"}}}}
         with self.assertRaises(MODULE.DiscoveryError):
             MODULE.make_plan(discovery, selections)
+
+    def test_catalog_config_expands_full_inventory_and_preserves_metadata(self):
+        catalog = {"catalog_sha256":"f"*64,"catalogs":{
+            "qt":{"repositories":[{"identifier":"qtbase","origin":"https://code.qt.io/qt/qtbase.git","publisher":"The Qt Project","default_branch":"dev","dependencies":[],"metadata_source":"qt-meta"}]},
+            "kde":{"repositories":[{"identifier":"kcoreaddons","origin":"https://invent.kde.org/frameworks/kcoreaddons.git","publisher":"KDE","default_branch":None,"dependencies":["extra-cmake-modules"],"branch_resolution":"kde-repo-metadata-branch-groups","metadata_source":"kde-meta"}]}}}
+        config = MODULE.config_from_catalog(catalog)
+        self.assertEqual({"qt/qtbase","kde/kcoreaddons"}, set(config["projects"]))
+        self.assertEqual(["extra-cmake-modules"], config["projects"]["kde/kcoreaddons"]["dependencies"])
+        self.assertIsNone(config["projects"]["kde/kcoreaddons"]["default_branch"])
+        self.assertEqual("kde-repo-metadata-branch-groups", config["projects"]["kde/kcoreaddons"]["branch_resolution"])
+        self.assertEqual("f"*64, config["catalog_sha256"])
+        self.assertEqual("disabled", config["execution"]["build"])
+
+    def test_catalog_config_rejects_unsafe_origin_and_bad_dependencies(self):
+        catalog = {"catalogs":{"qt":{"repositories":[{"identifier":"qtbase","origin":"https://user:pass@example.invalid/qt.git"}]},"kde":{"repositories":[]}}}
+        with self.assertRaises(MODULE.DiscoveryError):
+            MODULE.config_from_catalog(catalog)
+
     def test_plan_is_deterministic_and_non_deploying(self):
         sha = "c" * 40
         discovery = {"lane":"experimental","projects":{"qt":{"origin":"https://example.invalid/qt.git","refs":[{"ref":"refs/tags/v7-alpha","sha":sha,"state":"alpha"}]}}}
