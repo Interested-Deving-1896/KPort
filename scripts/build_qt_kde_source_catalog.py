@@ -1,4 +1,7 @@
-"""Build deterministic, provenance-preserving Qt and KDE source catalogs."""
+"""Build deterministic, provenance-preserving Qt and KDE source catalogs.
+
+KDE project records are read from the upstream Invent repository archive.
+"""
 from __future__ import annotations
 
 import argparse
