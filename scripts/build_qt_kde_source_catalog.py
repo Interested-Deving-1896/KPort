@@ -13,7 +13,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 KDE_PROJECTS_URL = "https://invent.kde.org/sysadmin/repo-metadata/-/raw/master/projects-invent.json"
-QT_SUPERMODULE_GITMODULES_URL = "https://code.qt.io/cgit/qt/qt5.git/plain/.gitmodules?h=dev"
+QT_SUPERMODULE_GITMODULES_URL = "https://raw.githubusercontent.com/qt/qt5/dev/.gitmodules"
 QT_SUPERMODULE_ORIGIN = "https://code.qt.io/qt/qt5.git"
 QT_MODULE_PREFIX = "https://code.qt.io/qt/"
 
