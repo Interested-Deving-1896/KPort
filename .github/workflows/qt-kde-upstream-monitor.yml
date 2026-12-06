@@ -48,6 +48,10 @@ jobs:
         run: python3 -m unittest tests/test_poll_qt_kde_upstreams.py -v
       - name: Test authoritative catalog parser
         run: python3 -m unittest tests/test_qt_kde_source_catalog.py -v
+      - name: Compile experimental staging backend
+        run: python3 -m py_compile lib/build/kde_experimental_staging.py
+      - name: Test experimental staging backend and catalog handoff
+        run: python3 -m unittest tests/test_kde_experimental_staging.py -v
       - name: Build authoritative Qt and KDE source catalog
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 scripts/build_qt_kde_source_catalog.py --output qt-kde-source-catalog.json
