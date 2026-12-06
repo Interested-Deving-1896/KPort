@@ -1,0 +1,64 @@
+import unittest
+
+from scripts.build_qt_kde_source_catalog import (
+    CatalogError, build_catalog, parse_kde_projects, parse_qt_gitmodules,
+    resolve_qt_module_origin,
+)
+
+
+class SourceCatalogTests(unittest.TestCase):
+    def test_kde_projects_preserve_dependencies_and_branch(self):
+        projects = parse_kde_projects([
+            {"identifier": "frameworks/kcoreaddons", "default_branch": "kf6", "dependencies": ["frameworks/extra-cmake-modules"]},
+        ])
+        self.assertEqual("kf6", projects[0]["default_branch"])
+        self.assertEqual(["frameworks/extra-cmake-modules"], projects[0]["dependencies"])
+        self.assertEqual("https://invent.kde.org/frameworks/kcoreaddons.git", projects[0]["origin"])
+
+    def test_rejects_duplicate_or_unsafe_kde_identifiers(self):
+        project = {"identifier": "frameworks/kcoreaddons"}
+        with self.assertRaises(CatalogError):
+            parse_kde_projects([project, project])
+        with self.assertRaises(CatalogError):
+            parse_kde_projects([{"identifier": "../evil"}])
+
+    def test_qt_gitmodules_relative_urls_are_normalized(self):
+        data = '''
+[submodule "qtbase"]
+    path = qtbase
+    url = ../qtbase.git
+[submodule "qtdeclarative"]
+    path = qtdeclarative
+    url = ../qtdeclarative.git
+'''
+        modules = parse_qt_gitmodules(data)
+        self.assertEqual(2, len(modules))
+        self.assertEqual("https://code.qt.io/qt/qtbase.git", modules[0]["origin"])
+
+    def test_qt_absolute_https_url_is_preserved(self):
+        self.assertEqual("https://mirror.example/qtbase.git", resolve_qt_module_origin("https://mirror.example/qtbase.git", "qtbase"))
+
+    def test_rejects_non_https_or_unknown_relative_url(self):
+        with self.assertRaises(CatalogError):
+            resolve_qt_module_origin("git@code.qt.io:qt/qtbase.git", "qtbase")
+        with self.assertRaises(CatalogError):
+            resolve_qt_module_origin("../../elsewhere", "qtbase")
+
+    def test_rejects_invalid_qt_metadata(self):
+        with self.assertRaises(CatalogError):
+            parse_qt_gitmodules("[submodule \"qtbase\"]\\n    path = qtbase")
+        with self.assertRaises(CatalogError):
+            parse_qt_gitmodules("[submodule \"qtbase\"]\\n    path = qtbase\\n    url = file:///tmp/qtbase")
+
+    def test_catalog_has_deterministic_hash_and_separate_families(self):
+        kde = [{"identifier": "frameworks/kcoreaddons"}]
+        qt = '[submodule "qtbase"]\\n    path = qtbase\\n    url = ../qtbase.git'
+        first = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
+        second = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
+        self.assertEqual(first["catalog_sha256"], second["catalog_sha256"])
+        self.assertEqual({"qt", "kde"}, set(first["catalogs"]))
+        self.assertFalse(first["policy"]["compatibility_inferred"])
+
+
+if __name__ == "__main__":
+    unittest.main()
