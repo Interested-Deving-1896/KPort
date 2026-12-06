@@ -1,8 +1,10 @@
+import io
+import tarfile
 import unittest
 
 from scripts.build_qt_kde_source_catalog import (
     CatalogError, build_catalog, parse_kde_projects, parse_qt_gitmodules,
-    resolve_qt_module_origin,
+    resolve_qt_module_origin, parse_kde_archive,
 )
 
 
@@ -49,6 +51,27 @@ class SourceCatalogTests(unittest.TestCase):
             parse_qt_gitmodules("[submodule \"qtbase\"]\n    path = qtbase")
         with self.assertRaises(CatalogError):
             parse_qt_gitmodules("[submodule \"qtbase\"]\n    path = qtbase\n    url = file:///tmp/qtbase")
+
+
+    def test_parses_real_kde_repo_metadata_archive_layout(self):
+        payload = b"identifier: kcoreaddons\\nrepopath: frameworks/kcoreaddons\\nlifecycle: reviewed\\nrepoactive: true\\n"
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+            info = tarfile.TarInfo("repo-metadata-master/projects-invent/frameworks/kcoreaddons/metadata.yaml")
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+        projects = parse_kde_archive(buffer.getvalue())
+        self.assertEqual("kcoreaddons", projects[0]["identifier"])
+        self.assertEqual("https://invent.kde.org/frameworks/kcoreaddons.git", projects[0]["origin"])
+        self.assertIsNone(projects[0]["default_branch"])
+        self.assertEqual("kde-repo-metadata-branch-groups", projects[0]["branch_resolution"])
+
+    def test_rejects_empty_kde_archive(self):
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz"):
+            pass
+        with self.assertRaises(CatalogError):
+            parse_kde_archive(buffer.getvalue())
 
     def test_catalog_has_deterministic_hash_and_separate_families(self):
         kde = [{"identifier": "frameworks/kcoreaddons"}]
