@@ -1,6 +1,6 @@
 import subprocess, unittest
 from unittest.mock import Mock
-from scripts.poll_qt_kde_upstreams import poll, is_target_major
+from scripts.poll_qt_kde_upstreams import poll, is_target_major, catalog_to_config
 from lib.build.kde_experimental_staging import DiscoveryError
 class UpstreamPollTests(unittest.TestCase):
     def setUp(self):
@@ -18,6 +18,19 @@ class UpstreamPollTests(unittest.TestCase):
     def test_detects_new_tag_after_baseline(self):
         sha = "b" * 40; output = sha + "\trefs/tags/v7.0.0-alpha1\n"; baseline = {"sources": {"qt": {"repositories": {"qtbase": {"refs": []}}}, "kde": {"repositories": {"kcoreaddons": {"refs": []}}}}}
         result = poll(self.config, Mock(return_value=Mock(stdout=output)), baseline); self.assertTrue(result["baseline_available"]); self.assertEqual(1, len(result["sources"]["qt"]["repositories"]["qtbase"]["new_tags_since_baseline"]))
+
+    def test_catalog_to_config_includes_all_catalog_entries(self):
+        catalog = {"catalogs": {"qt": {"repositories": [{"identifier": "qtbase", "origin": "https://code.qt.io/qt/qtbase.git"}, {"identifier": "qtdeclarative", "origin": "https://code.qt.io/qt/qtdeclarative.git"}]}, "kde": {"repositories": [{"identifier": "kcoreaddons", "origin": "https://invent.kde.org/frameworks/kcoreaddons.git"}]}}}
+        config = catalog_to_config(catalog)
+        self.assertEqual(2, len(config["sources"]["qt"]["repositories"]))
+        self.assertEqual(1, len(config["sources"]["kde"]["repositories"]))
+
+    def test_catalog_to_config_rejects_missing_or_non_https_origins(self):
+        with self.assertRaises(DiscoveryError):
+            catalog_to_config({"catalogs": {"qt": {"repositories": []}, "kde": {"repositories": [{"identifier": "kio", "origin": "https://invent.kde.org/frameworks/kio.git"}]}}})
+        with self.assertRaises(DiscoveryError):
+            catalog_to_config({"catalogs": {"qt": {"repositories": [{"identifier": "qtbase", "origin": "ssh://code.qt.io/qt/qtbase.git"}]}, "kde": {"repositories": [{"identifier": "kio", "origin": "https://invent.kde.org/frameworks/kio.git"}]}}})
+
     def test_target_major_tag_candidates(self):
         self.assertTrue(is_target_major("refs/tags/v7.0.0-alpha1")); self.assertTrue(is_target_major("refs/tags/7.1.0")); self.assertFalse(is_target_major("refs/tags/v6.10.0"))
 if __name__ == "__main__": unittest.main()
