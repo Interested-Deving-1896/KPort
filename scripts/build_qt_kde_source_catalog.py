@@ -107,6 +107,52 @@ def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
     return [entries[key] for key in sorted(entries)]
 
 
+def _parse_branch_groups_yaml(text: str) -> dict[str, Any]:
+    """Parse KDE's simple branch-groups YAML mapping without a runtime YAML dependency."""
+    result: dict[str, Any] = {"layers": [], "groups": {}}
+    section = None
+    current_group = None
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        value = line.strip()
+        if indent == 0:
+            if value not in ("layers:", "groups:"):
+                raise CatalogError(f"unsupported branch-groups.yaml syntax on line {number}: {value!r}")
+            section = value[:-1]
+            current_group = None
+            continue
+        if section == "layers":
+            if indent != 2 or not value.startswith("- "):
+                raise CatalogError(f"invalid branch-groups layer on line {number}")
+            layer = value[2:].strip().strip("'").strip('"')
+            if not layer or layer in result["layers"]:
+                raise CatalogError(f"invalid or duplicate branch-group layer on line {number}")
+            result["layers"].append(layer)
+            continue
+        if section == "groups":
+            if indent == 2 and value.endswith(":"):
+                current_group = value[:-1].strip().strip("'").strip('"')
+                if not current_group or current_group in result["groups"]:
+                    raise CatalogError(f"invalid or duplicate branch-group path on line {number}")
+                result["groups"][current_group] = {}
+                continue
+            if indent == 4 and current_group and ":" in value:
+                layer, branch = value.split(":", 1)
+                layer = layer.strip().strip("'").strip('"')
+                branch = branch.strip().strip("'").strip('"')
+                if not layer or not branch or layer in result["groups"][current_group]:
+                    raise CatalogError(f"invalid branch-group mapping on line {number}")
+                result["groups"][current_group][layer] = branch
+                continue
+        raise CatalogError(f"unexpected branch-groups.yaml structure on line {number}")
+    if section is None or not result["layers"] or not isinstance(result["groups"], dict):
+        raise CatalogError("branch-groups.yaml must contain non-empty layers and groups sections")
+    return result
+
+
 def _resolve_kde_branch(repopath: str, layer: str, branch_groups: Any) -> str | None:
     """Resolve a repository path using KDE repo-metadata branch-groups.yaml semantics."""
     if not isinstance(branch_groups, dict):
@@ -196,13 +242,7 @@ def parse_kde_archive(archive_bytes: bytes) -> list[dict[str, Any]]:
     branch_groups_text = auxiliary.get("branch-groups.yaml")
     branch_groups = None
     if branch_groups_text is not None:
-        try:
-            import yaml
-            branch_groups = yaml.safe_load(branch_groups_text)
-        except Exception as exc:
-            raise CatalogError(f"invalid KDE branch-groups.yaml: {exc}") from exc
-        if not isinstance(branch_groups, dict) or not isinstance(branch_groups.get("layers", []), list):
-            raise CatalogError("KDE branch-groups.yaml must define a layers list and groups mapping")
+        branch_groups = _parse_branch_groups_yaml(branch_groups_text)
 
     project_by_short_name: dict[str, str] = {}
     ambiguous_names: set[str] = set()
