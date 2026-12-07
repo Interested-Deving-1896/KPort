@@ -73,23 +73,23 @@ class SourceCatalogTests(unittest.TestCase):
     def test_archive_ingests_branch_groups_and_dependency_profiles(self):
         files = {
             "repo-metadata-master/projects-invent/frameworks/kcoreaddons/metadata.yaml": (
-                b"identifier: kcoreaddons\\nrepopath: frameworks/kcoreaddons\\n"
-                b"lifecycle: reviewed\\nrepoactive: true\\n"
+                b"identifier: kcoreaddons\nrepopath: frameworks/kcoreaddons\n"
+                b"lifecycle: reviewed\nrepoactive: true\n"
             ),
             "repo-metadata-master/projects-invent/frameworks/extra-cmake-modules/metadata.yaml": (
-                b"identifier: extra-cmake-modules\\nrepopath: frameworks/extra-cmake-modules\\n"
-                b"lifecycle: reviewed\\nrepoactive: true\\n"
+                b"identifier: extra-cmake-modules\nrepopath: frameworks/extra-cmake-modules\n"
+                b"lifecycle: reviewed\nrepoactive: true\n"
             ),
             "repo-metadata-master/branch-groups.yaml": (
-                b"layers:\\n  - latest-kf6\\ngroups:\\n"
-                b"  frameworks/*:\\n    latest-kf6: master\\n"
-                b"  frameworks/kcoreaddons:\\n    latest-kf6: kf6\\n"
+                b"layers:\n  - latest-kf6\ngroups:\n"
+                b"  frameworks/*:\n    latest-kf6: master\n"
+                b"  frameworks/kcoreaddons:\n    latest-kf6: kf6\n"
             ),
             "repo-metadata-master/kde-dependencies/kde-dependencies-latest-kf6": (
-                b"kcoreaddons: extra-cmake-modules\\n"
+                b"kcoreaddons: extra-cmake-modules\n"
             ),
             "repo-metadata-master/kde-dependencies/third-party-dependencies": (
-                b"kcoreaddons: third-party/cmake\\n"
+                b"kcoreaddons: third-party/cmake\n"
             ),
         }
         buffer = io.BytesIO()
