@@ -106,22 +106,143 @@ def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
     return [entries[key] for key in sorted(entries)]
 
 
+def _resolve_kde_branch(repopath: str, layer: str, branch_groups: Any) -> str | None:
+    """Resolve a repository path using KDE repo-metadata branch-groups.yaml semantics."""
+    if not isinstance(branch_groups, dict):
+        return None
+    groups = branch_groups.get("groups", {})
+    if not isinstance(groups, dict):
+        raise CatalogError("KDE branch-groups.yaml groups must be a mapping")
+    exact = groups.get(repopath)
+    if isinstance(exact, dict) and isinstance(exact.get(layer), str):
+        return exact[layer]
+    prefixes = sorted(
+        (key for key in groups if isinstance(key, str) and key.endswith("*")),
+        key=len,
+        reverse=True,
+    )
+    for wildcard in prefixes:
+        if repopath.startswith(wildcard[:-1]):
+            value = groups[wildcard].get(layer) if isinstance(groups[wildcard], dict) else None
+            if isinstance(value, str) and value:
+                return value
+    return None
+
+
+def _parse_dependency_file(text: str, project_by_short_name: dict[str, str]) -> dict[str, list[dict[str, Any]]]:
+    """Parse KDE Builder's pseudo-Makefile dependency syntax without losing branch selectors."""
+    atom = re.compile(
+        r"([^\\[:\\s]+)\\s*(?:\\[([^]:\\s]+)\\])?\\s*:\\s*([^\\s\\[]+)(?:\\s*\\[([^]\\s]+)\\])?$"
+    )
+    result: dict[str, list[dict[str, Any]]] = {}
+    for number, raw_line in enumerate(text.splitlines(), 1):
+        line = raw_line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        match = atom.fullmatch(line)
+        if not match:
+            raise CatalogError(f"invalid KDE dependency declaration on line {number}: {line!r}")
+        dependent_path, dependent_branch, source_token, source_branch = match.groups()
+        dependent = dependent_path.rsplit("/", 1)[-1]
+        source_is_exclusion = source_token.startswith("-")
+        source_path = source_token.removeprefix("-")
+        source = source_path.rsplit("/", 1)[-1]
+        identifier = project_by_short_name.get(dependent)
+        if identifier is None:
+            continue
+        entry = {
+            "project": project_by_short_name.get(source),
+            "source": source,
+            "source_path": source_path,
+            "branch": source_branch or None,
+            "dependent_branch": dependent_branch or None,
+            "excluded": source_is_exclusion,
+            "kind": "kde" if source in project_by_short_name else "external-or-unresolved",
+        }
+        result.setdefault(identifier, []).append(entry)
+    for entries in result.values():
+        entries.sort(key=lambda item: (item["source_path"], item["dependent_branch"] or "", item["branch"] or "", item["excluded"]))
+    return result
+
+
 def parse_kde_archive(archive_bytes: bytes) -> list[dict[str, Any]]:
-    """Extract per-project metadata.yaml files from the upstream repo-metadata archive."""
+    """Extract project, branch-group and dependency metadata from the official repo-metadata archive."""
     records: dict[str, str] = {}
+    auxiliary: dict[str, str] = {}
     try:
         with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r:gz") as archive:
             for member in archive.getmembers():
-                if not member.isfile() or not member.name.endswith("/metadata.yaml"):
+                if not member.isfile():
                     continue
-                if "/projects-invent/" not in member.name:
+                if not (
+                    member.name.endswith("/metadata.yaml")
+                    or member.name.endswith("/branch-groups.yaml")
+                    or "/kde-dependencies/" in member.name
+                ):
                     continue
                 stream = archive.extractfile(member)
-                if stream is not None:
-                    records[member.name] = stream.read().decode("utf-8")
+                if stream is None:
+                    continue
+                text = stream.read().decode("utf-8")
+                if "/projects-invent/" in member.name and member.name.endswith("/metadata.yaml"):
+                    records[member.name] = text
+                else:
+                    auxiliary[member.name.rsplit("/", 1)[-1]] = text
     except (tarfile.TarError, UnicodeError) as exc:
         raise CatalogError(f"invalid KDE repo-metadata archive: {exc}") from exc
-    return parse_kde_projects(records)
+
+    projects = parse_kde_projects(records)
+    branch_groups_text = auxiliary.get("branch-groups.yaml")
+    branch_groups = None
+    if branch_groups_text is not None:
+        try:
+            import yaml
+            branch_groups = yaml.safe_load(branch_groups_text)
+        except Exception as exc:
+            raise CatalogError(f"invalid KDE branch-groups.yaml: {exc}") from exc
+        if not isinstance(branch_groups, dict) or not isinstance(branch_groups.get("layers", []), list):
+            raise CatalogError("KDE branch-groups.yaml must define a layers list and groups mapping")
+
+    project_by_short_name: dict[str, str] = {}
+    ambiguous_names: set[str] = set()
+    for project in projects:
+        short = project["identifier"].rsplit("/", 1)[-1]
+        if short in project_by_short_name:
+            ambiguous_names.add(short)
+        project_by_short_name[short] = project["identifier"]
+    for short in ambiguous_names:
+        project_by_short_name.pop(short, None)
+
+    third_party_text = auxiliary.get("third-party-dependencies", "")
+    third_party = _parse_dependency_file(third_party_text, project_by_short_name) if third_party_text else {}
+    layers = branch_groups.get("layers", []) if isinstance(branch_groups, dict) else []
+    for project in projects:
+        project["branch_groups"] = {}
+        if isinstance(branch_groups, dict):
+            for layer in layers:
+                if isinstance(layer, str):
+                    project["branch_groups"][layer] = _resolve_kde_branch(project["metadata_path"] and next(
+                        ( _yaml_scalar(records[path], "repopath") for path in records if path == project["metadata_path"] ),
+                        project["identifier"],
+                    ), layer, branch_groups)
+        project["dependency_profiles"] = {}
+        for layer in layers:
+            if not isinstance(layer, str):
+                continue
+            dependency_text = auxiliary.get(f"kde-dependencies-{layer}")
+            if dependency_text is not None:
+                parsed = _parse_dependency_file(dependency_text, project_by_short_name)
+                project["dependency_profiles"][layer] = parsed.get(project["identifier"], [])
+        project["third_party_dependencies"] = third_party.get(project["identifier"], [])
+        if project["dependency_profiles"]:
+            project["dependency_resolution"] = "branch-group-profiles-ingested"
+        elif layers:
+            project["dependency_resolution"] = "branch-groups-known-dependencies-unavailable"
+        project["branch_group_source"] = "branch-groups.yaml" if branch_groups is not None else None
+        project["dependency_source"] = "kde-dependencies/" if any(
+            name.startswith("kde-dependencies-") for name in auxiliary
+        ) else None
+    return projects
 
 
 def fetch_kde_projects() -> list[dict[str, Any]]:
