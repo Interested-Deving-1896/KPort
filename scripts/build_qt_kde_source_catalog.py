@@ -100,6 +100,7 @@ def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
             "lifecycle": lifecycle or "unspecified",
             "metadata_source": KDE_PROJECTS_URL,
             "metadata_path": archive_path,
+            "repository_path": repopath,
         }
     if not entries:
         raise CatalogError("KDE archive contained no active project metadata records")
@@ -221,10 +222,9 @@ def parse_kde_archive(archive_bytes: bytes) -> list[dict[str, Any]]:
         if isinstance(branch_groups, dict):
             for layer in layers:
                 if isinstance(layer, str):
-                    project["branch_groups"][layer] = _resolve_kde_branch(project["metadata_path"] and next(
-                        ( _yaml_scalar(records[path], "repopath") for path in records if path == project["metadata_path"] ),
-                        project["identifier"],
-                    ), layer, branch_groups)
+                    project["branch_groups"][layer] = _resolve_kde_branch(
+                        project["repository_path"], layer, branch_groups
+                    )
         project["dependency_profiles"] = {}
         for layer in layers:
             if not isinstance(layer, str):
