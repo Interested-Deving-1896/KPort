@@ -65,13 +65,16 @@ class ExperimentalKDEStagingTests(unittest.TestCase):
     def test_catalog_config_expands_full_inventory_and_preserves_metadata(self):
         catalog = {"catalog_sha256":"f"*64,"catalogs":{
             "qt":{"repositories":[{"identifier":"qtbase","origin":"https://code.qt.io/qt/qtbase.git","publisher":"The Qt Project","default_branch":"dev","dependencies":[],"metadata_source":"qt-meta"}]},
-            "kde":{"repositories":[{"identifier":"kcoreaddons","origin":"https://invent.kde.org/frameworks/kcoreaddons.git","publisher":"KDE","default_branch":None,"dependencies":["extra-cmake-modules"],"branch_resolution":"kde-repo-metadata-branch-groups","metadata_source":"kde-meta"}]}}}
+            "kde":{"repositories":[{"identifier":"kcoreaddons","origin":"https://invent.kde.org/frameworks/kcoreaddons.git","publisher":"KDE","default_branch":None,"dependencies":["extra-cmake-modules"],"branch_resolution":"kde-repo-metadata-branch-groups","metadata_source":"kde-meta","branch_groups":{"latest-kf6":"kf6"},"dependency_profiles":{"latest-kf6":[{"source":"extra-cmake-modules","project":"extra-cmake-modules","kind":"kde"}]},"third_party_dependencies":[{"source":"cmake","kind":"external-or-unresolved"}]}]}}}
         config = MODULE.config_from_catalog(catalog)
         self.assertEqual({"qt/qtbase","kde/kcoreaddons"}, set(config["projects"]))
         self.assertEqual(["extra-cmake-modules"], config["projects"]["kde/kcoreaddons"]["dependencies"])
         self.assertEqual("provided-by-catalog", config["projects"]["kde/kcoreaddons"]["dependency_resolution"])
         self.assertIsNone(config["projects"]["kde/kcoreaddons"]["default_branch"])
         self.assertEqual("kde-repo-metadata-branch-groups", config["projects"]["kde/kcoreaddons"]["branch_resolution"])
+        self.assertEqual({"latest-kf6":"kf6"}, config["projects"]["kde/kcoreaddons"]["branch_groups"])
+        self.assertEqual("extra-cmake-modules", config["projects"]["kde/kcoreaddons"]["dependency_profiles"]["latest-kf6"][0]["source"])
+        self.assertEqual("cmake", config["projects"]["kde/kcoreaddons"]["third_party_dependencies"][0]["source"])
         self.assertEqual("f"*64, config["catalog_sha256"])
         self.assertEqual("disabled", config["execution"]["build"])
 
