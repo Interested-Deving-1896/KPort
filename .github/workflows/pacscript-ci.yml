@@ -1,9 +1,8 @@
 name: Pacscript CI
 
 # Runs on every push and PR that touches packages/, config/, or lib/.
-# Two jobs:
-#   lint     — validates required fields, sha256sums, and duplicate deps
-#   resolver — dry-runs kport_resolve on representative leaf packages
+# Jobs validate shell syntax, pacscripts, keyword tiers, dependency evidence,
+# and dry-run dependency resolution.
 
 on:
   push:
@@ -14,6 +13,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/test_debian_dependency_evidence.py'
   pull_request:
     paths:
       - 'packages/**'
@@ -22,6 +22,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/test_debian_dependency_evidence.py'
   workflow_dispatch:
 
 concurrency:
@@ -38,7 +39,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: bash -n on all kport shell scripts
         run: |
           find lib/ bin/ scripts/kport/ -type f \( -name "*.sh" -o -name "kport" \) \
@@ -51,7 +51,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run pacscript linter
         run: bash scripts/kport/lint-pacscripts.sh
 
@@ -61,9 +60,20 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run keyword tier tests
         run: bash scripts/kport/keyword-tier-check.sh --verbose
+
+  dependency-evidence:
+    name: Debian dependency evidence unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Run offline dependency evidence tests
+        run: python3 -m unittest tests.test_debian_dependency_evidence -v
 
   resolver:
     name: Resolver dry-run
@@ -71,6 +81,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run resolver check
         run: bash scripts/kport/resolver-check.sh
