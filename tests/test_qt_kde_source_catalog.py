@@ -70,6 +70,41 @@ class SourceCatalogTests(unittest.TestCase):
         self.assertIsNone(projects[0]["dependencies"])
         self.assertEqual("not-collected-from-project-metadata", projects[0]["dependency_resolution"])
 
+    def test_archive_ingests_branch_groups_and_dependency_profiles(self):
+        files = {
+            "repo-metadata-master/projects-invent/frameworks/kcoreaddons/metadata.yaml": (
+                b"identifier: kcoreaddons\\nrepopath: frameworks/kcoreaddons\\n"
+                b"lifecycle: reviewed\\nrepoactive: true\\n"
+            ),
+            "repo-metadata-master/projects-invent/frameworks/extra-cmake-modules/metadata.yaml": (
+                b"identifier: extra-cmake-modules\\nrepopath: frameworks/extra-cmake-modules\\n"
+                b"lifecycle: reviewed\\nrepoactive: true\\n"
+            ),
+            "repo-metadata-master/branch-groups.yaml": (
+                b"layers:\\n  - latest-kf6\\ngroups:\\n"
+                b"  frameworks/*:\\n    latest-kf6: master\\n"
+                b"  frameworks/kcoreaddons:\\n    latest-kf6: kf6\\n"
+            ),
+            "repo-metadata-master/kde-dependencies/kde-dependencies-latest-kf6": (
+                b"kcoreaddons: extra-cmake-modules\\n"
+            ),
+            "repo-metadata-master/kde-dependencies/third-party-dependencies": (
+                b"kcoreaddons: third-party/cmake\\n"
+            ),
+        }
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+            for name, payload in files.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(payload)
+                archive.addfile(info, io.BytesIO(payload))
+        projects = {item["identifier"]: item for item in parse_kde_archive(buffer.getvalue())}
+        core = projects["kcoreaddons"]
+        self.assertEqual("kf6", core["branch_groups"]["latest-kf6"])
+        self.assertEqual("branch-group-profiles-ingested", core["dependency_resolution"])
+        self.assertEqual("extra-cmake-modules", core["dependency_profiles"]["latest-kf6"][0]["project"])
+        self.assertEqual("cmake", core["third_party_dependencies"][0]["source"])
+
     def test_rejects_empty_kde_archive(self):
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode="w:gz"):
