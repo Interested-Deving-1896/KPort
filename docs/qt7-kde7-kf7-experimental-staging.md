@@ -18,8 +18,8 @@ A plan requires an exact discovered ref for every configured project and an expl
 The authoritative source catalog can be converted into a complete discovery configuration without hand-maintaining a second repository list:
 
 ```sh
-python3 -m lib.build.kde_experimental_staging catalog-config \\
-  --catalog qt-kde-source-catalog.json \\
+python3 -m lib.build.kde_experimental_staging catalog-config \
+  --catalog qt-kde-source-catalog.json \
   --output config/qt-kde-full-discovery.json
 ```
 
