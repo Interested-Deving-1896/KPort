@@ -113,13 +113,18 @@ class SourceCatalogTests(unittest.TestCase):
             parse_kde_archive(buffer.getvalue())
 
     def test_catalog_has_deterministic_hash_and_separate_families(self):
-        kde = [{"identifier": "frameworks/kcoreaddons"}]
+        kde = [{"identifier": "frameworks/kcoreaddons", "dependencies": None, "dependency_resolution": "branch-group-profiles-ingested", "branch_groups": {"latest-kf6": "kf6"}, "dependency_profiles": {"latest-kf6": [{"source": "extra-cmake-modules"}]}, "third_party_dependencies": [{"source": "cmake"}]}]
         qt = '[submodule "qtbase"]\n    path = qtbase\n    url = ../qtbase.git'
         first = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
         second = build_catalog(kde, qt, "2026-12-05T00:00:00Z")
         self.assertEqual(first["catalog_sha256"], second["catalog_sha256"])
         self.assertEqual({"qt", "kde"}, set(first["catalogs"]))
         self.assertFalse(first["policy"]["compatibility_inferred"])
+        entry = first["catalogs"]["kde"]["repositories"][0]
+        self.assertIsNone(entry["dependencies"])
+        self.assertEqual({"latest-kf6": "kf6"}, entry["branch_groups"])
+        self.assertEqual("extra-cmake-modules", entry["dependency_profiles"]["latest-kf6"][0]["source"])
+        self.assertEqual("cmake", entry["third_party_dependencies"][0]["source"])
 
 
 if __name__ == "__main__":
