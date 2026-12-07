@@ -55,9 +55,12 @@ def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
                 raise CatalogError(f"invalid KDE project identifier: {identifier!r}")
             if identifier in entries:
                 raise CatalogError(f"duplicate KDE project identifier: {identifier}")
-            dependencies = project.get("dependencies", [])
-            if not isinstance(dependencies, list) or any(not isinstance(dep, str) or not _valid_identifier(dep) for dep in dependencies):
-                raise CatalogError(f"{identifier}: dependencies must be project identifiers")
+            dependencies = project.get("dependencies")
+            if dependencies is not None and (
+                not isinstance(dependencies, list)
+                or any(not isinstance(dep, str) or not _valid_identifier(dep) for dep in dependencies)
+            ):
+                raise CatalogError(f"{identifier}: dependencies must be project identifiers or null")
             branch = project.get("default_branch")
             if branch is not None and (not isinstance(branch, str) or not branch.strip()):
                 raise CatalogError(f"{identifier}: invalid default branch")
@@ -70,8 +73,19 @@ def parse_kde_projects(payload: Any) -> list[dict[str, Any]]:
                 "origin": _validate_https_origin(f"https://invent.kde.org/{repopath}.git"),
                 "default_branch": branch,
                 "branch_resolution": "kde-repo-metadata-branch-groups",
-                "dependencies": sorted(set(dependencies)),
-                "metadata_source": KDE_PROJECTS_URL,
+                "dependencies": sorted(set(dependencies)) if dependencies is not None else None,
+                "dependency_resolution": project.get(
+                    "dependency_resolution",
+                    "provided-by-catalog" if dependencies is not None else "not-collected-from-project-metadata",
+                ),
+                "metadata_source": project.get("metadata_source", KDE_PROJECTS_URL),
+                "branch_resolution": project.get("branch_resolution", "kde-repo-metadata-branch-groups"),
+                "branch_groups": project.get("branch_groups"),
+                "dependency_profiles": project.get("dependency_profiles", {}),
+                "third_party_dependencies": project.get("third_party_dependencies", []),
+                "lifecycle": project.get("lifecycle"),
+                "metadata_path": project.get("metadata_path"),
+                "repository_path": project.get("repository_path", repopath),
             }
         return [entries[key] for key in sorted(entries)]
     if not isinstance(payload, dict) or not payload:
