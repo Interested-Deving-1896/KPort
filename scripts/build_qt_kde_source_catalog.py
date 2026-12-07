@@ -179,7 +179,7 @@ def _resolve_kde_branch(repopath: str, layer: str, branch_groups: Any) -> str | 
 def _parse_dependency_file(text: str, project_by_short_name: dict[str, str]) -> dict[str, list[dict[str, Any]]]:
     """Parse KDE Builder's pseudo-Makefile dependency syntax without losing branch selectors."""
     atom = re.compile(
-        r"([^\\[:\\s]+)\\s*(?:\\[([^]:\\s]+)\\])?\\s*:\\s*([^\\s\\[]+)(?:\\s*\\[([^]\\s]+)\\])?$"
+        r"([^\[:\s]+)\s*(?:\[([^]:\s]+)\])?\s*:\s*([^\s\[]+)(?:\s*\[([^\]\s]+)\])?$"
     )
     result: dict[str, list[dict[str, Any]]] = {}
     for number, raw_line in enumerate(text.splitlines(), 1):
