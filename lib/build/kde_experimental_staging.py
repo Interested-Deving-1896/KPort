@@ -176,6 +176,26 @@ def config_from_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
                 or any(not isinstance(dep, str) or not dep for dep in dependencies)
             ):
                 raise DiscoveryError(f"{key}: dependencies must be a list of identifiers or null when unresolved")
+            branch_groups = entry.get("branch_groups")
+            if branch_groups is not None and (
+                not isinstance(branch_groups, dict)
+                or any(not isinstance(layer, str) or (branch is not None and not isinstance(branch, str))
+                       for layer, branch in branch_groups.items())
+            ):
+                raise DiscoveryError(f"{key}: branch_groups must map layer names to branch names or null")
+            dependency_profiles = entry.get("dependency_profiles", {})
+            if not isinstance(dependency_profiles, dict) or any(
+                not isinstance(layer, str) or not isinstance(edges, list)
+                or any(not isinstance(edge, dict) or not isinstance(edge.get("source"), str) for edge in edges)
+                for layer, edges in dependency_profiles.items()
+            ):
+                raise DiscoveryError(f"{key}: dependency_profiles must map layers to dependency edge lists")
+            third_party_dependencies = entry.get("third_party_dependencies", [])
+            if not isinstance(third_party_dependencies, list) or any(
+                not isinstance(edge, dict) or not isinstance(edge.get("source"), str)
+                for edge in third_party_dependencies
+            ):
+                raise DiscoveryError(f"{key}: third_party_dependencies must be dependency edge objects")
             project = {
                 "origin": origin,
                 "publisher": entry.get("publisher", family),
@@ -187,6 +207,9 @@ def config_from_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
                 ),
                 "metadata_source": entry.get("metadata_source"),
                 "branch_resolution": entry.get("branch_resolution"),
+                "branch_groups": branch_groups,
+                "dependency_profiles": dependency_profiles,
+                "third_party_dependencies": third_party_dependencies,
             }
             if entry.get("lifecycle") is not None:
                 project["lifecycle"] = entry["lifecycle"]
