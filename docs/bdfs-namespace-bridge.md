@@ -30,7 +30,7 @@ python3 scripts/bdfs-namespace-bridge.py consume-artifacts \
   --output ./build/bdfs-eligible-artifacts.json
 ```
 
-The mount path must already be managed and mounted by BDFS. The inbound and
+The mount path must already be managed and mounted by BDFS. Before either direction reads or writes, the adapter checks the supplied path against the mount table (by default `/proc/self/mountinfo`) and requires an exact active `bdfs_blend` or `fuse.fuse-overlayfs` mount. Fixture tests use a synthetic mount table. The inbound and
 outbound directories must already exist; this tool does not mount, create
 namespace directories, or change BDFS object state. The export requires an
 explicit write confirmation and an immutable KPort commit SHA. It creates a
