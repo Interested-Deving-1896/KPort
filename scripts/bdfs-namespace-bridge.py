@@ -25,6 +25,8 @@ BDFS_FILESYSTEMS = {"bdfs_blend", "fuse.fuse-overlayfs"}
 
 def verify_bdfs_mount(namespace_root: Path, mountinfo: Path) -> Path:
     """Require the supplied root to be an actual BDFS filesystem mount."""
+    if namespace_root.is_symlink():
+        raise ValueError("BDFS namespace root must not be a symlink")
     root = namespace_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError("BDFS namespace root must be a directory")
