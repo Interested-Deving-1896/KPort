@@ -18,6 +18,7 @@ SCALARS = ("pkgname", "pkgver", "pkgdesc", "url", "KCPU_MIN", "KGPU_MIN", "KNPU_
 ARRAYS = ("license", "depends", "makedepends", "KUSE")
 SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9+_.-]*$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+GIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
 def parse_pacscript(path: Path) -> dict:
@@ -71,7 +72,7 @@ def parse_pacscript(path: Path) -> dict:
     return result
 
 
-def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool) -> Path:
+def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_revision: str) -> Path:
     if not confirm:
         raise ValueError("writes require --confirm-write")
     packages = repo_root / "packages"
@@ -86,7 +87,7 @@ def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool) -> Path
         records.append({
             "record_type": "kport-package-metadata",
             "trust_state": "quarantined",
-            "source_revision": "operator-supplied-in-export-envelope",
+            "source_revision": source_revision,
             "package_path": path.relative_to(repo_root).as_posix(),
             "package_sha256": hashlib.sha256(raw).hexdigest(),
             "metadata": metadata,
@@ -142,14 +143,14 @@ def main() -> int:
     export = sub.add_parser("export-metadata")
     export.add_argument("--repo-root", type=Path, default=Path.cwd())
     export.add_argument("--namespace-root", type=Path, required=True)
-    export.add_argument("--confirm-write", action="store_true")
+    export.add_argument("--confirm-write", action="store_true")\n    export.add_argument("--source-revision", required=True, help="full immutable KPort Git commit SHA")
     consume = sub.add_parser("consume-artifacts")
     consume.add_argument("--namespace-root", type=Path, required=True)
     consume.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "export-metadata":
-            print(export_catalog(args.repo_root, args.namespace_root, args.confirm_write))
+            print(export_catalog(args.repo_root, args.namespace_root, args.confirm_write, args.source_revision))
         else:
             print(f"accepted eligible BDFS artifacts: {consume_verified(args.namespace_root, args.output)}")
     except (OSError, ValueError, json.JSONDecodeError) as exc:
