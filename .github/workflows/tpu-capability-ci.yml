@@ -13,6 +13,9 @@ on:
   pull_request:
     paths:
       - 'scripts/kport/kport-detect-tpu.py'
+      - 'scripts/kport/kport-detect.sh'
+      - 'config/hardware.conf.tpl'
+      - 'config/use-flags.yml'
       - 'scripts/kport/TPU-CAPABILITIES.md'
       - 'tests/test_tpu_capability_detection.py'
       - '.github/workflows/tpu-capability-ci.yml'
