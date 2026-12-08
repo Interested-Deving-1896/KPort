@@ -1,0 +1,43 @@
+name: Validate BDFS target profile consumer contract
+
+on:
+  pull_request:
+    paths:
+      - "scripts/validate-bdfs-target-profile-consumer.py"
+      - "tests/test_bdfs_target_profile_consumer.py"
+      - ".github/workflows/validate-bdfs-target-profile-consumer.yml"
+  push:
+    branches: [main, "integration/**"]
+    paths:
+      - "scripts/validate-bdfs-target-profile-consumer.py"
+      - "tests/test_bdfs_target_profile_consumer.py"
+      - ".github/workflows/validate-bdfs-target-profile-consumer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-bdfs-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check out the exact BDFS contract revision
+        uses: actions/checkout@v6
+        with:
+          repository: Interested-Deving-1896/btrfs-dwarfs-framework
+          ref: 94c6f8e810a2c6731e8f91662789094577621e53
+          path: bdfs-contract
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install pinned schema validator
+        run: python -m pip install "jsonschema==4.23.0"
+      - name: Validate BDFS fixtures without building or mutating packages
+        run: |
+          python scripts/validate-bdfs-target-profile-consumer.py \
+            --schema bdfs-contract/schemas/userspace-target-profile-v1.schema.json \
+            --profile bdfs-contract/tests/fixtures/userspace-target-profile-v1.json \
+            --profile bdfs-contract/tests/fixtures/kde-neon-user-target-profile-v1.json
+      - name: Run consumer boundary tests
+        run: python -m unittest discover -s tests -p "test_bdfs_target_profile_consumer.py" -v
