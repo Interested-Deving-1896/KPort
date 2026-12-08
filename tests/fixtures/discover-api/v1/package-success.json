@@ -1,0 +1,26 @@
+{
+  "protocol_version": "1.0",
+  "request_id": "test-package-001",
+  "method": "GetPackage",
+  "result": {
+    "package_id": "frameworks/tier1/kf6-attica",
+    "name": "kf6-attica",
+    "category": "frameworks/tier1",
+    "version": "6.26.0",
+    "summary": "Open Collaboration Services API",
+    "license": [
+      "LGPL-2.0-or-later"
+    ],
+    "dependencies": [
+      "qt6-base"
+    ],
+    "repository_id": "main",
+    "metadata_revision": "fixture-revision-1",
+    "installed": false,
+    "provenance": {
+      "source": "https://download.kde.org/stable/frameworks/6.26/attica-6.26.0.tar.xz",
+      "trust": "unknown",
+      "digest": "eb2d3d2d8b12c2ab4d192c4ae6f07b0188a40aa002b3056db6369b47b2f9df96"
+    }
+  }
+}
