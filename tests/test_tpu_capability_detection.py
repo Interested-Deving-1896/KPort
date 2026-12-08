@@ -69,5 +69,19 @@ class TpuCapabilityDetectionTests(unittest.TestCase):
         second = MODULE.detect(self.root, {"TPU_NAME": "n", "TPU_ZONE": "z"})
         self.assertEqual(first, second)
 
+class TpuOrchestratorContractTests(unittest.TestCase):
+    def test_orchestrator_exposes_tpu_json_without_enabling_a_tpu_use_flag(self):
+        orchestrator = (SCRIPT.parent / "kport-detect.sh").read_text(encoding="utf-8")
+        self.assertIn('"tpu": %s', orchestrator)
+        self.assertIn('"$TPU_JSON"', orchestrator)
+        self.assertIn('kport-detect-tpu.py', orchestrator)
+        self.assertNotIn('USE_TPU=', orchestrator)
+
+    def test_hardware_template_has_explicit_tpu_evidence_fields(self):
+        template = SCRIPT.parents[2] / "config/hardware.conf.tpl"
+        content = template.read_text(encoding="utf-8")
+        for field in ("TPU_STATE", "TPU_EDGE_TPU_STATE", "TPU_CLOUD_TPU_STATE", "TPU_RUNTIME_FLAGS"):
+            self.assertIn(field + '=\"{{' + field + '}}\"', content)
+
 if __name__ == "__main__":
     unittest.main()
