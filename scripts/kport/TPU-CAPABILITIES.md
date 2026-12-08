@@ -46,6 +46,17 @@ proof of an operational Edge TPU.
 - Runtime libraries or environment variables never prove physical hardware, successful
   inference, package compatibility, or performance.
 
+## Framework/package inventory
+
+The JSON report also includes a sorted `framework_inventory` based on installed
+Python distribution metadata for JAX, jaxlib, TensorFlow, PyTorch, PyTorch/XLA,
+TFLite Runtime, and PyCoral when present. This inventory does not import or
+execute those packages. It records package/version presence only; it does not
+assert that versions are mutually compatible, that a TPU backend is available,
+or that inference works. KPort package/toolchain qualification must compare the
+reported versions against an explicit, maintained compatibility matrix before
+any build flag or package dependency is selected.
+
 The detector deliberately reports no TOPS estimate. Model-specific performance
 requires authoritative hardware/runtime evidence and benchmark results.
 
