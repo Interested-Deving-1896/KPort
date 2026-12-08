@@ -84,7 +84,7 @@ class BridgeTests(unittest.TestCase):
         }
         (self.namespace / "exchange/kport/outbound/quarantined.json").write_text(json.dumps(descriptor))
         output = self.root / "empty.json"
-        self.assertEqual(MODULE.consume_verified(self.namespace, output), 0)
+        self.assertEqual(MODULE.consume_verified(self.namespace, output, self.mountinfo), 0)
 
 
 if __name__ == "__main__":
