@@ -16,6 +16,27 @@ name: Hardware Compatibility Report
 # hardware diversity — that requires self-hosted runners.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/kport/kport-detect.sh
+      - scripts/kport/kport-detect-cpu.sh
+      - scripts/kport/kport-detect-gpu.sh
+      - scripts/kport/kport-detect-npu.sh
+      - scripts/kport/kport-build-flags.sh
+      - scripts/kport/kport-toolchain.sh
+      - scripts/tests/test-hw-detect-export.sh
+      - .github/workflows/hardware-detect.yml
+  pull_request:
+    paths:
+      - scripts/kport/kport-detect.sh
+      - scripts/kport/kport-detect-cpu.sh
+      - scripts/kport/kport-detect-gpu.sh
+      - scripts/kport/kport-detect-npu.sh
+      - scripts/kport/kport-build-flags.sh
+      - scripts/kport/kport-toolchain.sh
+      - scripts/tests/test-hw-detect-export.sh
+      - .github/workflows/hardware-detect.yml
   workflow_dispatch:
     inputs:
       output_format:
@@ -53,6 +74,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 1
+
+      - name: Validate shell export contract
+        run: bash scripts/tests/test-hw-detect-export.sh
 
       - name: Install optional detection tools
         run: |
