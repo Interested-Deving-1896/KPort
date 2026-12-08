@@ -65,6 +65,14 @@ eval "$(bash "${SCRIPT_DIR}/kport-detect-gpu.sh")"
 info "Detecting NPU..."
 eval "$(bash "${SCRIPT_DIR}/kport-detect-npu.sh")"
 
+# TPU evidence is deliberately separate from NPU tiers and USE flags.
+# The detector performs filesystem/environment inspection only.
+TPU_JSON="$(python3 "${SCRIPT_DIR}/kport-detect-tpu.py")"
+TPU_STATE="$(printf '%s' "$TPU_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("overall_state","unknown"))')"
+TPU_EDGE_TPU_STATE="$(printf '%s' "$TPU_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x.get("state","unknown") for x in d.get("capabilities",[]) if x.get("family")=="coral-edge-tpu"),"unknown"))')"
+TPU_CLOUD_TPU_STATE="$(printf '%s' "$TPU_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x.get("state","unknown") for x in d.get("capabilities",[]) if x.get("family")=="cloud-tpu"),"unknown"))')"
+TPU_RUNTIME_FLAGS="$(printf '%s' "$TPU_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(" ".join(x["family"] for x in d.get("capabilities",[]) if x.get("runtime_present")))')"
+
 # ── Derive USE flags from hardware ────────────────────────────────────────────
 # Reads config/use-flags.yml hardware: true entries and auto-sets them
 # based on detected tiers and vendor flags.
@@ -162,6 +170,10 @@ NPU_TIER="{{NPU_TIER}}"
 NPU_FLAGS="{{NPU_FLAGS}}"
 NPU_MODEL="{{NPU_MODEL}}"
 NPU_TOPS="{{NPU_TOPS}}"
+TPU_STATE="{{TPU_STATE}}"
+TPU_EDGE_TPU_STATE="{{TPU_EDGE_TPU_STATE}}"
+TPU_CLOUD_TPU_STATE="{{TPU_CLOUD_TPU_STATE}}"
+TPU_RUNTIME_FLAGS="{{TPU_RUNTIME_FLAGS}}"
 USE_VULKAN="{{USE_VULKAN}}"
 USE_VAAPI="{{USE_VAAPI}}"
 USE_VDPAU="{{USE_VDPAU}}"
@@ -190,6 +202,10 @@ USE_LLM_LOCAL="{{USE_LLM_LOCAL}}"'
     | sed "s|{{NPU_FLAGS}}|${NPU_FLAGS:-}|g" \
     | sed "s|{{NPU_MODEL}}|${NPU_MODEL:-None}|g" \
     | sed "s|{{NPU_TOPS}}|${NPU_TOPS:-0}|g" \
+    | sed "s|{{TPU_STATE}}|${TPU_STATE:-unknown}|g" \
+    | sed "s|{{TPU_EDGE_TPU_STATE}}|${TPU_EDGE_TPU_STATE:-unknown}|g" \
+    | sed "s|{{TPU_CLOUD_TPU_STATE}}|${TPU_CLOUD_TPU_STATE:-unknown}|g" \
+    | sed "s|{{TPU_RUNTIME_FLAGS}}|${TPU_RUNTIME_FLAGS:-}|g" \
     | sed "s|{{USE_VULKAN}}|${USE_VULKAN:-false}|g" \
     | sed "s|{{USE_VAAPI}}|${USE_VAAPI:-false}|g" \
     | sed "s|{{USE_VDPAU}}|${USE_VDPAU:-false}|g" \
@@ -209,6 +225,7 @@ if [[ "$JSON_MODE" == "true" ]]; then
   "cpu": %s,
   "gpu": %s,
   "npu": %s,
+  "tpu": %s,
   "use_flags": {
     "vulkan": %s, "opengl": %s, "vaapi": %s, "vdpau": %s,
     "cuda": %s, "rocm": %s, "opencl": %s, "npu": %s, "llm_local": %s
@@ -217,6 +234,7 @@ if [[ "$JSON_MODE" == "true" ]]; then
     "$(bash "${SCRIPT_DIR}/kport-detect-cpu.sh" --json)" \
     "$(bash "${SCRIPT_DIR}/kport-detect-gpu.sh" --json)" \
     "$(bash "${SCRIPT_DIR}/kport-detect-npu.sh" --json)" \
+    "$TPU_JSON" \
     "${USE_VULKAN:-false}" "${USE_OPENGL:-true}" "${USE_VAAPI:-false}" \
     "${USE_VDPAU:-false}" "${USE_CUDA:-false}" "${USE_ROCM:-false}" \
     "${USE_OPENCL:-false}" "${USE_NPU:-false}" "${USE_LLM_LOCAL:-false}"

@@ -43,6 +43,14 @@ NPU_FLAGS="{{NPU_FLAGS}}"
 NPU_MODEL="{{NPU_MODEL}}"
 NPU_TOPS="{{NPU_TOPS}}"
 
+# ── TPU evidence (observational; does not enable build flags) ─────────────────
+# States distinguish unknown, device_observed, runtime_present, and
+# environment_declared. Qualification requires separate runtime/workload tests.
+TPU_STATE="{{TPU_STATE}}"
+TPU_EDGE_TPU_STATE="{{TPU_EDGE_TPU_STATE}}"
+TPU_CLOUD_TPU_STATE="{{TPU_CLOUD_TPU_STATE}}"
+TPU_RUNTIME_FLAGS="{{TPU_RUNTIME_FLAGS}}"
+
 # ── Derived USE flags ─────────────────────────────────────────────────────────
 # These are computed from the tiers above and applied automatically.
 # Set to "manual" to disable auto-derivation for a specific flag.
