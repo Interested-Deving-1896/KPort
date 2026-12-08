@@ -11,9 +11,15 @@ It recognizes evidence for two Google accelerator families:
 ## Usage
 
     python3 scripts/kport/kport-detect-tpu.py --json
+    bash scripts/kport/kport-detect.sh --json
+    bash scripts/kport/kport-detect.sh --dry-run
 
-For fixture testing, --root PATH inspects a supplied filesystem root. The
-detector emits kport.tpu-capability/v1 JSON with stable, sorted evidence.
+The standalone detector emits `kport.tpu-capability/v1` JSON with stable,
+sorted evidence. The existing `kport detect --json` orchestrator includes that
+object under the top-level `tpu` key. Generated `hardware.conf` also records
+`TPU_STATE`, `TPU_EDGE_TPU_STATE`, `TPU_CLOUD_TPU_STATE`, and
+`TPU_RUNTIME_FLAGS`. For fixture testing, `--root PATH` inspects a supplied
+filesystem root.
 
 ## Evidence semantics
 
@@ -35,7 +41,8 @@ proof of an operational Edge TPU.
 - KPort owns package/toolchain/ABI constraints and package qualification.
 - BDFS owns OS, kernel, driver and runtime integration/qualification.
 - FSA owns shared provider-neutral contracts, provenance and cross-project orchestration.
-- Existing NPU detection remains intact; TPU is distinct from generic NPU or NVIDIA Tensor Core.
+- Existing CPU/GPU/NPU detection remains intact; TPU evidence is surfaced separately and is not folded into NPU tiers or USE-flag derivation.
+- TPU evidence does not automatically enable a TPU USE flag; package/build activation awaits explicit runtime and compatibility qualification.
 - Runtime libraries or environment variables never prove physical hardware, successful
   inference, package compatibility, or performance.
 
@@ -46,5 +53,10 @@ requires authoritative hardware/runtime evidence and benchmark results.
 
     python3 -m unittest tests.test_tpu_capability_detection -v
 
-Physical hardware validation, runtime execution, package build qualification,
-BDFS driver integration, and FSA schema conformance remain follow-up work.
+The CI workflow runs detector fixtures, orchestrator-contract checks, Bash syntax
+validation, standalone JSON validation, and an integrated `kport detect --json`
+smoke test. These validate software behavior on a GitHub-hosted runner only.
+
+Physical hardware validation, TPU runtime execution and version compatibility,
+package build qualification, BDFS driver integration, and FSA schema conformance
+remain follow-up work.
