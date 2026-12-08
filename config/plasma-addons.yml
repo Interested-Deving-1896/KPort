@@ -1,0 +1,43 @@
+schema_version: 1
+addons:
+  - id: com.github.flesheatingbug.elevenquick
+    name: Eleven Quick Settings
+    kind: plasma-applet
+    source:
+      repository: https://github.com/Interested-Deving-1896/elevenquick
+      revision: 22152151ebec4164774ff8ec6603d67f52b4c9ff
+      upstream_project: https://github.com/flesheatingbug/elevenquick
+    release:
+      version: 1.5.0
+      license: GPL-2.0-or-later
+      package_structure: Plasma/Applet
+      minimum_plasma_api: "6.0"
+    compatibility:
+      runtime: plasma-6
+      package_formats: []
+      optional_host_tools:
+        - python3
+        - busctl
+        - curl
+        - nmcli
+        - bluetoothctl
+        - powerprofilesctl
+        - wpctl
+        - spectacle
+      optional_services:
+        - NetworkManager
+        - BlueZ
+        - D-Bus
+    policy:
+      default_enabled: false
+      user_scope_only: true
+      execute_upstream_installer_during_package_build: false
+      execute_custom_tile_commands_as_root: false
+    qualification:
+      status: awaiting-verified-package-artifact
+      artifact_url: null
+      sha256: null
+      install_test: pending
+      upgrade_test: pending
+      uninstall_test: pending
+      plasma_session_smoke_test: pending

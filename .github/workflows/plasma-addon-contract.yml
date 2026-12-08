@@ -1,0 +1,32 @@
+name: Plasma add-on registry
+
+on:
+  push:
+    paths:
+      - config/plasma-addons.yml
+      - scripts/validate-plasma-addons.py
+      - tests/test_validate_plasma_addons.py
+      - .github/workflows/plasma-addon-contract.yml
+  pull_request:
+    paths:
+      - config/plasma-addons.yml
+      - scripts/validate-plasma-addons.py
+      - tests/test_validate_plasma_addons.py
+      - .github/workflows/plasma-addon-contract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML
+      - run: python scripts/validate-plasma-addons.py
+      - run: python -m unittest discover -s tests -p 'test_validate_plasma_addons.py' -v
