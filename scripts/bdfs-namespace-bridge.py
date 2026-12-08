@@ -115,7 +115,8 @@ def parse_pacscript(path: Path) -> dict:
 def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_revision: str, mountinfo: Path) -> Path:
     if not confirm:
         raise ValueError("writes require --confirm-write")
-    namespace_root = verify_bdfs_mount(namespace_root, mountinfo)\n    packages = repo_root / "packages"
+    namespace_root = verify_bdfs_mount(namespace_root, mountinfo)
+    packages = repo_root / "packages"
     if not packages.is_dir():
         raise ValueError("repository has no packages/ directory")
     records = []
@@ -184,11 +185,13 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     export = sub.add_parser("export-metadata")
     export.add_argument("--repo-root", type=Path, default=Path.cwd())
-    export.add_argument("--namespace-root", type=Path, required=True)\n    export.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
+    export.add_argument("--namespace-root", type=Path, required=True)
+    export.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
     export.add_argument("--confirm-write", action="store_true")
     export.add_argument("--source-revision", required=True, help="full immutable KPort Git commit SHA")
     consume = sub.add_parser("consume-artifacts")
-    consume.add_argument("--namespace-root", type=Path, required=True)\n    consume.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
+    consume.add_argument("--namespace-root", type=Path, required=True)
+    consume.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
     consume.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
