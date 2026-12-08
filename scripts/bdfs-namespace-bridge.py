@@ -20,6 +20,30 @@ SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9+_.-]*$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 GIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
+BDFS_FILESYSTEMS = {"bdfs_blend", "fuse.fuse-overlayfs"}
+
+
+def verify_bdfs_mount(namespace_root: Path, mountinfo: Path) -> Path:
+    """Require the supplied root to be an actual BDFS filesystem mount."""
+    root = namespace_root.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("BDFS namespace root must be a directory")
+    try:
+        lines = mountinfo.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise ValueError(f"cannot read mount table: {exc}") from exc
+    for line in lines:
+        if " - " not in line:
+            continue
+        left, right = line.split(" - ", 1)
+        fields, post = left.split(), right.split()
+        if len(fields) < 5 or not post:
+            continue
+        mount_path = fields[4].replace("\\040", " ").replace("\\011", "\\t")
+        if Path(mount_path) == root and post[0] in BDFS_FILESYSTEMS:
+            return root
+    raise ValueError("namespace root is not an active bdfs_blend or fuse.fuse-overlayfs mount")
+
 
 def parse_pacscript(path: Path) -> dict:
     """Parse only literal metadata assignments; never interpret shell syntax."""
@@ -88,10 +112,10 @@ def parse_pacscript(path: Path) -> dict:
     return result
 
 
-def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_revision: str) -> Path:
+def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_revision: str, mountinfo: Path) -> Path:
     if not confirm:
         raise ValueError("writes require --confirm-write")
-    packages = repo_root / "packages"
+    namespace_root = verify_bdfs_mount(namespace_root, mountinfo)\n    packages = repo_root / "packages"
     if not packages.is_dir():
         raise ValueError("repository has no packages/ directory")
     records = []
@@ -160,18 +184,18 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     export = sub.add_parser("export-metadata")
     export.add_argument("--repo-root", type=Path, default=Path.cwd())
-    export.add_argument("--namespace-root", type=Path, required=True)
+    export.add_argument("--namespace-root", type=Path, required=True)\n    export.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
     export.add_argument("--confirm-write", action="store_true")
     export.add_argument("--source-revision", required=True, help="full immutable KPort Git commit SHA")
     consume = sub.add_parser("consume-artifacts")
-    consume.add_argument("--namespace-root", type=Path, required=True)
+    consume.add_argument("--namespace-root", type=Path, required=True)\n    consume.add_argument("--mountinfo", type=Path, default=Path("/proc/self/mountinfo"))
     consume.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "export-metadata":
-            print(export_catalog(args.repo_root, args.namespace_root, args.confirm_write, args.source_revision))
+            print(export_catalog(args.repo_root, args.namespace_root, args.confirm_write, args.source_revision, args.mountinfo))
         else:
-            print(f"accepted eligible BDFS artifacts: {consume_verified(args.namespace_root, args.output)}")
+            print(f"accepted eligible BDFS artifacts: {consume_verified(args.namespace_root, args.output, args.mountinfo)}")
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"[kport-bdfs][blocked] {exc}", file=sys.stderr)
         return 1
