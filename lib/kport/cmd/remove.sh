@@ -132,34 +132,65 @@ for pkg in "${to_remove[@]}"; do
 
   category=$(kport_db_read "$pkg" category)
 
-  # Remove installed files
+  # Fail closed unless a non-empty, structurally safe installed-file manifest exists.
+  # Never discard package records when file ownership cannot be established.
   files_list="${KPORT_DB_INSTALLED}/${pkg}/files"
-  if [[ -f "$files_list" ]]; then
-    file_count=$(wc -l < "$files_list")
-    kport_info "Removing ${file_count} files..."
-
-    remove_failed=0
-    while IFS= read -r f; do
-      [[ -z "$f" ]] && continue
-      if [[ -f "$f" || -L "$f" ]]; then
-        sudo rm -f "$f" || { kport_warn "Could not remove: $f"; remove_failed=1; }
-      fi
-    done < "$files_list"
-
-    # Remove empty directories left behind
-    while IFS= read -r f; do
-      [[ -z "$f" ]] && continue
-      dir=$(dirname "$f")
-      [[ -d "$dir" ]] && sudo rmdir --ignore-fail-on-non-empty "$dir" 2>/dev/null || true
-    done < "$files_list"
-
-    if [[ "$remove_failed" -eq 1 ]]; then
-      kport_warn "Some files could not be removed (may require manual cleanup)"
-    fi
-  else
-    kport_warn "No file list found for ${pkg} — skipping file removal"
-    kport_warn "If installed via pacstall, run: pacstall -R ${pkg}"
+  if [[ ! -s "$files_list" ]]; then
+    kport_error "Missing or empty installed-file manifest for ${pkg} — refusing removal"
+    (( failed++ )) || true
+    continue
   fi
+
+  # Validate the complete manifest before deleting anything. Entries are
+  # newline-delimited by the current installer, so reject unsafe paths and
+  # directories/special files rather than attempting privileged deletion.
+  remove_failed=0
+  manifest_entries=0
+  while IFS= read -r f || [[ -n "$f" ]]; do
+    [[ -z "$f" ]] && continue
+    (( manifest_entries++ )) || true
+    if [[ "$f" != /* || "$f" == "/" || "$f" == *"/../"* || "$f" == */.. ]]; then
+      kport_error "Unsafe path in installed-file manifest for ${pkg}: $f"
+      remove_failed=1
+      continue
+    fi
+    if [[ -e "$f" || -L "$f" ]]; then
+      if [[ ! -f "$f" && ! -L "$f" ]]; then
+        kport_error "Manifest entry is not a regular file or symlink for ${pkg}: $f"
+        remove_failed=1
+      fi
+    fi
+  done < "$files_list"
+
+  if [[ "$manifest_entries" -eq 0 || "$remove_failed" -eq 1 ]]; then
+    kport_error "Installed-file manifest validation failed for ${pkg} — refusing removal"
+    (( failed++ )) || true
+    continue
+  fi
+
+  kport_info "Removing ${manifest_entries} files..."
+  while IFS= read -r f || [[ -n "$f" ]]; do
+    [[ -z "$f" ]] && continue
+    if [[ -f "$f" || -L "$f" ]]; then
+      sudo rm -f -- "$f" || {
+        kport_error "Could not remove: $f"
+        remove_failed=1
+      }
+    fi
+  done < "$files_list"
+
+  if [[ "$remove_failed" -eq 1 ]]; then
+    kport_error "File removal was incomplete for ${pkg}; retaining package database and world records for recovery"
+    (( failed++ )) || true
+    continue
+  fi
+
+  # Remove empty directories only after all file removals succeeded.
+  while IFS= read -r f || [[ -n "$f" ]]; do
+    [[ -z "$f" ]] && continue
+    dir=$(dirname "$f")
+    [[ -d "$dir" ]] && sudo rmdir --ignore-fail-on-non-empty -- "$dir" 2>/dev/null || true
+  done < "$files_list"
 
   # Remove this package from its deps' rdeps index
   pacscript_for_rdep=$(kport_find_pacscript "$pkg" 2>/dev/null) || true

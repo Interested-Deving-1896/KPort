@@ -1,0 +1,27 @@
+name: KPort remove safety regression
+
+on:
+  pull_request:
+    paths:
+      - "lib/kport/cmd/remove.sh"
+      - "tests/test_remove_fail_closed.sh"
+      - ".github/workflows/remove-safety.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lib/kport/cmd/remove.sh"
+      - "tests/test_remove_fail_closed.sh"
+      - ".github/workflows/remove-safety.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  remove-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n lib/kport/cmd/remove.sh tests/test_remove_fail_closed.sh
+      - name: Run fail-closed removal tests
+        run: bash tests/test_remove_fail_closed.sh
