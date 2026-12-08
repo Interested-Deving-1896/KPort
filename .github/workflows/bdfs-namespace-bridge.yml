@@ -1,0 +1,29 @@
+name: BDFS namespace bridge tests
+
+on:
+  push:
+    paths:
+      - 'scripts/bdfs-namespace-bridge.py'
+      - 'tests/test_bdfs_namespace_bridge.py'
+      - '.github/workflows/bdfs-namespace-bridge.yml'
+  pull_request:
+    paths:
+      - 'scripts/bdfs-namespace-bridge.py'
+      - 'tests/test_bdfs_namespace_bridge.py'
+      - '.github/workflows/bdfs-namespace-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bridge-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Run fixture-only bridge tests
+        run: python -m unittest discover -s tests -p 'test_bdfs_namespace_bridge.py' -v
