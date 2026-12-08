@@ -151,7 +151,8 @@ def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_
     return target
 
 
-def consume_verified(namespace_root: Path, output: Path) -> int:
+def consume_verified(namespace_root: Path, output: Path, mountinfo: Path) -> int:
+    namespace_root = verify_bdfs_mount(namespace_root, mountinfo)
     source_dir = namespace_root / "exchange" / "kport" / "outbound"
     if source_dir.is_symlink() or not source_dir.is_dir():
         raise ValueError("pre-provisioned, non-symlink exchange/kport/outbound directory required")
