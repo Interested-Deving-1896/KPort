@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/schema/architecture-hardware-capability.schema.json",
+  "title": "Shared Architecture and Hardware Capability Evidence",
+  "description": "Versioned interchange contract for FSA, BDFS, and KPort. It records evidence and qualification states; it does not grant execution or deployment authority.",
+  "type": "object",
+  "required": ["contract_version", "subject", "qualification", "evidence"],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "subject": {
+      "type": "object",
+      "required": ["architecture", "operating_environment"],
+      "properties": {
+        "architecture": { "type": "string", "minLength": 1 },
+        "abi": { "type": ["string", "null"] },
+        "endianness": { "enum": ["little", "big", "unknown"] },
+        "word_size_bits": { "type": ["integer", "null"], "enum": [null, 16, 32, 64, 128] },
+        "microarchitecture": { "type": ["string", "null"] },
+        "cpu_features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "accelerators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "status"],
+            "properties": {
+              "kind": { "enum": ["cpu", "gpu", "npu", "tpu", "dsp", "fpga", "other"] },
+              "vendor": { "type": ["string", "null"] },
+              "model": { "type": ["string", "null"] },
+              "features": { "type": "array", "items": { "type": "string" } },
+              "driver": { "type": ["string", "null"] },
+              "firmware": { "type": ["string", "null"] },
+              "status": { "enum": ["observed", "detected", "validated", "unknown"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        "operating_environment": {
+          "type": "object",
+          "required": ["os", "kernel"],
+          "properties": {
+            "os": { "type": ["string", "null"] },
+            "distribution": { "type": ["string", "null"] },
+            "release": { "type": ["string", "null"] },
+            "kernel": { "type": ["string", "null"] },
+            "userspace": { "type": ["string", "null"] },
+            "boot_firmware": { "type": ["string", "null"] },
+            "rootfs_or_image_format": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "toolchain": {
+          "type": "object",
+          "properties": {
+            "compiler": { "type": ["string", "null"] },
+            "version": { "type": ["string", "null"] },
+            "target_triple": { "type": ["string", "null"] },
+            "sysroot": { "type": ["string", "null"] },
+            "libc": { "type": ["string", "null"] },
+            "package_formats": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "qualification": {
+      "type": "object",
+      "required": ["state", "scope"],
+      "properties": {
+        "state": {
+          "enum": ["observed", "detected", "build-target-supported", "cross-build-validated", "native-runtime-tested", "driver-validated", "verified-supported", "unsupported", "unknown"]
+        },
+        "scope": { "enum": ["fsa-discovery", "bdfs-system-image", "kport-package", "shared"] },
+        "constraints": { "type": "array", "items": { "type": "string" } },
+        "coverage_gaps": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["source", "collected_at", "method"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "source_revision": { "type": ["string", "null"] },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "method": { "type": "string", "minLength": 1 },
+        "test_id": { "type": ["string", "null"] },
+        "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
