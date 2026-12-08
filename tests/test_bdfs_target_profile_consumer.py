@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 BDFS=ROOT/"bdfs-contract"
 SCHEMA=BDFS/"schemas/userspace-target-profile-v1.schema.json"
 
+@unittest.skipUnless(BDFS.exists(), "BDFS contract checkout is supplied by the dedicated consumer workflow")
 class BDFSTargetConsumerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
