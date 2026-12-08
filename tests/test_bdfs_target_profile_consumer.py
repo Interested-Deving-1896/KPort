@@ -2,7 +2,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT=Path(__file__).resolve().parents[1]
 BDFS=ROOT/"bdfs-contract"
@@ -12,6 +11,7 @@ SCHEMA=BDFS/"schemas/userspace-target-profile-v1.schema.json"
 class BDFSTargetConsumerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from jsonschema import Draft202012Validator, FormatChecker
         cls.validator=Draft202012Validator(json.loads(SCHEMA.read_text()),format_checker=FormatChecker())
 
     def test_synthetic_debian_profile_is_valid_but_not_packageable(self):
