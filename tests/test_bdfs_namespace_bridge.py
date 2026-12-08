@@ -26,6 +26,8 @@ class BridgeTests(unittest.TestCase):
         self.package.write_text('pkgname="example"\npkgver="1.2.3"\npkgdesc="Example"\nurl="https://example.invalid"\nlicense=("MIT")\ndepends=("qt6-base")\nKUSE=(\n "+wayland"\n "-x11"\n)\nbuild() { echo unsafe }\n', encoding="utf-8")
         (self.namespace / "exchange/kport/inbound").mkdir(parents=True)
         (self.namespace / "exchange/kport/outbound").mkdir(parents=True)
+        self.mountinfo = self.root / "mountinfo"
+        self.mountinfo.write_text(f"36 25 0:32 / {self.namespace.resolve()} rw - bdfs_blend none rw" + chr(10), encoding="utf-8")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -43,8 +45,8 @@ class BridgeTests(unittest.TestCase):
 
     def test_export_requires_confirmation_and_pins_source_revision(self):
         with self.assertRaisesRegex(ValueError, "confirm-write"):
-            MODULE.export_catalog(self.repo, self.namespace, False, "a" * 40)
-        target = MODULE.export_catalog(self.repo, self.namespace, True, "a" * 40)
+            MODULE.export_catalog(self.repo, self.namespace, False, "a" * 40, self.mountinfo)
+        target = MODULE.export_catalog(self.repo, self.namespace, True, "a" * 40, self.mountinfo)
         document = json.loads(target.read_text(encoding="utf-8"))
         self.assertEqual(document["record_type"], "kport-package-catalog")
         self.assertEqual(document["trust_state"], "quarantined")
@@ -63,8 +65,14 @@ class BridgeTests(unittest.TestCase):
         outbound = self.namespace / "exchange/kport/outbound/artifact.json"
         outbound.write_text(json.dumps(descriptor), encoding="utf-8")
         output = self.root / "accepted.json"
-        self.assertEqual(MODULE.consume_verified(self.namespace, output), 1)
+        self.assertEqual(MODULE.consume_verified(self.namespace, output, self.mountinfo), 1)
         self.assertEqual(len(json.loads(output.read_text())["accepted_artifacts"]), 1)
+
+    def test_rejects_non_bdfs_mount(self):
+        fake = self.root / "not-bdfs-mountinfo"
+        fake.write_text(f"36 25 0:32 / {self.namespace.resolve()} rw - ext4 /dev/fake rw" + chr(10))
+        with self.assertRaisesRegex(ValueError, "not an active"):
+            MODULE.verify_bdfs_mount(self.namespace, fake)
 
     def test_consumer_ignores_quarantined_artifacts(self):
         descriptor = {
