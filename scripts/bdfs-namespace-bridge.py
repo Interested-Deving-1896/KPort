@@ -113,7 +113,7 @@ def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_
         raise ValueError("no package pacscripts found")
     # The commit identity is supplied by the caller so this exporter never
     # shells out to Git or executes repository-provided code.
-    envelope = {"schema_version": "1.0", "producer": "KPort BDFS bridge", "records": records}
+    envelope = {"schema_version": "1.0", "record_type": "kport-package-catalog",\n                "trust_state": "quarantined", "producer": "KPort BDFS bridge",\n                "source_revision": source_revision, "records": records}
     target_dir = namespace_root / "exchange" / "kport" / "inbound"
     if target_dir.is_symlink() or not target_dir.is_dir():
         raise ValueError("pre-provisioned, non-symlink exchange/kport/inbound directory required")
