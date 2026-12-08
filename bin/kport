@@ -19,6 +19,7 @@
 #   news    [pkg...]    Show git changelog for packages (default: installed)
 #   world               List installed packages (world set vs dep-only)
 #   multiarch <sub>     Manage non-amd64 arch support (enable|disable|list|status)
+#   kernel-plan <profile.json>  Validate a kernel target profile and emit a plan-only record
 #
 # Global options:
 #   --root <path>       KPort tree root (default: auto-detected)

@@ -1,0 +1,58 @@
+name: Kernel target profile fixtures
+
+on:
+  pull_request:
+    paths:
+      - "schemas/kernel-target-profile.schema.json"
+      - "schemas/kport-lkf-module-request.schema.json"
+      - "tests/fixtures/kernel-target-profile/**"
+      - "tests/test_kernel_target_profile.py"
+      - "tests/test_kernel_plan.py"
+      - "scripts/kernel-plan.py"
+      - "lib/kport/cmd/kernel-plan.sh"
+      - "bin/kport"
+      - ".github/workflows/kernel-target-profile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "schemas/kernel-target-profile.schema.json"
+      - "tests/fixtures/kernel-target-profile/**"
+      - "tests/test_kernel_target_profile.py"
+      - ".github/workflows/kernel-target-profile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  profile-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JSON Schema validator
+        run: python -m pip install "jsonschema>=4.20,<5"
+      - name: Validate schema and profile fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema = json.loads(Path("schemas/kernel-target-profile.schema.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          handoff = json.loads(Path("schemas/kport-lkf-module-request.schema.json").read_text())
+          Draft202012Validator.check_schema(handoff)
+          validator = Draft202012Validator(schema)
+          fixtures = sorted(Path("tests/fixtures/kernel-target-profile").glob("*.json"))
+          assert fixtures, "no kernel target profile fixtures found"
+          for path in fixtures:
+              profile = json.loads(path.read_text())
+              errors = sorted(validator.iter_errors(profile), key=lambda error: list(error.path))
+              if errors:
+                  raise SystemExit(f"{path}: " + "; ".join(error.message for error in errors))
+              print(f"schema-valid: {path}")
+          PY
+      - name: Run fail-closed profile contract tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
