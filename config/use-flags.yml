@@ -118,6 +118,10 @@ use_flags:
     group: ai
     hardware: true    # auto-enabled when NPU_TIER >= npu-ai
 
+  # TPU capability discovery is evidence-only at this stage. Do not add an
+  # automatically derived TPU USE flag until provider/runtime compatibility
+  # and package qualification are implemented and tested.
+
   # ── Networking ────────────────────────────────────────────────────────────
 
   bluetooth:
