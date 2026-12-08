@@ -143,9 +143,13 @@ def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_
     envelope = {"schema_version": "1.0", "record_type": "kport-package-catalog",
                 "trust_state": "quarantined", "producer": "KPort BDFS bridge",
                 "source_revision": source_revision, "records": records}
-    target_dir = namespace_root / "exchange" / "kport" / "inbound"
-    if target_dir.is_symlink() or not target_dir.is_dir():
-        raise ValueError("pre-provisioned, non-symlink exchange/kport/inbound directory required")
+    target_dir = namespace_root
+    for component in ("exchange", "kport", "inbound"):
+        target_dir = target_dir / component
+        if target_dir.is_symlink():
+            raise ValueError("BDFS exchange path must not contain symlinks")
+        if not target_dir.is_dir():
+            raise ValueError(f"pre-provisioned BDFS exchange directory required: {target_dir}")
     target = target_dir / f"kport-package-catalog-{hashlib.sha256(json.dumps(envelope, sort_keys=True).encode()).hexdigest()[:16]}.json"
     with target.open("x", encoding="utf-8") as stream:
         json.dump(envelope, stream, sort_keys=True, indent=2)
@@ -155,9 +159,13 @@ def export_catalog(repo_root: Path, namespace_root: Path, confirm: bool, source_
 
 def consume_verified(namespace_root: Path, output: Path, mountinfo: Path) -> int:
     namespace_root = verify_bdfs_mount(namespace_root, mountinfo)
-    source_dir = namespace_root / "exchange" / "kport" / "outbound"
-    if source_dir.is_symlink() or not source_dir.is_dir():
-        raise ValueError("pre-provisioned, non-symlink exchange/kport/outbound directory required")
+    source_dir = namespace_root
+    for component in ("exchange", "kport", "outbound"):
+        source_dir = source_dir / component
+        if source_dir.is_symlink():
+            raise ValueError("BDFS exchange path must not contain symlinks")
+        if not source_dir.is_dir():
+            raise ValueError(f"pre-provisioned BDFS exchange directory required: {source_dir}")
     accepted = []
     for path in sorted(source_dir.glob("*.json")):
         if path.is_symlink():
