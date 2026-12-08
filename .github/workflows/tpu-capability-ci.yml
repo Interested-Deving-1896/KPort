@@ -1,0 +1,30 @@
+name: TPU Capability Evidence CI
+
+on:
+  push:
+    paths:
+      - 'scripts/kport/kport-detect-tpu.py'
+      - 'scripts/kport/TPU-CAPABILITIES.md'
+      - 'tests/test_tpu_capability_detection.py'
+      - '.github/workflows/tpu-capability-ci.yml'
+  pull_request:
+    paths:
+      - 'scripts/kport/kport-detect-tpu.py'
+      - 'scripts/kport/TPU-CAPABILITIES.md'
+      - 'tests/test_tpu_capability_detection.py'
+      - '.github/workflows/tpu-capability-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    name: Offline TPU evidence tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run offline detector tests
+        run: python3 -m unittest tests.test_tpu_capability_detection -v
+      - name: Validate JSON output
+        run: python3 scripts/kport/kport-detect-tpu.py --json | python3 -m json.tool > /dev/null
