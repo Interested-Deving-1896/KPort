@@ -38,17 +38,17 @@ def parse_pacscript(path: Path) -> dict:
                 raise ValueError(f"{path}: dynamic scalar metadata is not permitted: {key}")
             result[key] = value
             continue
-        inline_array = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*\\((.*)\\)\\s*(?:#.*)?', line)
+        inline_array = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\((.*)\)\s*(?:#.*)?', line)
         if inline_array and inline_array.group(1) in ARRAYS:
             key, payload = inline_array.group(1), inline_array.group(2)
             values = []
             remainder = payload
             while remainder.strip():
-                remainder = remainder.lstrip(" \\t,")
+                remainder = remainder.lstrip(" \t,")
                 if not remainder:
                     break
-                match = re.match(r"(['\\"])(.*?)\\1", remainder)
-                if not match or any(x in match.group(2) for x in ("$", "`", "\\\\n", "\\\\r")):
+                match = re.match(r"""(["'])(.*?)\1""", remainder)
+                if not match or "$" in match.group(2) or chr(96) in match.group(2):
                     raise ValueError(f"{path}: non-literal inline array entry in {key}")
                 values.append(match.group(2))
                 remainder = remainder[match.end():]
