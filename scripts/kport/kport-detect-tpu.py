@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import importlib.metadata
 from pathlib import Path
 from typing import Mapping
 
@@ -50,6 +51,22 @@ def _edge_device_present(root: Path) -> tuple[bool, list[str]]:
             pass
     return bool(evidence), sorted(set(evidence))
 
+def _framework_inventory() -> list[dict[str, str]]:
+    """Report installed distribution metadata without importing ML frameworks."""
+    package_map = {
+        "jax": "jax", "jaxlib": "jaxlib", "tensorflow": "tensorflow",
+        "torch": "pytorch", "torch-xla": "pytorch-xla",
+        "tflite-runtime": "tflite-runtime", "pycoral": "pycoral",
+    }
+    found = []
+    for distribution, family in package_map.items():
+        try:
+            version = importlib.metadata.version(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+        found.append({"distribution": distribution, "family": family, "version": version})
+    return sorted(found, key=lambda item: item["distribution"])
+
 def detect(root: Path = Path("/"), environ: Mapping[str, str] | None = None) -> dict:
     env = os.environ if environ is None else environ
     edge_runtime = _library_present(root, ("libedgetpu.so",))
@@ -81,6 +98,8 @@ def detect(root: Path = Path("/"), environ: Mapping[str, str] | None = None) -> 
         "read_only": True,
         "overall_state": "evidence_found" if capabilities else "unknown",
         "capabilities": capabilities,
+        "framework_inventory": _framework_inventory(),
+        "framework_inventory_semantics": "installed distribution metadata only; packages are not imported or executed",
         "limitations": [
             "Library presence and environment declarations do not prove a usable TPU.",
             "No driver, runtime, device handle, workload, cloud API, or performance probe is executed.",
