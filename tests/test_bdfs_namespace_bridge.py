@@ -46,6 +46,8 @@ class BridgeTests(unittest.TestCase):
             MODULE.export_catalog(self.repo, self.namespace, False, "a" * 40)
         target = MODULE.export_catalog(self.repo, self.namespace, True, "a" * 40)
         document = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(document["record_type"], "kport-package-catalog")
+        self.assertEqual(document["trust_state"], "quarantined")
         record = document["records"][0]
         self.assertEqual(record["trust_state"], "quarantined")
         self.assertEqual(record["source_revision"], "a" * 40)
