@@ -64,6 +64,18 @@ class TpuCapabilityDetectionTests(unittest.TestCase):
         edge = MODULE.detect(self.root, {})["capabilities"][0]
         self.assertEqual(edge["state"], "device_observed")
 
+    def test_framework_inventory_reports_metadata_without_importing_packages(self):
+        from unittest.mock import patch
+        def version(name):
+            versions = {"jax": "0.5.0", "jaxlib": "0.5.0", "torch-xla": "2.5.0"}
+            if name not in versions:
+                raise MODULE.importlib.metadata.PackageNotFoundError(name)
+            return versions[name]
+        with patch.object(MODULE.importlib.metadata, "version", side_effect=version):
+            inventory = MODULE.detect(self.root, {})["framework_inventory"]
+        self.assertEqual([item["distribution"] for item in inventory], ["jax", "jaxlib", "torch-xla"])
+        self.assertTrue(all(item["version"] for item in inventory))
+
     def test_results_are_deterministic(self):
         first = MODULE.detect(self.root, {"TPU_ZONE": "z", "TPU_NAME": "n"})
         second = MODULE.detect(self.root, {"TPU_NAME": "n", "TPU_ZONE": "z"})
