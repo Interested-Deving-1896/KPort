@@ -15,6 +15,7 @@ on:
       - 'bin/kport'
       - 'scripts/kport/**'
       - 'tests/**'
+      - 'tests/**'
   pull_request:
     paths:
       - 'packages/**'
@@ -23,6 +24,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/**'
   workflow_dispatch:
 
 concurrency:
