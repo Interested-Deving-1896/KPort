@@ -17,18 +17,25 @@ def build_plan(config):
             raise ValueError("source IDs must be non-empty and unique")
         if not isinstance(interval, int) or isinstance(interval, bool) or interval < 30:
             raise ValueError(f"{source_id}: interval_seconds must be an integer >= 30")
+        mode = item.get("mode", "read-only")
+        if mode != "read-only":
+            raise ValueError(f"{source_id}: only read-only polling is supported")
+        domain = item.get("domain", "unspecified")
+        if not isinstance(domain, str) or not domain:
+            raise ValueError(f"{source_id}: domain must be a non-empty string")
         if item.get("enabled", False) is not True:
             status = "disabled"
-        elif item.get("mode", "read-only") != "read-only":
-            raise ValueError(f"{source_id}: only read-only polling is supported")
         else:
             status = "planned"
         seen.add(source_id)
         targets.append({
             "id": source_id,
-            "domain": item.get("domain", "unspecified"),
+            "domain": domain,
             "interval_seconds": interval,
             "status": status,
+            "read_only": True,
+            "checkpoint_schema": "agnostic-polling-checkpoint/v1",
+            "observation_schema": "agnostic-polling-observation/v1",
             "network_io_performed": False,
         })
     return {
