@@ -24,11 +24,19 @@ class PollingPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.build_plan(cfg)
 
-    def test_unsafe_mode_rejected(self):
+    def test_unsafe_mode_rejected_even_when_disabled(self):
         cfg = {"schema": "kport.polling-sources/v1", "sources": [
-            {"id": "x", "interval_seconds": 60, "enabled": True, "mode": "write"}]}
+            {"id": "x", "interval_seconds": 60, "enabled": False, "mode": "write"}]}
         with self.assertRaises(ValueError):
             module.build_plan(cfg)
+
+    def test_plan_advertises_shared_contracts(self):
+        cfg = {"schema": "kport.polling-sources/v1", "sources": [
+            {"id": "x", "domain": "hardware", "interval_seconds": 60, "enabled": False}]}
+        target = module.build_plan(cfg)["targets"][0]
+        self.assertTrue(target["read_only"])
+        self.assertEqual(target["checkpoint_schema"], "agnostic-polling-checkpoint/v1")
+        self.assertEqual(target["observation_schema"], "agnostic-polling-observation/v1")
 
 
 if __name__ == "__main__":
