@@ -14,6 +14,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/**'
   pull_request:
     paths:
       - 'packages/**'
@@ -44,6 +45,15 @@ jobs:
           find lib/ bin/ scripts/kport/ -type f \( -name "*.sh" -o -name "kport" \) \
             | sort | tee /dev/stderr | xargs bash -n
           echo "Shell syntax OK"
+
+  polling-plan:
+    name: Agnostic polling plan safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run polling plan safety tests
+        run: python3 -m unittest discover -s tests -p 'test_kport_polling_plan.py' -v
 
   lint:
     name: Lint pacscripts
