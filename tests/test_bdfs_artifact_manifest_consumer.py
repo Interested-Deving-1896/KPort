@@ -19,7 +19,7 @@ class BDFSArtifactConsumerTests(unittest.TestCase):
             "--profile", str(BDFS / "tests/fixtures/userspace-target-profile-v1.json")
         ], cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("SHA-256 does not match", result.stderr)
+        self.assertIn("profile_id does not match", result.stderr)
 
     def test_fixture_lifecycle_is_not_produced(self):
         manifest = json.loads((BDFS / "tests/fixtures/userspace-artifact-manifest-not-produced-v1.json").read_text())
