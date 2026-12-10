@@ -1,45 +1,21 @@
 # KPort Agnostic HandOff Engine
 
-# Agnostic HandOff Engine (AHE)
+## Purpose and dependency
 
-## Purpose
+KPort is the platform/hardware compatibility broker for AHE. The shared envelope is owned by UAAPI at `schemas/agnostic-handoff/v1/handoff.schema.json`; consumers pin the reviewed schema revision/digest until a versioned release is available.
 
-AHE transfers artifacts and execution context between independently implemented engines and providers through a versioned, provider-neutral contract. It is a transport/orchestration boundary, not a build system, package manager, deployment engine, or authorization bypass.
+## Implemented safe slice
 
-## Shared contract
+`python3 scripts/agnostic_handoff_compat.py --envelope handoff.json --profile platform.json` compares the declared requirements against a caller-supplied local platform profile. It checks architecture, OS family, consumer version, kernel release, kernel ABI, firmware constraints, generic capabilities, and hardware capabilities.
 
-The canonical v1 contract is maintained by UAAPI at `schemas/agnostic-handoff/v1/handoff.schema.json`. Producers and consumers must validate the envelope before accepting a handoff. The contract carries sender/recipient identity, artifact name/media type/size/SHA-256/opaque locator, immutable provenance, authorization decision/reference, compatibility requirements, lifecycle state, and timestamps.
+Hardware capability checks require membership in `verified_hardware_capabilities`. A capability appearing only in `detected_hardware_capabilities` is insufficient and fails closed. Unknown version formats, absent profile values, and mismatches fail closed. The result is compatibility evidence only; it is not an authorization decision.
 
-## Lifecycle
+## Platform qualification
 
-`pending → validated → staged → accepted`
+Kernel/module handoffs should preserve source commit, kernel release, architecture, config and symbol-version digests, module inventory, and distinct build, compile, load, functional, hardware, installation, and boot qualification states. Do not infer hardware support from package/driver presence.
 
-Terminal alternatives are `rejected`, `expired`, and `failed`. Every transition is recorded with a stable handoff ID and an auditable result. Retries must be idempotent by handoff ID plus artifact digest. A consumer verifies the digest after retrieval and before use. A mismatch, missing provenance, expired request, unsupported schema, ambiguous destination, or denied authorization fails closed.
+## Safety and remaining work
 
-## Security invariants
+The adapter is offline and read-only. It does not detect hardware itself, fetch artifacts, invoke package managers, sign/load modules, run DKMS, update initramfs/boot configuration, update firmware, or reconfigure hardware.
 
-- Never serialize tokens, passwords, private keys, cookies, signing material, or other secret values into an envelope, manifest, log, or artifact.
-- Use opaque, access-controlled locators; resolve credentials only through the receiving provider's approved credential mechanism.
-- Verify SHA-256, declared size, provenance, schema version, expiry, and destination compatibility before acceptance.
-- Enforce least privilege, explicit destination allowlists, bounded size/time, replay protection, and audit records.
-- No implicit install, execute, deploy, publish, merge, sign, load, boot, or destructive action. Handoff approval is not authorization to perform those downstream actions.
-- Preserve original provenance and never silently rewrite source identity or qualification status.
-
-## Direction and compatibility
-
-The envelope supports push, pull, and bidirectional negotiation, but each adapter advertises only implemented modes. Architecture, OS family, consumer version, and capabilities are explicit requirements; unknown or conflicting requirements are rejected rather than guessed.
-
-## Required tests
-
-Schema positive/negative fixtures; missing and malformed digest; size mismatch; unsupported version; expired/replayed ID; denied/missing authorization; unknown destination; unavailable locator; incompatible architecture/capability; retry idempotency; secret-redaction scan; and terminal-state immutability.
-
-## Non-goals for v1
-
-No arbitrary remote command execution, shell interpolation, automatic installation, package-manager invocation, cross-trust-domain secret transfer, or automatic privilege escalation.
-
-
-## KPort integration
-
-KPort is the platform/hardware-aware handoff adapter and compatibility broker. It evaluates declared architecture, kernel release/ABI, hardware capabilities, firmware/platform constraints, and consumer capability declarations before a handoff can be accepted. It must distinguish detected capability from verified capability and must not infer hardware support from a package or driver being present.
-
-KPort may negotiate transfer modes with UAAPI and stage artifacts for KPort subsystems, but it does not independently authorize privileged operations. Kernel/module handoffs preserve source commit, kernel release, architecture, config and symbol-version digests, module inventory, and qualification states. Build/compile, load, functional, hardware, installation, and boot qualification remain separate facts. No module signing/loading, DKMS, initramfs, boot mutation, firmware update, or hardware reconfiguration is performed by AHE v1.
+Remaining work: bind verified capability evidence to the existing KPort hardware-detection provenance, add trusted profile acquisition and expiry, connect the UAAPI transfer interface, and run disposable cross-system compatibility fixtures. No privileged operations are enabled by this engine slice.
