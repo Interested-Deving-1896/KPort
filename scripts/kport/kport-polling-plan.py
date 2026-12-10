@@ -8,9 +8,14 @@ from pathlib import Path
 def build_plan(config):
     if config.get("schema") != "kport.polling-sources/v1":
         raise ValueError("unsupported polling source schema")
+    sources = config.get("sources", [])
+    if not isinstance(sources, list):
+        raise ValueError("sources must be a list")
     targets = []
     seen = set()
-    for item in config.get("sources", []):
+    for item in sources:
+        if not isinstance(item, dict):
+            raise ValueError("each source must be an object")
         source_id = item.get("id")
         interval = item.get("interval_seconds")
         if not isinstance(source_id, str) or not source_id or source_id in seen:
