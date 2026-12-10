@@ -1,0 +1,9 @@
+{
+  "schema": "kport.polling-sources/v1",
+  "sources": [
+    {"id": "hardware-capabilities", "domain": "hardware", "interval_seconds": 300, "enabled": false, "mode": "read-only"},
+    {"id": "package-repository-metadata", "domain": "packages", "interval_seconds": 900, "enabled": false, "mode": "read-only"},
+    {"id": "toolchain-compatibility-metadata", "domain": "toolchains", "interval_seconds": 1800, "enabled": false, "mode": "read-only"},
+    {"id": "upstream-source-state", "domain": "sources", "interval_seconds": 900, "enabled": false, "mode": "read-only"}
+  ]
+}
