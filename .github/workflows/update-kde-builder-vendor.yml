@@ -1,95 +1,144 @@
 name: Update kde-builder vendor
 
-# Pulls the latest kde-builder upstream into vendor/kde-builder/ via git subtree.
-# Run manually when you want to pick up upstream changes.
-#
-# After the subtree pull, review vendor/kde-builder/kde_builder_lib/ for changes
-# that should be reflected in lib/build/ (module_resolver.py, dependency_resolver.py,
-# kde_projects_reader.py).
+# Review-only vendor updater. Resolve the requested upstream ref once, import
+# that immutable commit into a dedicated branch, and open a PR; never push main.
 
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'kde-builder ref to pull (branch, tag, or SHA)'
+        description: 'kde-builder branch, tag, or full commit SHA'
         required: false
         default: 'master'
         type: string
       dry_run:
-        description: 'Show what would change without committing'
+        description: 'Resolve upstream and report changes without pushing'
         required: false
         default: false
         type: boolean
 
 concurrency:
   group: update-kde-builder-vendor
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout KPort
         uses: actions/checkout@v6
         with:
+          ref: main
           fetch-depth: 0
           token: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
 
-      - name: Configure git
+      - name: Configure git identity
         run: |
-          git config user.name  "github-actions[bot]"
+          git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Add kde-builder remote
-        env:
-          KDE_BUILDER_REF: ${{ inputs.ref || 'master' }}
-        run: |
-          git remote add kde-builder https://github.com/KDE/kde-builder.git 2>/dev/null || true
-          git fetch kde-builder "$KDE_BUILDER_REF"
-
-      - name: Show incoming changes (dry run)
-        if: inputs.dry_run == true
-        run: |
-          echo "=== Changes in kde-builder since last vendor update ==="
-          # Find the squash commit that recorded the last subtree state
-          last_sha=$(git log --grep="Squashed 'vendor/kde-builder/'" --format="%H" | head -1)
-          if [[ -n "$last_sha" ]]; then
-            git log --oneline FETCH_HEAD ^"$(git rev-parse ${last_sha}^2 2>/dev/null || echo HEAD)" \
-              -- kde_builder_lib/ 2>/dev/null | head -30 || \
-            echo "(Could not compute diff — showing recent upstream commits)"
-            git log --oneline -10 FETCH_HEAD
-          else
-            git log --oneline -10 FETCH_HEAD
-          fi
-
-      - name: Pull subtree update
-        if: inputs.dry_run != true
+      - name: Resolve immutable upstream revision
+        id: upstream
         env:
           KDE_BUILDER_REF: ${{ inputs.ref || 'master' }}
         run: |
           set -euo pipefail
+          if [[ -z "$KDE_BUILDER_REF" || "$KDE_BUILDER_REF" == -* ]]; then
+            echo "Invalid kde-builder ref" >&2
+            exit 2
+          fi
+          if [[ ! "$KDE_BUILDER_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            git check-ref-format --branch "$KDE_BUILDER_REF"
+          fi
+          git remote add kde-builder https://github.com/KDE/kde-builder.git 2>/dev/null || \
+            git remote set-url kde-builder https://github.com/KDE/kde-builder.git
+          git fetch --no-tags kde-builder "$KDE_BUILDER_REF"
+          upstream_sha=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          echo "sha=$upstream_sha" >> "$GITHUB_OUTPUT"
+          echo "Resolved $KDE_BUILDER_REF to $upstream_sha"
+
+      - name: Show incoming changes (dry run)
+        if: inputs.dry_run == true
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          echo "Resolved upstream commit: $UPSTREAM_SHA"
+          echo "Recent upstream history:"
+          git log --oneline -10 "$UPSTREAM_SHA"
+          echo "Existing KPort vendor subtree history:"
+          git log --oneline -10 -- vendor/kde-builder/
+
+      - name: Create vendor update branch and import
+        if: inputs.dry_run != true
+        id: import
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          base_sha=$(git rev-parse HEAD)
+          update_branch="automation/kde-builder-vendor-${UPSTREAM_SHA:0:12}"
+          git switch -c "$update_branch"
           commit_msg=$(cat <<EOF
-          vendor: update kde-builder to $(git rev-parse --short FETCH_HEAD)
+          vendor: update kde-builder to ${UPSTREAM_SHA:0:12}
 
-          Pulled from https://github.com/KDE/kde-builder @ $KDE_BUILDER_REF
+          Upstream: https://github.com/KDE/kde-builder
+          Resolved commit: $UPSTREAM_SHA
 
-          Review lib/build/ for any upstream changes that should be reflected in:
-            - lib/build/module_resolver.py
-            - lib/build/dependency_resolver.py
-            - lib/build/kde_projects_reader.py
+          Review vendor/kde-builder/kde_builder_lib/ and reconcile relevant
+          upstream changes with KPort's lib/build/ adapters.
           EOF
           )
           GIT_EXEC_PATH=/usr/lib/git-core git subtree pull \
             --prefix=vendor/kde-builder \
             kde-builder \
-            "$KDE_BUILDER_REF" \
+            "$UPSTREAM_SHA" \
             --squash \
             -m "$commit_msg"
+          if [[ "$(git rev-parse HEAD)" == "$base_sha" ]]; then
+            echo "No vendor changes; no pull request is required."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "branch=$update_branch" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Push
-        if: inputs.dry_run != true
-        run: git push origin main
+      - name: Push review branch
+        if: inputs.dry_run != true && steps.import.outputs.changed == 'true'
+        env:
+          UPDATE_BRANCH: ${{ steps.import.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git push --set-upstream origin "HEAD:refs/heads/$UPDATE_BRANCH"
+
+      - name: Open or report pull request
+        if: inputs.dry_run != true && steps.import.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          UPDATE_BRANCH: ${{ steps.import.outputs.branch }}
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if gh pr view "$UPDATE_BRANCH" --json url >/dev/null 2>&1; then
+            gh pr view "$UPDATE_BRANCH" --json url --jq .url
+          else
+            gh pr create \
+              --head "$UPDATE_BRANCH" \
+              --base main \
+              --title "vendor: update kde-builder to ${UPSTREAM_SHA:0:12}" \
+              --body "## Summary
+
+          - Import KDE kde-builder at immutable commit `$UPSTREAM_SHA`.
+          - Review upstream changes under `vendor/kde-builder/kde_builder_lib/`.
+          - Reconcile any API/behavior changes with KPort's `lib/build/` adapters.
+
+          ## Safety
+
+          This workflow opens a review PR only. It does not merge, publish,
+          activate repositories, install packages, or run vendored code."
+          fi
