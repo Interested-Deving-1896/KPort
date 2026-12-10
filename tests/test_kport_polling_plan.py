@@ -30,6 +30,12 @@ class PollingPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.build_plan(cfg)
 
+    def test_malformed_source_collection_rejected(self):
+        with self.assertRaises(ValueError):
+            module.build_plan({"schema": "kport.polling-sources/v1", "sources": {}})
+        with self.assertRaises(ValueError):
+            module.build_plan({"schema": "kport.polling-sources/v1", "sources": ["not-an-object"]})
+
     def test_plan_advertises_shared_contracts(self):
         cfg = {"schema": "kport.polling-sources/v1", "sources": [
             {"id": "x", "domain": "hardware", "interval_seconds": 60, "enabled": False}]}
