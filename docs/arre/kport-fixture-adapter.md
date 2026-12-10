@@ -17,6 +17,9 @@ current. Architecture, profile or guest mismatches are excluded by exact scope.
 Run `python3 -m unittest discover -s tests/arre -p 'test_*.py' -v`.
 
 This is not a persistent memory store, package-manager hook, automatic
-hardware-ingestion path, or operational ARRE registration. Writes, expiry,
-forget and authorization remain owned by UAAPI and require a future versioned
-consumer interface before runtime integration.
+hardware-ingestion path, or operational ARRE registration. The draft [UAAPI
+ARRE v1 consumer contract](https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/feat/agnostic-recall-remembrance-engine/docs/arre-v1-consumer-contract.md)
+now specifies the operation envelope and capability-negotiation rules, but it
+has not been accepted as a release contract. This fixture mapper does not yet
+invoke that interface; runtime integration must wait for contract acceptance,
+a supported UAAPI read capability, and explicit authorization wiring.
