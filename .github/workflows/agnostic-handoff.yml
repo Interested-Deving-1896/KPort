@@ -1,0 +1,26 @@
+name: Agnostic HandOff Compatibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/agnostic_handoff_compat.py'
+      - 'tests/test_agnostic_handoff_compat.py'
+      - '.github/workflows/agnostic-handoff.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/agnostic_handoff_compat.py'
+      - 'tests/test_agnostic_handoff_compat.py'
+      - '.github/workflows/agnostic-handoff.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run offline KPort compatibility tests
+        run: python3 -m unittest discover -s tests -p 'test_agnostic_handoff_compat.py' -v
