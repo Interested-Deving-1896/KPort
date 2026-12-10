@@ -17,8 +17,8 @@ class KPortHandoffCompatibilityTests(unittest.TestCase):
         self.profile["verified_hardware_capabilities"]=[]
         result=evaluate(self.envelope,self.profile)
         self.assertFalse(result["compatible"])
-        self.assertTrue(result["checks"][5]["detected"])
-        self.assertFalse(result["checks"][5]["verified"])
+        self.assertTrue(result["checks"][6]["detected"])
+        self.assertFalse(result["checks"][6]["verified"])
     def test_kernel_abi_mismatch_rejected(self):
         self.profile["kernel_abi"]="different"
         self.assertFalse(evaluate(self.envelope,self.profile)["compatible"])
