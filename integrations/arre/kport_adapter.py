@@ -60,6 +60,23 @@ def recall_package_context(
         record = dict(source)
         if record.get("scope") != scope:
             continue
+        if "schema_version" in record:
+            expected_dimensions = {"repository": repository, "package": package, "architecture": architecture, "profile": profile, "guest": guest}
+            dimensions = record.get("scope_dimensions")
+            owner = record.get("owner")
+            retention = record.get("retention")
+            if record.get("schema_version") != "arre.record.v1" or isinstance(record.get("revision"), bool) or not isinstance(record.get("revision"), int) or record["revision"] < 1:
+                raise RecallAdapterError("unsupported or invalid versioned record identity")
+            if not isinstance(owner, Mapping) or not isinstance(owner.get("principal"), str) or not owner["principal"].strip():
+                raise RecallAdapterError("versioned record owner is invalid")
+            if not isinstance(dimensions, Mapping) or any(dimensions.get(key) != value for key, value in expected_dimensions.items()):
+                raise RecallAdapterError("versioned record typed scope does not match package scope")
+            if not isinstance(retention, Mapping) or retention.get("policy") not in {"explicit", "ephemeral"} or not isinstance(retention.get("consent_recorded_at"), str):
+                raise RecallAdapterError("versioned record retention metadata is invalid")
+            if record.get("lifecycle") not in {"active", "expired", "forgotten"}:
+                raise RecallAdapterError("versioned record lifecycle is invalid")
+            if record["lifecycle"] != "active":
+                continue
         record_id = record.get("id")
         kind = record.get("kind")
         provenance = record.get("provenance")
@@ -81,3 +98,4 @@ def recall_package_context(
             raise RecallAdapterError("conflicting duplicate record ID")
         selected[record_id] = result
     return [selected[key] for key in sorted(selected)]
+
