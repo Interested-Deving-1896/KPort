@@ -23,3 +23,8 @@ now specifies the operation envelope and capability-negotiation rules, but it
 has not been accepted as a release contract. This fixture mapper does not yet
 invoke that interface; runtime integration must wait for contract acceptance,
 a supported UAAPI read capability, and explicit authorization wiring.
+
+
+## Versioned record handling
+
+For `arre.record.v1` records, the mapper requires revision and owner metadata, retention consent metadata, and typed scope dimensions matching the requested repository, package, architecture, hardware profile and guest exactly. Non-active lifecycle records are excluded. The adapter remains a fixture consumer and does not implement the full UAAPI schema validator or persistent recall storage.
