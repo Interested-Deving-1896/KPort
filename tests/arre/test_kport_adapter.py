@@ -53,6 +53,25 @@ class KPortRecallTests(unittest.TestCase):
         with self.assertRaisesRegex(RecallAdapterError, "conflicting"):
             recall([record(), record(content="conflict")])
 
+    def test_versioned_record_requires_exact_typed_package_scope(self):
+        versioned = record(schema_version="arre.record.v1", revision=1,
+            owner={"principal": "user:fixture"},
+            scope_dimensions={"repository": "owner/kport", "package": "qt6-base", "architecture": "amd64", "profile": "x86-64-v3", "guest": "guest:neon-dev"},
+            retention={"policy": "explicit", "consent_recorded_at": NOW},
+            lifecycle="active", references=[], quality={})
+        self.assertEqual(len(recall([versioned])), 1)
+        mismatched = dict(versioned, scope_dimensions=dict(versioned["scope_dimensions"], guest="guest:other"))
+        with self.assertRaisesRegex(RecallAdapterError, "typed scope"):
+            recall([mismatched])
+
+    def test_versioned_non_active_record_is_not_recalled(self):
+        versioned = record(schema_version="arre.record.v1", revision=1,
+            owner={"principal": "user:fixture"},
+            scope_dimensions={"repository": "owner/kport", "package": "qt6-base", "architecture": "amd64", "profile": "x86-64-v3", "guest": "guest:neon-dev"},
+            retention={"policy": "explicit", "consent_recorded_at": NOW},
+            lifecycle="expired", references=[], quality={})
+        self.assertEqual(recall([versioned]), [])
+
     def test_empty_guest_scope_rejected(self):
         with self.assertRaises(RecallAdapterError):
             package_scope("owner/kport", "qt6-base", "amd64", "x86-64-v3", "")
@@ -60,3 +79,4 @@ class KPortRecallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
