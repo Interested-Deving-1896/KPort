@@ -10,7 +10,8 @@ Records must carry a stable ID, kind, content, provenance source and an
 ISO-8601 `provenance.observed_at` timestamp. Hardware observations are
 identified by the explicit `hardware` tag; observations older than the caller's
 freshness window are returned with `stale: true`, not silently treated as
-current. Architecture, profile or guest mismatches are excluded by exact scope.
+current. Future-dated observations and boolean freshness windows are rejected
+rather than treated as fresh evidence. Architecture, profile or guest mismatches are excluded by exact scope.
 
 ## Verification
 
