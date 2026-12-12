@@ -44,6 +44,17 @@ class KPortRecallTests(unittest.TestCase):
         fresh = record(id="hw-2", kind="fact", tags=["hardware"])
         self.assertFalse(recall([fresh])[0]["stale"])
 
+    def test_future_observation_timestamp_fails_closed(self):
+        future = record(
+            provenance={"source": "fixture", "observed_at": "2027-01-01T00:00:00Z"}
+        )
+        with self.assertRaisesRegex(RecallAdapterError, "cannot be in the future"):
+            recall([future])
+
+    def test_boolean_freshness_window_is_rejected(self):
+        with self.assertRaisesRegex(RecallAdapterError, "max_age_seconds"):
+            recall([record()], max_age_seconds=True)
+
     def test_missing_observation_timestamp_fails_closed(self):
         bad = record(provenance={"source": "fixture"})
         with self.assertRaisesRegex(RecallAdapterError, "observed_at"):
