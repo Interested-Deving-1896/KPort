@@ -50,7 +50,7 @@ def recall_package_context(
     """Return exact-scope package records with hardware freshness marked."""
     scope = package_scope(repository, package, architecture, profile, guest)
     instant = _parse_time(now)
-    if not isinstance(max_age_seconds, int) or max_age_seconds < 0:
+    if isinstance(max_age_seconds, bool) or not isinstance(max_age_seconds, int) or max_age_seconds < 0:
         raise RecallAdapterError("max_age_seconds must be a non-negative integer")
 
     selected: dict[str, dict[str, Any]] = {}
@@ -92,7 +92,9 @@ def recall_package_context(
         if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
             raise RecallAdapterError("tags must be strings")
         observed = _parse_time(provenance.get("observed_at"))
-        age = max(0.0, (instant - observed).total_seconds())
+        if observed > instant:
+            raise RecallAdapterError("provenance.observed_at cannot be in the future")
+        age = (instant - observed).total_seconds()
         result = {"record": record, "stale": ("hardware" in tags and age > max_age_seconds), "age_seconds": age}
         if record_id in selected and selected[record_id]["record"] != record:
             raise RecallAdapterError("conflicting duplicate record ID")
