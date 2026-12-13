@@ -1,9 +1,7 @@
 name: Pacscript CI
 
 # Runs on every push and PR that touches packages/, config/, or lib/.
-# Two jobs:
-#   lint     — validates required fields, sha256sums, and duplicate deps
-#   resolver — dry-runs kport_resolve on representative leaf packages
+# Jobs validate pacscripts, dry-run resolution, and read-only polling plans.
 
 on:
   push:
@@ -14,7 +12,6 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
-      - 'tests/**'
       - 'tests/**'
   pull_request:
     paths:
@@ -41,7 +38,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: bash -n on all kport shell scripts
         run: |
           find lib/ bin/ scripts/kport/ -type f \( -name "*.sh" -o -name "kport" \) \
@@ -54,8 +50,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Run polling plan safety tests
-        run: python3 -m unittest discover -s tests -p 'test_kport_polling_plan.py' -v
+      - name: Run polling plan and shared fixture tests
+        run: python3 -m unittest discover -s tests -p 'test_*polling*.py' -v
 
   lint:
     name: Lint pacscripts
@@ -63,7 +59,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run pacscript linter
         run: bash scripts/kport/lint-pacscripts.sh
 
@@ -73,7 +68,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run keyword tier tests
         run: bash scripts/kport/keyword-tier-check.sh --verbose
 
@@ -83,6 +77,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-
       - name: Run resolver check
         run: bash scripts/kport/resolver-check.sh
