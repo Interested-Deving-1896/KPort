@@ -1,0 +1,35 @@
+name: Validate BDFS artifact manifest consumer
+
+on:
+  pull_request:
+    paths:
+      - "scripts/validate-bdfs-artifact-manifest.py"
+      - "tests/test_bdfs_artifact_manifest_consumer.py"
+      - ".github/workflows/validate-bdfs-artifact-manifest-consumer.yml"
+  push:
+    branches: [main, "integration/**"]
+    paths:
+      - "scripts/validate-bdfs-artifact-manifest.py"
+      - "tests/test_bdfs_artifact_manifest_consumer.py"
+      - ".github/workflows/validate-bdfs-artifact-manifest-consumer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: Interested-Deving-1896/btrfs-dwarfs-framework
+          ref: bc839399ad6fa1a05321cb35d14aaa98cb72e589
+          path: bdfs-contract
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - run: python -m pip install "jsonschema==4.23.0"
+      - name: Verify fail-closed artifact hand-off
+        run: python -m unittest discover -s tests -p "test_bdfs_artifact_manifest_consumer.py" -v
