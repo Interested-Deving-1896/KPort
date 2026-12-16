@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: Interested-Deving-1896/btrfs-dwarfs-framework
-          ref: 94c6f8e810a2c6731e8f91662789094577621e53
+          ref: bc839399ad6fa1a05321cb35d14aaa98cb72e589
           path: bdfs-contract
       - uses: actions/setup-python@v6
         with:
