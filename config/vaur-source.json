@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "provider": "vaur",
   "display_name": "Verified Arch User Repository",
   "upstream": {
@@ -14,6 +14,33 @@
   "integration_mode": "snapshot_only",
   "snapshot_schema": "kport.vaur-package-evidence.v1",
   "snapshot_max_age_days": 7,
+  "consumer_scope": {
+    "profile": "kde_first_qt_qml",
+    "default": "exclude",
+    "allowed_package_scopes": [
+      "qt_framework",
+      "qml_module",
+      "kde_framework",
+      "kde_application",
+      "plasma_component",
+      "kde_integration"
+    ],
+    "allowed_technology_markers": [
+      "Qt",
+      "QML",
+      "Kirigami",
+      "KDE Frameworks",
+      "Plasma",
+      "KWin",
+      "KDE Gear",
+      "KDE Connect",
+      "KDE Neon"
+    ],
+    "scope_evidence_required": true,
+    "name_or_description_heuristics_are_not_sufficient": true,
+    "out_of_scope_packages": "exclude_from_kport_catalog",
+    "ambiguous_scope": "review_required"
+  },
   "policy": {
     "safe_status_is_not_a_security_guarantee": true,
     "held_status_blocks_automatic_promotion": true,
@@ -29,8 +56,11 @@
     "never_auto_install_or_promote_packages": true
   },
   "notes": [
-    "VAUR is an external Arch/AUR package source and does not replace KPort's KDE Neon, Pacstall, or Debian/Ubuntu source definitions.",
-    "The adapter consumes a separately acquired, provenance-bearing JSON snapshot; it does not assume undocumented VAUR RPC methods.",
+    "KPort only evaluates VAUR packages explicitly evidenced as Qt, QML, KDE Frameworks, Plasma, or KDE application/integration components.",
+    "Generic Arch packages and unrelated desktop/tooling packages are excluded even when VAUR marks them safe.",
+    "Package names and descriptions alone do not establish KDE relevance; ambiguous or missing scope evidence requires review.",
+    "VAUR remains an optional Arch-family source and does not replace KPort's KDE Neon, Pacstall, or Debian/Ubuntu sources.",
+    "The adapter consumes a separately acquired, provenance-bearing JSON snapshot; it does not assume undocumented RPC methods.",
     "A VAUR review score is evidence only and is never interpreted as a standalone allow/deny threshold."
   ]
 }
