@@ -45,6 +45,21 @@ class VaurCatalogAuditTests(unittest.TestCase):
     def test_held_kde_package_is_never_promoted(self):
         self.assertEqual(MODULE.validate(snapshot(package(status="held")))["counts"]["held"], 1)
 
+    def test_held_package_remains_held_without_scope_metadata(self):
+        data = package(status="held")
+        del data["kport_scope"]
+        del data["technologies"]
+        report = MODULE.validate(snapshot(data))
+        self.assertEqual(report["counts"]["held"], 1)
+        self.assertEqual(report["packages"][0]["disposition"], "held")
+
+    def test_held_out_of_scope_package_remains_held(self):
+        report = MODULE.validate(snapshot(package(
+            status="held", kport_scope="generic_cli", technologies=["Arch Linux"]
+        )))
+        self.assertEqual(report["counts"]["held"], 1)
+        self.assertEqual(report["packages"][0]["disposition"], "held")
+
     def test_unknown_pin_policy_requires_review(self):
         self.assertEqual(MODULE.validate(snapshot(package(source_pin_policy="unknown")))["counts"]["review_required"], 1)
 
