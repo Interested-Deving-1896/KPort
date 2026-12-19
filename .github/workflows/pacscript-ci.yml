@@ -14,6 +14,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/test_vaur_catalog_audit.py'
   pull_request:
     paths:
       - 'packages/**'
@@ -22,6 +23,7 @@ on:
       - 'lib/**'
       - 'bin/kport'
       - 'scripts/kport/**'
+      - 'tests/test_vaur_catalog_audit.py'
   workflow_dispatch:
 
 concurrency:
@@ -74,3 +76,17 @@ jobs:
 
       - name: Run resolver check
         run: bash scripts/kport/resolver-check.sh
+  vaur-evidence:
+    name: VAUR evidence contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Validate VAUR evidence adapter
+        run: python3 -m unittest discover -s tests -p 'test_vaur_catalog_audit.py' -v
