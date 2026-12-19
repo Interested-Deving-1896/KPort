@@ -15,8 +15,9 @@ Every candidate package must declare both:
   Plasma, KWin, KDE Gear, KDE Connect, and KDE Neon.
 
 Missing scope evidence is `review_required`; explicit non-allowlisted or generic
-Arch packages are `excluded_out_of_scope`. Package names and descriptions alone
-are not sufficient evidence. This avoids treating every package that happens to
+Arch packages are `excluded_out_of_scope`. VAUR `held` status takes precedence
+and remains `held` even when KPort scope metadata is missing or out of scope.
+Package names and descriptions alone are not sufficient evidence. This avoids treating every package that happens to
 mention Qt as a KDE application, while allowing Qt framework and QML modules
 that are direct KPort ecosystem dependencies.
 
