@@ -115,6 +115,21 @@ def validate(snapshot: dict, max_age_days: int = 7) -> dict:
             and isinstance(technologies, list) and bool(technologies)
             and all(isinstance(item, str) and item in ALLOWED_TECHNOLOGIES for item in technologies)
         )
+        if status == "held":
+            # VAUR's hold is an unconditional block, including when KPort scope
+            # metadata is missing or out of scope. Preserve the hold visibly.
+            disposition = "held"
+            reason = "VAUR held status blocks promotion regardless of KPort scope"
+            if not scope_valid:
+                warnings.append(f"{name}: held by VAUR; KDE/Qt scope is also missing or not allowlisted")
+            counts[disposition] += 1
+            results.append({
+                "name": name, "vaur_status": status, "disposition": disposition,
+                "kport_scope": scope, "technologies": technologies,
+                "reason": reason,
+            })
+            continue
+
         if not scope_valid:
             disposition = "review_required" if scope is None or technologies is None else "excluded_out_of_scope"
             if disposition == "review_required":
