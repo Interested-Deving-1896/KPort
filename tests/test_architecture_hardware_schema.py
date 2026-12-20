@@ -76,3 +76,60 @@ def test_invalid_records_are_rejected(mutate, message):
     mutate(record)
     errors = list(validator().iter_errors(record))
     assert errors, message
+
+
+RISC_V_RECORD = {
+    **VALID_RECORD,
+    "subject": {
+        **VALID_RECORD["subject"],
+        "architecture": "riscv64",
+        "abi": "lp64d",
+        "endianness": "little",
+        "word_size_bits": 64,
+        "isa": {
+            "family": "riscv",
+            "base": "rv64i",
+            "xlen": 64,
+            "extensions": ["m", "a", "f", "d", "c", "zicsr", "zifencei"],
+            "profile_claim": None,
+        },
+        "toolchain": {
+            "compiler": "GCC",
+            "version": "14",
+            "target_triple": "riscv64-linux-gnu",
+            "sysroot": "Debian Ports riscv64",
+            "libc": "glibc",
+            "package_formats": ["deb"],
+        },
+    },
+}
+
+
+def test_riscv64gc_evidence_record_is_accepted_without_profile_claim():
+    validator().validate(RISC_V_RECORD)
+
+
+def test_riscv_gc_does_not_implicitly_claim_rva23():
+    assert RISC_V_RECORD["subject"]["isa"]["profile_claim"] is None
+    validator().validate(RISC_V_RECORD)
+
+
+def test_verified_riscv_profile_requires_evidence_reference():
+    import copy
+
+    record = copy.deepcopy(RISC_V_RECORD)
+    record["subject"]["isa"]["profile_claim"] = {
+        "name": "RVA23S64",
+        "conformance": "verified",
+        "specification_url": "https://docs.riscv.org/reference/rva23/",
+        "specification_version": "1.0",
+    }
+    assert list(validator().iter_errors(record))
+
+
+def test_riscv_base_isa_and_xlen_must_agree():
+    import copy
+
+    record = copy.deepcopy(RISC_V_RECORD)
+    record["subject"]["isa"]["base"] = "rv32i"
+    assert list(validator().iter_errors(record))
