@@ -1,9 +1,10 @@
 """Regression tests for the shared FSA–BDFS–KPort evidence schema."""
+import copy
 import json
+import unittest
 from pathlib import Path
 
 import jsonschema
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schema" / "architecture-hardware-capability.schema.json"
@@ -12,10 +13,7 @@ VALID_RECORD = {
     "contract_version": "1.0.0",
     "subject": {
         "architecture": "x86_64",
-        "operating_environment": {
-            "os": "Linux",
-            "kernel": "6.12.0",
-        },
+        "operating_environment": {"os": "Linux", "kernel": "6.12.0"},
         "accelerators": [
             {"kind": "cpu", "vendor": "unknown", "model": None, "status": "detected"}
         ],
@@ -42,41 +40,6 @@ VALID_RECORD = {
         "notes": [],
     },
 }
-
-
-def validator():
-    return jsonschema.Draft202012Validator(
-        SCHEMA, format_checker=jsonschema.FormatChecker()
-    )
-
-
-def test_valid_detection_record_is_accepted():
-    validator().validate(VALID_RECORD)
-
-
-@pytest.mark.parametrize(
-    ("mutate", "message"),
-    [
-        (lambda value: value["qualification"].update(state="probably-supported"),
-         "unknown qualification states are rejected"),
-        (lambda value: value["evidence"].pop("method"),
-         "evidence method is mandatory"),
-        (lambda value: value.update(unreviewed_extra=True),
-         "unknown top-level properties are rejected"),
-        (lambda value: value["subject"]["accelerators"][0].update(status="verified"),
-         "accelerator status must use the contract vocabulary"),
-        (lambda value: value["evidence"].update(collected_at="not-a-date"),
-         "collection timestamp must be RFC3339 date-time"),
-    ],
-)
-def test_invalid_records_are_rejected(mutate, message):
-    import copy
-
-    record = copy.deepcopy(VALID_RECORD)
-    mutate(record)
-    errors = list(validator().iter_errors(record))
-    assert errors, message
-
 
 RISC_V_RECORD = {
     **VALID_RECORD,
@@ -105,31 +68,70 @@ RISC_V_RECORD = {
 }
 
 
-def test_riscv64gc_evidence_record_is_accepted_without_profile_claim():
-    validator().validate(RISC_V_RECORD)
+def validator():
+    return jsonschema.Draft202012Validator(
+        SCHEMA, format_checker=jsonschema.FormatChecker()
+    )
 
 
-def test_riscv_gc_does_not_implicitly_claim_rva23():
-    assert RISC_V_RECORD["subject"]["isa"]["profile_claim"] is None
-    validator().validate(RISC_V_RECORD)
+class ArchitectureHardwareSchemaTests(unittest.TestCase):
+    def test_valid_detection_record_is_accepted(self):
+        validator().validate(VALID_RECORD)
+
+    def test_invalid_qualification_state_is_rejected(self):
+        record = copy.deepcopy(VALID_RECORD)
+        record["qualification"]["state"] = "probably-supported"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_evidence_method_is_mandatory(self):
+        record = copy.deepcopy(VALID_RECORD)
+        record["evidence"].pop("method")
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_unknown_top_level_properties_are_rejected(self):
+        record = copy.deepcopy(VALID_RECORD)
+        record["unreviewed_extra"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_accelerator_status_uses_contract_vocabulary(self):
+        record = copy.deepcopy(VALID_RECORD)
+        record["subject"]["accelerators"][0]["status"] = "verified"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_collection_timestamp_must_be_rfc3339(self):
+        record = copy.deepcopy(VALID_RECORD)
+        record["evidence"]["collected_at"] = "not-a-date"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_riscv64gc_evidence_record_is_accepted_without_profile_claim(self):
+        validator().validate(RISC_V_RECORD)
+
+    def test_riscv_gc_does_not_implicitly_claim_rva23(self):
+        self.assertIsNone(RISC_V_RECORD["subject"]["isa"]["profile_claim"])
+        validator().validate(RISC_V_RECORD)
+
+    def test_verified_riscv_profile_requires_evidence_reference(self):
+        record = copy.deepcopy(RISC_V_RECORD)
+        record["subject"]["isa"]["profile_claim"] = {
+            "name": "RVA23S64",
+            "conformance": "verified",
+            "specification_url": "https://docs.riscv.org/reference/rva23/",
+            "specification_version": "1.0",
+        }
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
+
+    def test_riscv_base_isa_and_xlen_must_agree(self):
+        record = copy.deepcopy(RISC_V_RECORD)
+        record["subject"]["isa"]["base"] = "rv32i"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator().validate(record)
 
 
-def test_verified_riscv_profile_requires_evidence_reference():
-    import copy
-
-    record = copy.deepcopy(RISC_V_RECORD)
-    record["subject"]["isa"]["profile_claim"] = {
-        "name": "RVA23S64",
-        "conformance": "verified",
-        "specification_url": "https://docs.riscv.org/reference/rva23/",
-        "specification_version": "1.0",
-    }
-    assert list(validator().iter_errors(record))
-
-
-def test_riscv_base_isa_and_xlen_must_agree():
-    import copy
-
-    record = copy.deepcopy(RISC_V_RECORD)
-    record["subject"]["isa"]["base"] = "rv32i"
-    assert list(validator().iter_errors(record))
+if __name__ == "__main__":
+    unittest.main()
