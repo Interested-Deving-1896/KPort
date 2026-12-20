@@ -219,7 +219,7 @@ detect_riscv64() {
   # Fallback to the device-tree ISA property when Linux cpuinfo omits it.
   if [[ -z "$isa_str" ]]; then
     isa_str=$(find "$dt_root" -name 'riscv,isa' 2>/dev/null \
-      | head -1 | xargs -r cat 2>/dev/null | tr -d '\0[:space:]' \
+      | head -1 | xargs -r cat 2>/dev/null | tr -d '\000' | tr -d '[:space:]' \
       | tr '[:upper:]' '[:lower:]')
   fi
 
