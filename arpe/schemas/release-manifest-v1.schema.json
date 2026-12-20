@@ -11,12 +11,17 @@
     "source_url",
     "requested_revision",
     "resolved_commit",
+    "resolved_tree",
     "namespace_path",
     "files"
   ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "engine": { "const": "KPort ARPE" },
+    "schema_version": {
+      "const": 1
+    },
+    "engine": {
+      "const": "KPort ARPE"
+    },
     "package": {
       "type": "string",
       "minLength": 1,
@@ -28,7 +33,10 @@
       "format": "uri",
       "pattern": "^(https|ssh|file)://"
     },
-    "requested_revision": { "type": "string", "minLength": 1 },
+    "requested_revision": {
+      "type": "string",
+      "minLength": 1
+    },
     "resolved_commit": {
       "type": "string",
       "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
@@ -43,13 +51,30 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "size", "sha256"],
+        "required": [
+          "path",
+          "size",
+          "sha256"
+        ],
         "properties": {
-          "path": { "type": "string", "minLength": 1 },
-          "size": { "type": "integer", "minimum": 0 },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
         }
       }
+    },
+    "resolved_tree": {
+      "type": "string",
+      "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
     }
   }
 }
