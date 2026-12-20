@@ -15,7 +15,7 @@ class RiscvIsaDetectionTests(unittest.TestCase):
     def detect(self, isa_line=None):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as cpuinfo:
             if isa_line is not None:
-                cpuinfo.write(isa_line + "\\n")
+                cpuinfo.write(isa_line + "\n")
                 cpuinfo.flush()
             env = os.environ.copy()
             env.update({
