@@ -109,6 +109,65 @@ fn validate_relative_path(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn prepare_namespace_destination(root: &Path, relative: &Path) -> Result<PathBuf, String> {
+    validate_relative_path(relative)?;
+    let file_name = relative
+        .file_name()
+        .ok_or_else(|| "namespace destination must name a release directory".to_string())?;
+    let mut parent = root.to_path_buf();
+
+    if let Some(parent_relative) = relative.parent() {
+        for component in parent_relative.components() {
+            let name = match component {
+                Component::Normal(name) => name,
+                _ => return Err("namespace parent contains an unsafe path component".into()),
+            };
+            parent.push(name);
+            match fs::symlink_metadata(&parent) {
+                Ok(metadata) => {
+                    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                        return Err(format!(
+                            "namespace parent {} must be a real directory, not a symlink or non-directory",
+                            parent.display()
+                        ));
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    fs::create_dir(&parent).map_err(|e| {
+                        format!("cannot create namespace directory {}: {e}", parent.display())
+                    })?;
+                }
+                Err(error) => {
+                    return Err(format!(
+                        "cannot inspect namespace directory {}: {error}",
+                        parent.display()
+                    ));
+                }
+            }
+            let canonical = fs::canonicalize(&parent).map_err(|e| {
+                format!("cannot resolve namespace directory {}: {e}", parent.display())
+            })?;
+            if !canonical.starts_with(root) {
+                return Err("namespace destination escapes the mounted namespace root".into());
+            }
+            parent = canonical;
+        }
+    }
+
+    let destination = parent.join(file_name);
+    match fs::symlink_metadata(&destination) {
+        Ok(_) => Err(format!(
+            "destination already exists: {}; refusing to overwrite a published release",
+            destination.display()
+        )),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(destination),
+        Err(error) => Err(format!(
+            "cannot inspect namespace destination {}: {error}",
+            destination.display()
+        )),
+    }
+}
+
 fn validate_source_url(source: &str) -> Result<String, String> {
     let parsed = url::Url::parse(source).map_err(|_| {
         "source must be an absolute HTTPS, SSH, or file URL (use ssh:// form for SSH)".to_string()
@@ -332,20 +391,9 @@ fn import_source(
             .join(&resolved_commit)
     });
     validate_relative_path(&relative)?;
-    let final_dir = root.join(&relative);
-    if final_dir.exists() {
-        return Err(format!(
-            "destination already exists: {}; refusing to overwrite a published release",
-            final_dir.display()
-        ));
-    }
-    if let Some(parent) = final_dir.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("cannot create namespace parent: {e}"))?;
-        let parent_real = fs::canonicalize(parent).map_err(|e| e.to_string())?;
-        if !parent_real.starts_with(&root) {
-            return Err("namespace destination escapes the mounted namespace root".into());
-        }
-    }
+    // Create each parent component only after rejecting symlinks. In particular,
+    // never use create_dir_all through an untrusted symlink before containment checks.
+    let final_dir = prepare_namespace_destination(&root, &relative)?;
 
     let files = collect_files(&checkout_path, false)?;
     if files.is_empty() {
@@ -433,6 +481,23 @@ mod tests {
         assert!(validate_relative_path(Path::new("../outside")).is_err());
         assert!(validate_relative_path(Path::new("/absolute")).is_err());
         assert!(validate_relative_path(Path::new("")).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn namespace_parent_symlinks_are_rejected_before_outside_writes() {
+        use std::os::unix::fs::symlink;
+
+        let root = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        symlink(outside.path(), root.path().join("escape")).unwrap();
+
+        let result = prepare_namespace_destination(
+            root.path(),
+            Path::new("escape/created/release"),
+        );
+        assert!(result.is_err());
+        assert!(!outside.path().join("created").exists());
     }
 
     #[test]
