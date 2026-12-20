@@ -4,19 +4,20 @@
 
 ## Purpose
 
-ARPE is KPort's orchestration engine for moving versioned upstream source into reproducible, verifiable release outputs. Its default route is:
+ARPE is KPort's orchestration engine for moving versioned upstream source through package/target policy into reproducible, verifiable release outputs. Its target route is:
 
 ```text
-Git Source → Rust ARPE processing → BDFS blended namespace
+Git Source → KPort admission/package-target policy → Rust ARPE processing → BDFS blended namespace
 ```
 
-The route describes three distinct responsibilities:
+The route describes four distinct responsibilities:
 
-1. **Git Source** — provider-neutral acquisition of a repository and an explicitly requested ref.
-2. **Rust ARPE** — deterministic orchestration, validation, file inventory, integrity metadata, and safe staging.
-3. **BDFS blended namespace** — filesystem destination for a release tree and its metadata, accessed only when a BDFS blend is already mounted.
+1. **Git Source** — provider-neutral source identity and an explicitly requested immutable or resolvable ref.
+2. **KPort admission/package-target policy** — package identity, source admission, backend semantics, dependency/target selection and compatibility policy. KPort remains the package-domain authority; it does not replace BDFS build execution.
+3. **Rust ARPE** — deterministic release processing, validation, source inventory, integrity metadata and typed handoff.
+4. **BDFS blended namespace** — BDFS-owned artifact/build lifecycle and filesystem composition; the current v1 CLI uses an already-mounted blend as a simple filesystem staging destination only.
 
-ARPE does not conflate source import with compilation, package generation, signing, publication, or OS image creation.
+ARPE does not conflate source import with compilation, package generation, signing, publication, or OS image creation. The current v1 implementation does not yet execute a separate KPort admission adapter or invoke BDFS's canonical builder/artifact API; it directly acquires the caller-selected Git source in the Rust CLI and stages a source snapshot.
 
 ## Engine contract
 
