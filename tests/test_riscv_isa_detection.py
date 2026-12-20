@@ -134,6 +134,60 @@ class RiscvIsaDetectionTests(unittest.TestCase):
                 )
             self.assertEqual(json.loads(result.stdout)["cpu_tier"], "riscv64-rv64gc")
 
+    def run_mock_toolchain_check(self, target):
+        toolchain = ROOT / "scripts" / "kport" / "kport-toolchain.sh"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bindir = root / "bin"
+            toolchain_dir = root / "toolchains"
+            bindir.mkdir()
+            toolchain_dir.mkdir()
+            stub = """#!/bin/sh
+if [ "$1" = "--version" ]; then echo 'KPort fixture tool'; exit 0; fi
+if [ "$1" = "-dumpmachine" ]; then echo "$KPORT_STUB_TARGET"; exit 0; fi
+exit 0
+"""
+            for name in (
+                "riscv64-linux-gnu-gcc", "riscv64-linux-gnu-g++",
+                "riscv64-linux-gnu-ar", "riscv64-linux-gnu-strip",
+                "riscv64-linux-gnu-objcopy", "riscv64-linux-gnu-ranlib",
+            ):
+                path = bindir / name
+                path.write_text(stub, encoding="utf-8")
+                path.chmod(0o755)
+            rustup = bindir / "rustup"
+            rustup.write_text(
+                "#!/bin/sh\\necho riscv64gc-unknown-linux-gnu\\n",
+                encoding="utf-8",
+            )
+            rustup.chmod(0o755)
+            (toolchain_dir / "riscv64-linux-gnu.cmake").write_text(
+                'set(CMAKE_SYSTEM_PROCESSOR riscv64)\\n'
+                'set(CROSS_TRIPLE "riscv64-linux-gnu")\\n',
+                encoding="utf-8",
+            )
+            env = os.environ.copy()
+            env.update({
+                "PATH": f"{bindir}:/usr/bin:/bin",
+                "KPORT_TOOLCHAIN_DIR": str(toolchain_dir),
+                "KPORT_STUB_TARGET": target,
+            })
+            return subprocess.run(
+                ["bash", str(toolchain), "check", "riscv64"],
+                capture_output=True, text=True, env=env,
+            )
+
+    def test_toolchain_check_accepts_matching_riscv_target_and_abi(self):
+        result = self.run_mock_toolchain_check("riscv64-linux-gnu")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("compiler target triple riscv64-linux-gnu", result.stdout)
+        self.assertIn("compiler accepts -march=rv64gc -mabi=lp64d", result.stdout)
+
+    def test_toolchain_check_rejects_mismatched_compiler_target(self):
+        result = self.run_mock_toolchain_check("aarch64-linux-gnu")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("MISMATCH: compiler target triple", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
