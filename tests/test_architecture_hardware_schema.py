@@ -1,7 +1,9 @@
 """Regression tests for the shared FSA–BDFS–KPort evidence schema."""
 import copy
 import json
+import re
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 import jsonschema
@@ -68,10 +70,25 @@ RISC_V_RECORD = {
 }
 
 
+FORMAT_CHECKER = jsonschema.FormatChecker()
+
+
+@FORMAT_CHECKER.checks("date-time")
+def is_rfc3339_date_time(value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+        value,
+    ):
+        return False
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return True
+
+
 def validator():
-    return jsonschema.Draft202012Validator(
-        SCHEMA, format_checker=jsonschema.FormatChecker()
-    )
+    return jsonschema.Draft202012Validator(SCHEMA, format_checker=FORMAT_CHECKER)
 
 
 class ArchitectureHardwareSchemaTests(unittest.TestCase):
