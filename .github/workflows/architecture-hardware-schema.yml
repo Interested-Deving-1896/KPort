@@ -5,6 +5,7 @@ on:
     paths:
       - schema/architecture-hardware-capability.schema.json
       - tests/test_architecture_hardware_schema.py
+      - docs/riscv-target-evidence.md
       - .github/workflows/architecture-hardware-schema.yml
   push:
     branches: [main]
