@@ -245,7 +245,7 @@ cmd_check() {
       ok=false
     fi
 
-    if printf 'int kport_riscv_abi_probe(void) { return 0; }\\n' | \
+    if printf 'int kport_riscv_abi_probe(void) { return 0; }\n' | \
       "${triple}-gcc" -march=rv64gc -mabi=lp64d -x c -fsyntax-only - >/dev/null 2>&1; then
       echo "  OK: compiler accepts -march=rv64gc -mabi=lp64d"
     else
