@@ -16,6 +16,8 @@ The current implementation includes:
 
 The detector grants the `rv64gc` tier only when the observed ISA string identifies RV64I plus the complete M/A/F/D/C extension set. The `rv64gcv` tier additionally requires the full single-letter V extension; a Zve subset does not imply the full V extension. Missing, malformed, wrong-XLEN or incomplete ISA evidence yields `riscv64-unknown`, and native RISC-V flag generation fails closed for that state. Versioned underscore extension tokens are accepted.
 
+The read-only `kport-toolchain.sh check riscv64` path additionally compares the installed GNU compiler's `-dumpmachine` result with `riscv64-linux-gnu` and performs a non-linking syntax probe using `-march=rv64gc -mabi=lp64d`. This establishes only compiler target/flag acceptance; it does not prove a usable sysroot, libc/package ABI closure, link success, Rust code generation, runtime behavior or board support.
+
 These facts represent declared implementation paths and package metadata. They do not prove that a particular board, GPU, NPU, driver, kernel, package set, or physical device is validated.
 
 ## ISA, profile and platform are separate
