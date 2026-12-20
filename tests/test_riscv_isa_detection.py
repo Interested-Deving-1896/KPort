@@ -115,6 +115,25 @@ class RiscvIsaDetectionTests(unittest.TestCase):
         self.assertIn("-mabi=lp64d", values["KPORT_CFLAGS"])
         self.assertNotIn("-march=native", values["KPORT_CFLAGS"])
 
+    def test_device_tree_isa_fallback_is_supported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dt_root = Path(directory) / "devicetree"
+            isa_file = dt_root / "base" / "cpus" / "cpu@0" / "riscv,isa"
+            isa_file.parent.mkdir(parents=True)
+            isa_file.write_bytes(b"rv64imafdc_zicsr_zifencei\\x00")
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as cpuinfo:
+                env = os.environ.copy()
+                env.update({
+                    "KPORT_UNAME_ARCH": "riscv64",
+                    "KPORT_CPUINFO_PATH": cpuinfo.name,
+                    "KPORT_DEVICE_TREE_ROOT": str(dt_root),
+                })
+                result = subprocess.run(
+                    ["bash", str(DETECTOR), "--json"],
+                    check=True, capture_output=True, text=True, env=env,
+                )
+            self.assertEqual(json.loads(result.stdout)["cpu_tier"], "riscv64-rv64gc")
+
 
 if __name__ == "__main__":
     unittest.main()
