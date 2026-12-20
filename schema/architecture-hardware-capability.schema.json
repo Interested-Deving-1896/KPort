@@ -329,7 +329,63 @@
               "additionalProperties": false
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "base": {
+                    "const": "rv32i"
+                  }
+                },
+                "required": [
+                  "base"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "xlen": {
+                    "const": 32
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "xlen": {
+                    "const": 64
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile_claim": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "const": "RVI20U32"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "required": [
+                  "profile_claim"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "xlen": {
+                    "const": 32
+                  }
+                }
+              },
+              "else": {}
+            }
+          ]
         }
       },
       "additionalProperties": false
