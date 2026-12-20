@@ -6,12 +6,15 @@ KPort already has a limited RISC-V 64-bit Linux path. This document describes th
 
 The current implementation includes:
 
-- Linux host detection for `riscv64`.
+- Linux host detection for `riscv64`, with unknown/incomplete ISA evidence kept explicitly unknown.
+- Native RISC-V build-flag generation refuses to proceed when the detector cannot establish the RV64GC baseline.
 - Coarse KPort CPU tiers `riscv64-rv64gc` and `riscv64-rv64gcv`.
 - GNU Linux cross-toolchain metadata using `riscv64-linux-gnu`.
 - Rust target metadata using `riscv64gc-unknown-linux-gnu`.
 - C/C++ flags using `-march=rv64gc` or `-march=rv64gcv` with the `lp64d` ABI.
 - Debian Ports riscv64 source metadata and KF6/Qt6/Plasma6 package mappings.
+
+The detector grants the `rv64gc` tier only when the observed ISA string identifies RV64I plus the complete M/A/F/D/C extension set. The `rv64gcv` tier additionally requires the full single-letter V extension; a Zve subset does not imply the full V extension. Missing, malformed, wrong-XLEN or incomplete ISA evidence yields `riscv64-unknown`, and native RISC-V flag generation fails closed for that state. Versioned underscore extension tokens are accepted.
 
 These facts represent declared implementation paths and package metadata. They do not prove that a particular board, GPU, NPU, driver, kernel, package set, or physical device is validated.
 
@@ -32,6 +35,7 @@ Therefore:
 | Target family | Current KPort position |
 |---|---|
 | RV64 Linux userspace | Existing declared target path; qualification remains distribution/toolchain/package specific |
+| Unknown/incomplete ISA | Explicit `riscv64-unknown`; native target flags are refused |
 | RV64GC | Existing coarse tier and GNU/Rust target metadata |
 | RV64GCV | Existing coarse tier and flag path; vector length and application compatibility require separate evidence |
 | RVA22 / RVA23 / RVB23 | Profile claims require exact upstream specification and target evidence; never inferred from a KPort tier |
