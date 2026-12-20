@@ -61,6 +61,11 @@ class RiscvIsaDetectionTests(unittest.TestCase):
     def test_wrong_xlen_is_unknown_on_riscv64_host(self):
         self.assertEqual(self.detect("isa : rv32imafdc")["cpu_tier"], "riscv64-unknown")
 
+    def test_malformed_empty_isa_tokens_are_unknown(self):
+        for isa in ("rv64imafdc_", "rv64imafdc__zicsr"):
+            with self.subTest(isa=isa):
+                self.assertEqual(self.detect(f"isa : {isa}")["cpu_tier"], "riscv64-unknown")
+
     def test_native_build_flags_refuse_unknown_riscv_tier(self):
         env = os.environ.copy()
         env.update({
@@ -134,7 +139,7 @@ class RiscvIsaDetectionTests(unittest.TestCase):
                 )
             self.assertEqual(json.loads(result.stdout)["cpu_tier"], "riscv64-rv64gc")
 
-    def run_mock_toolchain_check(self, target):
+    def run_mock_toolchain_check(self, target, reject_abi=False):
         toolchain = ROOT / "scripts" / "kport" / "kport-toolchain.sh"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -145,6 +150,18 @@ class RiscvIsaDetectionTests(unittest.TestCase):
             stub = """#!/bin/sh
 if [ "$1" = "--version" ]; then echo 'KPort fixture tool'; exit 0; fi
 if [ "$1" = "-dumpmachine" ]; then echo "$KPORT_STUB_TARGET"; exit 0; fi
+case "$0" in
+  *gcc)
+    saw_march=false
+    saw_abi=false
+    for arg in "$@"; do
+      [ "$arg" = "-march=rv64gc" ] && saw_march=true
+      [ "$arg" = "-mabi=lp64d" ] && saw_abi=true
+    done
+    [ "$saw_march" = true ] && [ "$saw_abi" = true ] || exit 2
+    [ "${KPORT_STUB_REJECT_ABI:-0}" = 1 ] && exit 3
+    ;;
+esac
 exit 0
 """
             for name in (
@@ -171,6 +188,7 @@ exit 0
                 "PATH": f"{bindir}:/usr/bin:/bin",
                 "KPORT_TOOLCHAIN_DIR": str(toolchain_dir),
                 "KPORT_STUB_TARGET": target,
+                "KPORT_STUB_REJECT_ABI": "1" if reject_abi else "0",
             })
             return subprocess.run(
                 ["bash", str(toolchain), "check", "riscv64"],
@@ -187,6 +205,11 @@ exit 0
         result = self.run_mock_toolchain_check("aarch64-linux-gnu")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("MISMATCH: compiler target triple", result.stdout)
+
+    def test_toolchain_check_rejects_compiler_abi_flag_failure(self):
+        result = self.run_mock_toolchain_check("riscv64-linux-gnu", reject_abi=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("MISMATCH: compiler rejected KPort RV64GC/LP64D target flags", result.stdout)
 
 
 if __name__ == "__main__":
