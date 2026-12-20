@@ -456,9 +456,15 @@ fn verify_release(release_dir: &Path) -> Result<(), String> {
         return Err("unsupported ARPE manifest schema or engine identifier".into());
     }
     if !matches!(manifest.resolved_commit.len(), 40 | 64)
-        || !manifest.resolved_commit.chars().all(|c| c.is_ascii_hexdigit())
+        || !manifest
+            .resolved_commit
+            .chars()
+            .all(|c| c.is_ascii_hexdigit())
         || !matches!(manifest.resolved_tree.len(), 40 | 64)
-        || !manifest.resolved_tree.chars().all(|c| c.is_ascii_hexdigit())
+        || !manifest
+            .resolved_tree
+            .chars()
+            .all(|c| c.is_ascii_hexdigit())
     {
         return Err("release manifest contains an invalid Git commit or tree object ID".into());
     }
