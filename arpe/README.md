@@ -2,13 +2,13 @@
 
 ARPE is KPort's provider-neutral release orchestration path:
 
-`Git source → Rust processing and verification → BDFS blended namespace`
+`Git Source → KPort admission/package-target policy → Rust ARPE processing → BDFS blended namespace`
 
 It is an additive engine. It does not replace Pacstall, KDE Neon source discovery, target-specific package backends, or KPort's existing package definitions.
 
 ## Current implementation boundary
 
-The first implementation imports a pinned Git revision, checks out the exact commit, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` provenance/integrity manifest, and atomically stages the release below an already-mounted BDFS blended namespace.
+The target architecture places KPort's source admission, package identity, backend and target policy before Rust ARPE processing, with BDFS owning the resulting artifact and blended-namespace lifecycle. The current v1 slice is narrower: the Rust CLI itself acquires a caller-selected Git URL/ref, checks out the exact commit, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` integrity/provenance manifest, and stages that source snapshot below an already-mounted namespace. A separate KPort admission/target-policy adapter and BDFS-owned build/artifact handoff are not yet wired.
 
 The BDFS destination is a filesystem namespace, not a package registry API. ARPE writes through the mounted namespace as an ordinary filesystem client. It does **not** mount BDFS, load kernel modules, run privileged commands, publish to external package repositories, sign artifacts, or claim target-specific packages are buildable. Those remain separate, capability-gated integrations.
 
