@@ -100,6 +100,13 @@ _arch_from_tier() {
 }
 
 KPORT_ARCH="${CROSS_TARGET:-$(_arch_from_tier "$CPU_TIER")}"
+
+# A native RISC-V build must not proceed with an unknown/incomplete ISA.
+# Explicit cross-target selection remains a separate, generic target baseline.
+if [[ "$KPORT_ARCH" == "riscv64" && "$CPU_TIER" == "riscv64-unknown" && -z "$CROSS_TARGET" ]]; then
+  echo "[kport-build-flags] ERROR: RISC-V ISA evidence is missing or incomplete; refusing to emit native target flags." >&2
+  exit 2
+fi
 KPORT_CROSS="false"
 KPORT_CROSS_TRIPLE=""
 

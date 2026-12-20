@@ -205,39 +205,88 @@ detect_aarch64() {
 # V extension detection: 'v' in the single-letter block OR any zve* extension.
 
 detect_riscv64() {
-  local tier="riscv64-rv64gc"
+  local tier="riscv64-unknown"
 
+  # Accept only an explicit ISA string. Missing or malformed evidence must
+  # never be promoted to the RV64GC baseline.
+  local cpuinfo_path="${KPORT_CPUINFO_PATH:-/proc/cpuinfo}"
+  local dt_root="${KPORT_DEVICE_TREE_ROOT:-/sys/firmware/devicetree}"
   local isa_str
-  isa_str=$(grep -m1 '^isa' /proc/cpuinfo 2>/dev/null \
-    | sed 's/isa\s*:\s*//' | tr '[:upper:]' '[:lower:]')
+  isa_str=$(grep -m1 -E '^[[:space:]]*isa[[:space:]]*:' "$cpuinfo_path" 2>/dev/null \
+    | sed -E 's/^[[:space:]]*isa[[:space:]]*:[[:space:]]*//' \
+    | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
 
-  # Fallback: device tree riscv,isa property
+  # Fallback to the device-tree ISA property when Linux cpuinfo omits it.
   if [[ -z "$isa_str" ]]; then
-    isa_str=$(find /sys/firmware/devicetree -name 'riscv,isa' 2>/dev/null \
-      | head -1 | xargs -r cat 2>/dev/null | tr -d '\0' | tr '[:upper:]' '[:lower:]')
+    isa_str=$(find "$dt_root" -name 'riscv,isa' 2>/dev/null \
+      | head -1 | xargs -r cat 2>/dev/null | tr -d '\000' | tr -d '[:space:]' \
+      | tr '[:upper:]' '[:lower:]')
   fi
 
-  # V vector: 'v' in single-letter block (rv64...v...) or any zve* extension
-  if echo "$isa_str" | grep -qE '(^rv64[a-z]*v[a-z_]|_zve[0-9])'; then
-    tier="riscv64-rv64gcv"
+  local extensions=()
+  local valid_isa=false
+  if [[ "$isa_str" =~ ^rv64i([a-z0-9p_]+)$ ]] && [[ "$isa_str" != *_ && "$isa_str" != *__* ]]; then
+    valid_isa=true
+    local token normalized
+    local first=true
+    IFS='_' read -r -a isa_tokens <<< "$isa_str"
+    for token in "${isa_tokens[@]}"; do
+      normalized=$(printf '%s' "$token" | sed -E 's/[0-9]+p[0-9]+//g')
+      if [[ "$first" == true ]]; then
+        normalized="${normalized#rv64}"
+        first=false
+      fi
+      # Single-letter extensions may be compacted in the first token or
+      # represented as versioned underscore tokens (e.g. _m2p0).
+      if [[ "$normalized" =~ ^[a-z]$ ]]; then
+        extensions+=("$normalized")
+      elif [[ "$normalized" =~ ^[a-z]+$ ]]; then
+        local i
+        for ((i=0; i<${#normalized}; i++)); do
+          extensions+=("${normalized:i:1}")
+        done
+      fi
+    done
   fi
 
-  # Collect notable extensions
+  local has_i=false has_m=false has_a=false has_f=false has_d=false has_c=false has_v=false
+  local ext
+  for ext in "${extensions[@]}"; do
+    case "$ext" in
+      i) has_i=true ;; m) has_m=true ;; a) has_a=true ;;
+      f) has_f=true ;; d) has_d=true ;; c) has_c=true ;;
+      v) has_v=true ;;
+    esac
+  done
+
+  local gc_complete=false
+  if [[ "$valid_isa" == true && "$has_i" == true && "$has_m" == true && \
+        "$has_a" == true && "$has_f" == true && "$has_d" == true && "$has_c" == true ]]; then
+    gc_complete=true
+    tier="riscv64-rv64gc"
+    # Only the full single-letter V extension promotes the coarse tier.
+    # Zve subsets are recorded elsewhere and do not imply V or RVA23.
+    [[ "$has_v" == true ]] && tier="riscv64-rv64gcv"
+  fi
+
   local notable=()
-  for ext in zba zbb zbc zbs zkn zks zvl128b zvl256b zvl512b; do
-    echo "$isa_str" | grep -qF "_${ext}" && notable+=("$ext")
-  done
-  # Single-letter extras
-  for ext in v b h; do
-    echo "$isa_str" | grep -qE "^rv64[a-z]*${ext}" && notable+=("$ext")
-  done
+  if [[ "$valid_isa" == true ]]; then
+    for ext in zba zbb zbc zbs zkn zks zvl128b zvl256b zvl512b; do
+      [[ "_$isa_str" == *"_$ext"* ]] && notable+=("$ext")
+    done
+    for ext in v b h; do
+      for token in "${extensions[@]}"; do
+        [[ "$token" == "$ext" ]] && notable+=("$ext")
+      done
+    done
+  fi
   local flags="${notable[*]:-}"
 
   local model
-  model=$(grep -m1 '^uarch\|^mmu-type' /proc/cpuinfo 2>/dev/null \
-    | sed 's/.*:\s*//' | tr -s ' ' | head -c 80)
-  if [[ -z "$model" ]] && [[ -r /sys/firmware/devicetree/base/model ]]; then
-    model=$(tr -d '\0' < /sys/firmware/devicetree/base/model | head -c 80)
+  model=$(grep -m1 -E '^uarch|^mmu-type' "$cpuinfo_path" 2>/dev/null \
+    | sed 's/.*:[[:space:]]*//' | tr -s ' ' | head -c 80)
+  if [[ -z "$model" ]] && [[ -r "$dt_root/base/model" ]]; then
+    model=$(tr -d '\0' < "$dt_root/base/model" | head -c 80)
   fi
   [[ -z "$model" ]] && model="Unknown RISC-V"
 
@@ -253,7 +302,7 @@ detect_riscv64() {
 
 # ── Run detection ─────────────────────────────────────────────────────────────
 
-ARCH=$(uname -m)
+ARCH="${KPORT_UNAME_ARCH:-$(uname -m)}"
 raw_output=""
 
 case "$ARCH" in

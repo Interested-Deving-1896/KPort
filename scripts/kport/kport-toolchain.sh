@@ -232,6 +232,28 @@ cmd_check() {
     fi
   fi
 
+  # For RISC-V, verify the compiler identifies the requested target and
+  # accepts KPort's explicit Linux userspace baseline ABI. This is a
+  # non-linking syntax probe; it does not prove sysroot/package/runtime support.
+  if [[ "$arch" == "riscv64" ]] && command -v "${triple}-gcc" &>/dev/null; then
+    local compiler_target
+    compiler_target=$("${triple}-gcc" -dumpmachine 2>/dev/null || true)
+    if [[ "$compiler_target" == "$triple" ]]; then
+      echo "  OK: compiler target triple $compiler_target"
+    else
+      echo "  MISMATCH: compiler target triple '$compiler_target' (expected $triple)"
+      ok=false
+    fi
+
+    if printf 'int kport_riscv_abi_probe(void) { return 0; }\n' | \
+      "${triple}-gcc" -march=rv64gc -mabi=lp64d -x c -fsyntax-only - >/dev/null 2>&1; then
+      echo "  OK: compiler accepts -march=rv64gc -mabi=lp64d"
+    else
+      echo "  MISMATCH: compiler rejected KPort RV64GC/LP64D target flags"
+      ok=false
+    fi
+  fi
+
   local cmake_file="${TOOLCHAIN_DIR}/${arch}-linux-gnu.cmake"
   if [[ -f "$cmake_file" ]]; then
     echo "  OK: CMake toolchain file ${cmake_file}"
