@@ -134,7 +134,10 @@ fn prepare_namespace_destination(root: &Path, relative: &Path) -> Result<PathBuf
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                     fs::create_dir(&parent).map_err(|e| {
-                        format!("cannot create namespace directory {}: {e}", parent.display())
+                        format!(
+                            "cannot create namespace directory {}: {e}",
+                            parent.display()
+                        )
                     })?;
                 }
                 Err(error) => {
@@ -145,7 +148,10 @@ fn prepare_namespace_destination(root: &Path, relative: &Path) -> Result<PathBuf
                 }
             }
             let canonical = fs::canonicalize(&parent).map_err(|e| {
-                format!("cannot resolve namespace directory {}: {e}", parent.display())
+                format!(
+                    "cannot resolve namespace directory {}: {e}",
+                    parent.display()
+                )
             })?;
             if !canonical.starts_with(root) {
                 return Err("namespace destination escapes the mounted namespace root".into());
@@ -492,10 +498,8 @@ mod tests {
         let outside = tempfile::tempdir().unwrap();
         symlink(outside.path(), root.path().join("escape")).unwrap();
 
-        let result = prepare_namespace_destination(
-            root.path(),
-            Path::new("escape/created/release"),
-        );
+        let result =
+            prepare_namespace_destination(root.path(), Path::new("escape/created/release"));
         assert!(result.is_err());
         assert!(!outside.path().join("created").exists());
     }
