@@ -157,13 +157,13 @@ exit 0
                 path.chmod(0o755)
             rustup = bindir / "rustup"
             rustup.write_text(
-                "#!/bin/sh\\necho riscv64gc-unknown-linux-gnu\\n",
+                "#!/bin/sh\necho riscv64gc-unknown-linux-gnu\n",
                 encoding="utf-8",
             )
             rustup.chmod(0o755)
             (toolchain_dir / "riscv64-linux-gnu.cmake").write_text(
-                'set(CMAKE_SYSTEM_PROCESSOR riscv64)\\n'
-                'set(CROSS_TRIPLE "riscv64-linux-gnu")\\n',
+                'set(CMAKE_SYSTEM_PROCESSOR riscv64)\n'
+                'set(CROSS_TRIPLE "riscv64-linux-gnu")\n',
                 encoding="utf-8",
             )
             env = os.environ.copy()
