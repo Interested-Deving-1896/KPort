@@ -49,6 +49,7 @@ struct ReleaseManifest {
     source_url: String,
     requested_revision: String,
     resolved_commit: String,
+    resolved_tree: String,
     namespace_path: String,
     files: Vec<FileRecord>,
 }
@@ -389,6 +390,14 @@ fn import_source(
     {
         return Err("Git did not return a full commit object ID".into());
     }
+    let resolved_tree = git(["rev-parse", "HEAD^{tree}"], Some(&checkout_path))?
+        .trim()
+        .to_string();
+    if !matches!(resolved_tree.len(), 40 | 64)
+        || !resolved_tree.chars().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err("Git did not return a full tree object ID".into());
+    }
 
     // Immutable, version-addressed releases may coexist without replacing one another.
     let relative = requested_namespace_path.unwrap_or_else(|| {
@@ -420,6 +429,7 @@ fn import_source(
         source_url,
         requested_revision: revision.into(),
         resolved_commit,
+        resolved_tree,
         namespace_path: relative.to_string_lossy().replace('\\', "/"),
         files,
     };
@@ -444,6 +454,13 @@ fn verify_release(release_dir: &Path) -> Result<(), String> {
         serde_json::from_slice(&raw).map_err(|e| format!("invalid release manifest: {e}"))?;
     if manifest.schema_version != 1 || manifest.engine != "KPort ARPE" {
         return Err("unsupported ARPE manifest schema or engine identifier".into());
+    }
+    if !matches!(manifest.resolved_commit.len(), 40 | 64)
+        || !manifest.resolved_commit.chars().all(|c| c.is_ascii_hexdigit())
+        || !matches!(manifest.resolved_tree.len(), 40 | 64)
+        || !manifest.resolved_tree.chars().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err("release manifest contains an invalid Git commit or tree object ID".into());
     }
     let actual = collect_files(release_dir, true)?;
     let mut expected = manifest.files;
@@ -524,6 +541,7 @@ mod tests {
             source_url: "https://example.invalid/fixture.git".into(),
             requested_revision: "v1".into(),
             resolved_commit: "0123456789012345678901234567890123456789".into(),
+            resolved_tree: "abcdef0123456789abcdef0123456789abcdef01".into(),
             namespace_path: "packages/fixture".into(),
             files,
         };
@@ -567,10 +585,17 @@ fn imports_local_git_source_into_versioned_namespace() {
         .unwrap()
         .trim()
         .to_string();
+    let tree = git(["rev-parse", "HEAD^{tree}"], Some(&source_dir))
+        .unwrap()
+        .trim()
+        .to_string();
     import_source(&source_url, "v1.0.0", "fixture", &namespace, None).unwrap();
 
     let release_dir = namespace.join("packages").join("fixture").join(commit);
     assert!(release_dir.join("payload.txt").is_file());
     assert!(release_dir.join("arpe-release.json").is_file());
+    let manifest: ReleaseManifest =
+        serde_json::from_slice(&fs::read(release_dir.join("arpe-release.json")).unwrap()).unwrap();
+    assert_eq!(manifest.resolved_tree, tree);
     assert!(verify_release(&release_dir).is_ok());
 }
