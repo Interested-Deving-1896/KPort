@@ -120,7 +120,7 @@ class RiscvIsaDetectionTests(unittest.TestCase):
             dt_root = Path(directory) / "devicetree"
             isa_file = dt_root / "base" / "cpus" / "cpu@0" / "riscv,isa"
             isa_file.parent.mkdir(parents=True)
-            isa_file.write_bytes(b"rv64imafdc_zicsr_zifencei\\x00")
+            isa_file.write_bytes(b"rv64imafdc_zicsr_zifencei\x00")
             with tempfile.NamedTemporaryFile("w", encoding="utf-8") as cpuinfo:
                 env = os.environ.copy()
                 env.update({
