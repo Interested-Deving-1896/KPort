@@ -76,6 +76,45 @@ class RiscvIsaDetectionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("ISA evidence is missing or incomplete", result.stderr)
 
+    def test_riscv_cross_toolchain_metadata_is_explicit_and_plan_only(self):
+        toolchain = ROOT / "scripts" / "kport" / "kport-toolchain.sh"
+        with tempfile.TemporaryDirectory() as directory:
+            env = os.environ.copy()
+            env["KPORT_TOOLCHAIN_DIR"] = directory
+            result = subprocess.run(
+                ["bash", str(toolchain), "env", "riscv64"],
+                check=True, capture_output=True, text=True, env=env,
+            )
+            self.assertIn('CROSS_COMPILE="riscv64-linux-gnu-"', result.stdout)
+            self.assertIn('CC="riscv64-linux-gnu-gcc"', result.stdout)
+            self.assertIn('CARGO_BUILD_TARGET="riscv64gc-unknown-linux-gnu"', result.stdout)
+            cmake_file = Path(directory) / "riscv64-linux-gnu.cmake"
+            self.assertTrue(cmake_file.is_file())
+            cmake = cmake_file.read_text(encoding="utf-8")
+            self.assertIn("set(CMAKE_SYSTEM_PROCESSOR riscv64)", cmake)
+            self.assertIn('set(CROSS_TRIPLE "riscv64-linux-gnu")', cmake)
+            self.assertIn("set(CMAKE_FIND_ROOT_PATH /usr/riscv64-linux-gnu)", cmake)
+
+    def test_riscv_cross_flags_use_target_baseline_not_build_host_native(self):
+        env = os.environ.copy()
+        env.update({
+            "CPU_TIER": "x86-64-v1",
+            "GPU_TIER": "gpu-sw",
+            "NPU_TIER": "npu-none",
+            "KPORT_HARDWARE_CONF": "/nonexistent-kport-test-hardware.conf",
+        })
+        result = subprocess.run(
+            ["bash", str(BUILD_FLAGS), "--cross", "riscv64", "--json"],
+            check=True, capture_output=True, text=True, env=env,
+        )
+        values = json.loads(result.stdout)
+        self.assertEqual(values["KPORT_ARCH"], "riscv64")
+        self.assertEqual(values["KPORT_CROSS"], "true")
+        self.assertEqual(values["KPORT_CROSS_TRIPLE"], "riscv64-linux-gnu")
+        self.assertIn("-march=rv64gc", values["KPORT_CFLAGS"])
+        self.assertIn("-mabi=lp64d", values["KPORT_CFLAGS"])
+        self.assertNotIn("-march=native", values["KPORT_CFLAGS"])
+
 
 if __name__ == "__main__":
     unittest.main()
