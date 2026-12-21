@@ -49,6 +49,8 @@ jobs:
           import json, os
           payload = json.loads(os.environ["BUG_JSON"])
           bugs = payload.get("bugs", [])
+          def cell(value):
+              return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ").replace("`", "\\`")
           print("FSA KDE Bugzilla source:", payload.get("source_id"))
           print("Public records returned:", len(bugs))
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
