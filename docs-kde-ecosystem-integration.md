@@ -48,10 +48,34 @@ Private bugs and fields must remain absent when the public API does not expose t
 - Do not claim full issue coverage: public Bugzilla APIs omit private records and access-controlled fields.
 - Do not claim a KDE project is buildable or package-qualified merely because it exists in Invent, GitHub, or Bugzilla.
 
+## FSA Bugzilla engine integration
+
+KPort consumes the shared FSA Bugzilla read-only engine through
+`.github/workflows/kde-bugzilla-fsa-query.yml`. The KPort workflow calls FSA's
+reusable `bugzilla-readonly-query.yml` workflow at an immutable revision and
+passes only an exact product name plus optional component/status filters and a
+bounded result limit. It does not pass credentials.
+
+The initial KPort entry point is manual (`workflow_dispatch`) so product and
+component mappings are operator-supplied rather than guessed. It reports only
+bounded issue metadata and deliberately does not render upstream summaries or
+comments as workflow instructions. Automated schedules, persistent ingestion,
+and project/component mappings require separate fixture-backed implementation
+and review.
+
+FSA owns the reusable transport/query policy; KPort owns KDE-specific mapping,
+triage, package/build correlation, and presentation. The FSA reusable workflow
+is currently pinned to commit
+`7ba4026210d9f6bf3b100bce80ba6ac760efed34` from draft
+[FSA PR #1615](https://github.com/Interested-Deving-1896/fork-sync-all/pull/1615).
+Update that pin only after the FSA change is independently reviewed and merged.
+
 ## Implementation sequence
 
-- **v1 (this change):** source authority registry, JSON Schema, offline validator, regression tests, and ownership/safety documentation.
-- **v2:** read-only Bugzilla client with deterministic fixtures, bounded pagination, explicit field allowlist, and offline replay tests.
+- **v1:** source authority registry, JSON Schema, offline validator, regression tests, and ownership/safety documentation.
+- **v2 (initial slice):** FSA-owned public read-only Bugzilla adapter and reusable workflow, consumed by KPort through an explicit manual query entry point.
+- **v3:** Invent project/group discovery adapter; GitHub mirror cross-reference and drift report; no automatic sync.
+- **v4:** reviewed project-to-Bugzilla component mapping and read-only KPort triage view.
 - **v3:** Invent project/group discovery adapter; GitHub mirror cross-reference and drift report; no automatic sync.
 - **v4:** reviewed project-to-Bugzilla component mapping and read-only KPort triage view.
 - **v5:** package/build evidence correlation and optional notifications, still without upstream issue mutation or automatic package promotion.
