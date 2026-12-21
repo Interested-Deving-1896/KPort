@@ -46,11 +46,11 @@ jobs:
           BUG_JSON: ${{ needs.query.outputs.bug_json }}
         run: |
           python3 - <<'PYEOF'
-          import json, os
+          import html, json, os
           payload = json.loads(os.environ["BUG_JSON"])
           bugs = payload.get("bugs", [])
           def cell(value):
-              return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ").replace("`", "\\`")
+              return html.escape(str(value), quote=True).replace("|", "&#124;").replace("\r", " ").replace("\n", " ").replace("`", "&#96;")
           print("FSA KDE Bugzilla source:", payload.get("source_id"))
           print("Public records returned:", len(bugs))
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
@@ -62,7 +62,7 @@ jobs:
               for bug in bugs:
                   # Never render untrusted summaries/comments into workflow Markdown.
                   summary.write(
-                      f"| {bug.get('id', '')} | {bug.get('status', '')} | "
-                      f"{bug.get('product', '')} | {bug.get('component', '')} |\n"
+                      f"| {cell(bug.get('id', ''))} | {cell(bug.get('status', ''))} | "
+                      f"{cell(bug.get('product', ''))} | {cell(bug.get('component', ''))} |\\n"
                   )
           PYEOF
