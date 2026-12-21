@@ -18,11 +18,11 @@ KDE's GitHub organization explicitly describes itself as an official read-only m
 
 ## Bugzilla integration
 
-Use KDE Bugzilla's public REST API rooted at `https://bugs.kde.org/rest`. The intended read operations are:
+Use KDE Bugzilla's public REST API rooted at `https://bugs.kde.org/rest` (see the [Bugzilla REST API reference](https://bugzilla.readthedocs.io/en/latest/api/core/v1/bug.html) and [Product API reference](https://bugzilla.readthedocs.io/en/latest/api/core/v1/product.html)). The intended read operations are:
 
 - Bug records and search: `GET /bug` and `GET /bug/{id}`.
 - Product catalogue: `GET /product`.
-- Product/component metadata: `GET /product/{product}/component` where supported by the deployed Bugzilla API.
+- Product/component metadata: `GET /product/{id_or_name}`; the product response includes its component catalogue.
 
 The connector should normalize bug ID, product, component, status, resolution, severity, priority, summary, creation/update timestamps, and canonical browser URL. Preserve upstream IDs and timestamps; never rewrite or silently reinterpret Bugzilla status semantics.
 
