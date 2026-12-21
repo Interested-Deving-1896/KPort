@@ -1,0 +1,35 @@
+name: KDE Ecosystem Contract
+
+on:
+  push:
+    paths:
+      - 'config/kde-ecosystem-sources.json'
+      - 'config/kde-ecosystem-sources.schema.json'
+      - 'scripts/kport/validate-kde-ecosystem.py'
+      - 'tests/test_kde_ecosystem_sources.py'
+      - 'docs-kde-ecosystem-integration.md'
+      - '.github/workflows/kde-ecosystem-contract.yml'
+  pull_request:
+    paths:
+      - 'config/kde-ecosystem-sources.json'
+      - 'config/kde-ecosystem-sources.schema.json'
+      - 'scripts/kport/validate-kde-ecosystem.py'
+      - 'tests/test_kde_ecosystem_sources.py'
+      - 'docs-kde-ecosystem-integration.md'
+      - '.github/workflows/kde-ecosystem-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate KDE source registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate source registry
+        run: python3 scripts/kport/validate-kde-ecosystem.py
+      - name: Run KDE source registry regression tests
+        run: python3 -m unittest discover -s tests -p 'test_kde_ecosystem_sources.py' -v
