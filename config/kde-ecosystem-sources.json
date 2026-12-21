@@ -1,0 +1,61 @@
+{
+  "$schema": "./kde-ecosystem-sources.schema.json",
+  "contract": "kport.kde-ecosystem-sources/v1",
+  "policy": {
+    "default_access": "read_only",
+    "upstream_writes_enabled": false,
+    "automatic_mirroring": false,
+    "automatic_issue_mutations": false,
+    "automatic_package_admission": false,
+    "require_immutable_revision_for_builds": true
+  },
+  "sources": [
+    {
+      "id": "kde-invent",
+      "name": "KDE Invent",
+      "kind": "gitlab",
+      "base_url": "https://invent.kde.org",
+      "api_url": "https://invent.kde.org/api/v4",
+      "namespace": "KDE",
+      "role": "canonical_source_host",
+      "authority": ["repository_identity", "source_revision", "merge_requests", "project_metadata"],
+      "access": "read_only",
+      "write_enabled": false,
+      "discovery_enabled": true,
+      "notes": "Canonical KDE development host. Use Invent project/group metadata and immutable Git revisions for source admission and build planning."
+    },
+    {
+      "id": "kde-github-mirror",
+      "name": "KDE GitHub mirror",
+      "kind": "github",
+      "base_url": "https://github.com/KDE",
+      "api_url": "https://api.github.com/orgs/KDE",
+      "namespace": "KDE",
+      "role": "read_only_discovery_mirror",
+      "authority": ["mirror_repository_discovery", "public_mirror_metadata"],
+      "access": "read_only",
+      "write_enabled": false,
+      "discovery_enabled": true,
+      "notes": "Official read-only mirror. Never target this organization for pull requests, pushes, releases, issue mutations, or source-of-truth decisions."
+    },
+    {
+      "id": "kde-bugzilla",
+      "name": "KDE Bugzilla",
+      "kind": "bugzilla",
+      "base_url": "https://bugs.kde.org",
+      "api_url": "https://bugs.kde.org/rest",
+      "namespace": "KDE",
+      "role": "canonical_issue_tracker",
+      "authority": ["bug_identity", "bug_status", "product_component_classification", "public_bug_history"],
+      "access": "read_only",
+      "write_enabled": false,
+      "discovery_enabled": true,
+      "endpoints": {
+        "bugs": "/bug",
+        "products": "/product",
+        "components": "/product/{product}/component"
+      },
+      "notes": "Read public bug and product/component metadata through Bugzilla REST. Private records remain inaccessible; comments, attachments, account data, and write operations are out of scope."
+    }
+  ]
+}
