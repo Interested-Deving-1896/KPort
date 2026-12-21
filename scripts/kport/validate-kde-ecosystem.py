@@ -14,10 +14,10 @@ EXPECTED = {
     "kde-github-mirror": ("github", "read_only_discovery_mirror"),
     "kde-bugzilla": ("bugzilla", "canonical_issue_tracker"),
 }
-FORBIDDEN_KEYS = {
-    "token", "access_token", "password", "secret", "cookie",
-    "private_key", "authorization", "api_key", "oauth_token",
-}
+FORBIDDEN_KEY_MARKERS = (
+    "token", "password", "secret", "cookie", "private_key",
+    "authorization", "api_key", "credential",
+)
 
 
 def validate(data: object) -> list[str]:
@@ -65,8 +65,8 @@ def validate(data: object) -> list[str]:
             parsed = urlparse(value) if isinstance(value, str) else None
             if not parsed or parsed.scheme != "https" or not parsed.netloc:
                 errors.append(f"{sid}.{field} must be an absolute HTTPS URL")
-        lowered = {str(k).lower() for k in source}
-        if lowered & FORBIDDEN_KEYS:
+        lowered = [str(k).lower() for k in source]
+        if any(marker in key for key in lowered for marker in FORBIDDEN_KEY_MARKERS):
             errors.append(f"{sid} contains a credential-bearing field")
         if sid == "kde-github-mirror" and source.get("role") != "read_only_discovery_mirror":
             errors.append("GitHub organization must remain a read-only discovery mirror")
