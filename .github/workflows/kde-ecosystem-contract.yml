@@ -9,6 +9,7 @@ on:
       - 'tests/test_kde_ecosystem_sources.py'
       - 'docs-kde-ecosystem-integration.md'
       - '.github/workflows/kde-ecosystem-contract.yml'
+      - '.github/workflows/kde-bugzilla-fsa-query.yml'
   pull_request:
     paths:
       - 'config/kde-ecosystem-sources.json'
@@ -17,6 +18,7 @@ on:
       - 'tests/test_kde_ecosystem_sources.py'
       - 'docs-kde-ecosystem-integration.md'
       - '.github/workflows/kde-ecosystem-contract.yml'
+      - '.github/workflows/kde-bugzilla-fsa-query.yml'
   workflow_dispatch:
 
 permissions:
