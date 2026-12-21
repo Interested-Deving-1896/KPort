@@ -63,6 +63,6 @@ jobs:
                   # Never render untrusted summaries/comments into workflow Markdown.
                   summary.write(
                       f"| {cell(bug.get('id', ''))} | {cell(bug.get('status', ''))} | "
-                      f"{cell(bug.get('product', ''))} | {cell(bug.get('component', ''))} |\\n"
+                      f"{cell(bug.get('product', ''))} | {cell(bug.get('component', ''))} |\n"
                   )
           PYEOF
