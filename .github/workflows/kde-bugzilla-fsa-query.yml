@@ -1,0 +1,66 @@
+name: KDE Bugzilla via FSA Read-only Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: "Exact KDE Bugzilla product name (do not guess)"
+        required: true
+        type: string
+      component:
+        description: "Optional exact KDE Bugzilla component"
+        required: false
+        type: string
+      status:
+        description: "Optional exact Bugzilla status filter"
+        required: false
+        type: string
+      limit:
+        description: "Maximum number of public bugs to retrieve (1-50)"
+        required: false
+        default: 25
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  query:
+    name: Query KDE Bugzilla through FSA
+    uses: Interested-Deving-1896/fork-sync-all/.github/workflows/bugzilla-readonly-query.yml@7ba4026210d9f6bf3b100bce80ba6ac760efed34
+    with:
+      source_id: kde-bugzilla
+      product: ${{ inputs.product }}
+      component: ${{ inputs.component }}
+      status: ${{ inputs.status }}
+      limit: ${{ inputs.limit }}
+
+  summarize:
+    name: Summarize read-only result
+    needs: query
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Report bounded issue metadata
+        env:
+          BUG_JSON: ${{ needs.query.outputs.bug_json }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os
+          payload = json.loads(os.environ["BUG_JSON"])
+          bugs = payload.get("bugs", [])
+          print("FSA KDE Bugzilla source:", payload.get("source_id"))
+          print("Public records returned:", len(bugs))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## KDE Bugzilla — FSA read-only query\n\n")
+              summary.write(f"- Source: `{payload.get('source_id', 'unknown')}`\n")
+              summary.write(f"- Records returned: **{len(bugs)}**\n")
+              summary.write("- Mode: public read-only; no upstream mutations\n\n")
+              summary.write("| Bug ID | Status | Product | Component |\n|---:|---|---|---|\n")
+              for bug in bugs:
+                  # Never render untrusted summaries/comments into workflow Markdown.
+                  summary.write(
+                      f"| {bug.get('id', '')} | {bug.get('status', '')} | "
+                      f"{bug.get('product', '')} | {bug.get('component', '')} |\n"
+                  )
+          PYEOF
