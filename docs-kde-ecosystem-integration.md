@@ -76,8 +76,6 @@ Update that pin only after the FSA change is independently reviewed and merged.
 - **v2 (initial slice):** FSA-owned public read-only Bugzilla adapter and reusable workflow, consumed by KPort through an explicit manual query entry point.
 - **v3:** Invent project/group discovery adapter; GitHub mirror cross-reference and drift report; no automatic sync.
 - **v4:** reviewed project-to-Bugzilla component mapping and read-only KPort triage view.
-- **v3:** Invent project/group discovery adapter; GitHub mirror cross-reference and drift report; no automatic sync.
-- **v4:** reviewed project-to-Bugzilla component mapping and read-only KPort triage view.
 - **v5:** package/build evidence correlation and optional notifications, still without upstream issue mutation or automatic package promotion.
 
 ## Relationship to existing KDE work
