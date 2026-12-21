@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kport.invalid/schemas/kde-ecosystem-sources-v1.schema.json",
+  "title": "KPort KDE ecosystem source registry",
+  "type": "object",
+  "required": ["contract", "policy", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "contract": {"const": "kport.kde-ecosystem-sources/v1"},
+    "policy": {
+      "type": "object",
+      "required": ["default_access", "upstream_writes_enabled", "automatic_mirroring", "automatic_issue_mutations", "automatic_package_admission", "require_immutable_revision_for_builds"],
+      "additionalProperties": false,
+      "properties": {
+        "default_access": {"const": "read_only"},
+        "upstream_writes_enabled": {"const": false},
+        "automatic_mirroring": {"const": false},
+        "automatic_issue_mutations": {"const": false},
+        "automatic_package_admission": {"const": false},
+        "require_immutable_revision_for_builds": {"const": true}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "base_url", "api_url", "namespace", "role", "authority", "access", "write_enabled", "discovery_enabled", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
+          "name": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["gitlab", "github", "bugzilla"]},
+          "base_url": {"type": "string", "pattern": "^https://"},
+          "api_url": {"type": "string", "pattern": "^https://"},
+          "namespace": {"type": "string", "minLength": 1},
+          "role": {"enum": ["canonical_source_host", "read_only_discovery_mirror", "canonical_issue_tracker"]},
+          "authority": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "access": {"const": "read_only"},
+          "write_enabled": {"const": false},
+          "discovery_enabled": {"type": "boolean"},
+          "notes": {"type": "string", "minLength": 1},
+          "endpoints": {
+            "type": "object",
+            "additionalProperties": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}
