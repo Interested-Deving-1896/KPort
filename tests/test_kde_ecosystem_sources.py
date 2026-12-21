@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -5,8 +6,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts" / "kport"))
-from validate_kde_ecosystem import validate
+MODULE_PATH = ROOT / "scripts/kport/validate-kde-ecosystem.py"
+SPEC = importlib.util.spec_from_file_location("validate_kde_ecosystem", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+validate = MODULE.validate
 
 
 class KdeEcosystemRegistryTests(unittest.TestCase):
@@ -61,7 +66,7 @@ class KdeEcosystemRegistryTests(unittest.TestCase):
 
     def test_cli_validation(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/kport/validate-kde-ecosystem.py")],
+            [sys.executable, str(MODULE_PATH)],
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
