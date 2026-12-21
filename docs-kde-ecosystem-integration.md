@@ -66,7 +66,7 @@ and review.
 FSA owns the reusable transport/query policy; KPort owns KDE-specific mapping,
 triage, package/build correlation, and presentation. The FSA reusable workflow
 is currently pinned to commit
-`7ba4026210d9f6bf3b100bce80ba6ac760efed34` from draft
+`331a8a8ffe49b0bacc2554d6b5bfcfe5e04d6ea6` from draft
 [FSA PR #1615](https://github.com/Interested-Deving-1896/fork-sync-all/pull/1615).
 Update that pin only after the FSA change is independently reviewed and merged.
 
