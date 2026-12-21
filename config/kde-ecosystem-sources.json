@@ -18,7 +18,12 @@
       "api_url": "https://invent.kde.org/api/v4",
       "namespace": "KDE",
       "role": "canonical_source_host",
-      "authority": ["repository_identity", "source_revision", "merge_requests", "project_metadata"],
+      "authority": [
+        "repository_identity",
+        "source_revision",
+        "merge_requests",
+        "project_metadata"
+      ],
       "access": "read_only",
       "write_enabled": false,
       "discovery_enabled": true,
@@ -32,7 +37,10 @@
       "api_url": "https://api.github.com/orgs/KDE",
       "namespace": "KDE",
       "role": "read_only_discovery_mirror",
-      "authority": ["mirror_repository_discovery", "public_mirror_metadata"],
+      "authority": [
+        "mirror_repository_discovery",
+        "public_mirror_metadata"
+      ],
       "access": "read_only",
       "write_enabled": false,
       "discovery_enabled": true,
@@ -46,14 +54,19 @@
       "api_url": "https://bugs.kde.org/rest",
       "namespace": "KDE",
       "role": "canonical_issue_tracker",
-      "authority": ["bug_identity", "bug_status", "product_component_classification", "public_bug_history"],
+      "authority": [
+        "bug_identity",
+        "bug_status",
+        "product_component_classification",
+        "public_bug_history"
+      ],
       "access": "read_only",
       "write_enabled": false,
       "discovery_enabled": true,
       "endpoints": {
         "bugs": "/bug",
         "products": "/product",
-        "components": "/product/{product}/component"
+        "components": "embedded in /product/{id_or_name} response"
       },
       "notes": "Read public bug and product/component metadata through Bugzilla REST. Private records remain inaccessible; comments, attachments, account data, and write operations are out of scope."
     }
