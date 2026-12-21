@@ -27,7 +27,7 @@ permissions:
 jobs:
   query:
     name: Query KDE Bugzilla through FSA
-    uses: Interested-Deving-1896/fork-sync-all/.github/workflows/bugzilla-readonly-query.yml@7ba4026210d9f6bf3b100bce80ba6ac760efed34
+    uses: Interested-Deving-1896/fork-sync-all/.github/workflows/bugzilla-readonly-query.yml@331a8a8ffe49b0bacc2554d6b5bfcfe5e04d6ea6
     with:
       source_id: kde-bugzilla
       product: ${{ inputs.product }}
