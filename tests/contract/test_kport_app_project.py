@@ -40,6 +40,9 @@ class KPortProjectPlanTests(unittest.TestCase):
             lambda d: d["build"].update(targets="not-an-array"),
             lambda d: d.update(dependencies=["not-an-object"]),
             lambda d: d.update(dependencies=[{"name": [], "kind": "build"}]),
+            lambda d: d.update(project_type=[]),
+            lambda d: d["build"].update(system=[]),
+            lambda d: d.update(dependencies=[{"name": "dep", "kind": []}]),
         )
         for mutate in mutations:
             data = copy.deepcopy(self.data)
