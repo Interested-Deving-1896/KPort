@@ -32,7 +32,7 @@ def validate_manifest(manifest):
         raise ValueError("invalid project_id")
     if not all(_nonempty_string(manifest[key]) for key in ("name", "version")):
         raise ValueError("name and version must be non-empty strings")
-    if manifest["project_type"] not in PROJECT_TYPES:
+    if not isinstance(manifest["project_type"], str) or manifest["project_type"] not in PROJECT_TYPES:
         raise ValueError("unsupported project_type")
 
     source = manifest["source"]
@@ -55,7 +55,7 @@ def validate_manifest(manifest):
         raise ValueError("license.expression must be a non-empty string")
 
     build = manifest["build"]
-    if not isinstance(build, dict) or build.get("system") not in BUILD_SYSTEMS:
+    if not isinstance(build, dict) or not isinstance(build.get("system"), str) or build.get("system") not in BUILD_SYSTEMS:
         raise ValueError("unsupported build.system")
     if "adapter" in build and not _nonempty_string(build["adapter"]):
         raise ValueError("build.adapter must be a non-empty string")
@@ -69,7 +69,7 @@ def validate_manifest(manifest):
     for index, dependency in enumerate(dependencies):
         if not isinstance(dependency, dict):
             raise ValueError("dependencies[{}] must be an object".format(index))
-        if not _nonempty_string(dependency.get("name")) or dependency.get("kind") not in DEPENDENCY_KINDS:
+        if not _nonempty_string(dependency.get("name")) or not isinstance(dependency.get("kind"), str) or dependency.get("kind") not in DEPENDENCY_KINDS:
             raise ValueError("dependencies[{}] requires a non-empty name and supported kind".format(index))
         if "constraint" in dependency and not isinstance(dependency["constraint"], str):
             raise ValueError("dependencies[{}].constraint must be a string".format(index))
