@@ -51,5 +51,39 @@ class KPortProjectPlanTests(unittest.TestCase):
                 agnostic_app_project.package_plan(data)
 
 
+    def test_rejects_unknown_fields_at_every_contract_level(self):
+        mutations = (
+            lambda d: d.update(untrusted_command="echo unsafe"),
+            lambda d: d["source"].update(extra="value"),
+            lambda d: d["license"].update(extra="value"),
+            lambda d: d["build"].update(extra="value"),
+            lambda d: d.update(dependencies=[{"name": "dep", "kind": "build", "extra": True}]),
+            lambda d: d.update(outputs=[{"kind": "binary", "extra": True}]),
+            lambda d: d.update(runtime={"extra": True}),
+            lambda d: d.update(provenance={"extra": True}),
+        )
+        for mutate in mutations:
+            data = copy.deepcopy(self.data)
+            mutate(data)
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                agnostic_app_project.validate_manifest(data)
+
+    def test_validates_optional_schema_sections(self):
+        mutations = (
+            lambda d: d.update(platforms=["linux", "linux"]),
+            lambda d: d.update(architectures=["amd64", "amd64"]),
+            lambda d: d["build"].update(options={"unsafe": None}),
+            lambda d: d["license"].update(license_files="COPYING"),
+            lambda d: d.update(outputs=[{"kind": "unknown"}]),
+            lambda d: d.update(runtime={"services": "not-an-array"}),
+            lambda d: d.update(provenance={"patches": [1]}),
+        )
+        for mutate in mutations:
+            data = copy.deepcopy(self.data)
+            mutate(data)
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                agnostic_app_project.validate_manifest(data)
+
+
 if __name__ == "__main__":
     unittest.main()
