@@ -73,6 +73,7 @@ class KPortProjectPlanTests(unittest.TestCase):
             lambda d: d.update(platforms=["linux", "linux"]),
             lambda d: d.update(architectures=["amd64", "amd64"]),
             lambda d: d["build"].update(options={"unsafe": None}),
+            lambda d: d["source"].update(subdirectory=[]),
             lambda d: d["license"].update(license_files="COPYING"),
             lambda d: d.update(outputs=[{"kind": "unknown"}]),
             lambda d: d.update(runtime={"services": "not-an-array"}),
