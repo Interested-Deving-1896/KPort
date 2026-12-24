@@ -56,7 +56,8 @@ def validate_artifact_inventory(report, *, max_artifacts=10000,
             raise ArtifactEvidenceError("artifacts[{}].size must be a non-negative integer".format(index))
         if artifact["file_type"] != "regular":
             raise ArtifactEvidenceError("only regular files are admissible")
-        if artifact["symlink"] is not False or artifact["hardlink_count"] != 1:
+        hardlink_count = artifact["hardlink_count"]
+        if artifact["symlink"] is not False or isinstance(hardlink_count, bool) or not isinstance(hardlink_count, int) or hardlink_count != 1:
             raise ArtifactEvidenceError("links are not admissible")
         total_bytes += size
         if total_bytes > max_total_bytes:
