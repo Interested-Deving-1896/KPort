@@ -25,3 +25,21 @@ The initial profile should model GNUstep core as a build/runtime dependency as a
 ## Shared contract and safety
 
 The canonical schema is `schemas/agnostic-app-project/v1/project.schema.json`. Keep source import, build, package generation, package testing and repository publication as separate gated stages. A package build does not automatically publish to a live repository. Preserve GPL-3.0 obligations and source correspondence for distributed binaries.
+
+## Artifact admission and package isolation
+
+KPort must not treat a build plan or a file labelled as an artifact as proof
+that a build ran safely. Before package generation, require a BDFS attestation
+that binds the exact source commit, manifest digest, adapter version, guest
+image/policy digest, toolchain identity, target architecture and output SHA-256
+digests. Reject missing, unsigned or mismatched attestations according to the
+configured trust policy; do not infer authenticity from a source pin alone.
+
+Package build, install and removal tests must run in disposable, unprivileged
+roots with no repository publication credentials or host package-manager
+socket. Keep package outputs quarantined until dependency closure, file
+ownership, license/source correspondence and install/remove checks pass.
+Repository publication remains a separate explicit approval gate. Until the
+BDFS VM attestation interface and KPort package-test backend are implemented
+and exercised, this adapter remains plan-only and must not claim package
+validation has occurred.
