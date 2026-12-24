@@ -51,6 +51,18 @@ class KPortProjectPlanTests(unittest.TestCase):
                 agnostic_app_project.package_plan(data)
 
 
+    def test_rejects_non_finite_build_options_and_non_array_outputs(self):
+        mutations = (
+            lambda d: d["build"].update(options={"not-a-number": float("nan")}),
+            lambda d: d["build"].update(options={"infinity": float("inf")}),
+            lambda d: d.update(outputs={"kind": "binary"}),
+        )
+        for mutate in mutations:
+            data = copy.deepcopy(self.data)
+            mutate(data)
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                agnostic_app_project.validate_manifest(data)
+
     def test_rejects_unknown_fields_at_every_contract_level(self):
         mutations = (
             lambda d: d.update(untrusted_command="echo unsafe"),
