@@ -44,16 +44,28 @@ BDFS VM attestation interface and KPort package-test backend are implemented
 and exercised, this adapter remains plan-only and must not claim package
 validation has occurred.
 
-
 ## Explicit BDFS evidence admission step
 
-The plan now places `verify-bdfs-attestation-and-host-evidence` before
+The plan places `verify-bdfs-attestation-and-host-evidence` before
 `consume-attested-bdfs-artifacts`. This is an ordered gate, not an implemented
 cryptographic verifier: KPort must not treat a structurally valid host report,
 fixture, source pin, or plan as authenticated evidence. The verifier must
 independently authenticate the BDFS attestation and host identity, bind the
 source/manifest/toolchain/guest-image/policy/architecture and output digests,
-and reject missing, stale, unsigned, or mismatched evidence. Until that
-trusted verifier and disposable package-test backend exist, KPort remains
-plan-only; no package recipe, build, install/remove test, or publication is
-authorized by this contract.
+and reject missing, stale, unsigned, or mismatched evidence.
+
+## Structural artifact inventory contract
+
+`scripts/artifact_evidence.py` validates a proposed BDFS artifact inventory's
+shape, immutable source/manifest identifiers, relative canonical paths,
+SHA-256 formatting, regular-file declarations, link metadata, unique paths,
+and resource limits. Its adversarial tests are in
+`tests/contract/test_artifact_evidence.py`.
+
+The validator always returns `signature_verified=false`,
+`host_identity_verified=false`, and `build_eligible=false`. It does not
+authenticate BDFS, verify digests against file bytes, validate a signature, or
+prove host observations. It is an input-contract gate only. Until a trusted
+cryptographic verifier and disposable package-test backend exist, KPort
+remains plan-only: no package recipe, build, install/remove test, or
+publication is authorized by this contract.
