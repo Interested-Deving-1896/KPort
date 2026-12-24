@@ -19,6 +19,8 @@ class KPortProjectPlanTests(unittest.TestCase):
         self.assertFalse(plan["publish"])
         self.assertFalse(plan["writes_performed"])
         self.assertEqual(plan["license"], "GPL-3.0-only")
+        self.assertIn("verify-bdfs-attestation-and-host-evidence", plan["steps"])
+        self.assertLess(plan["steps"].index("verify-bdfs-attestation-and-host-evidence"), plan["steps"].index("consume-attested-bdfs-artifacts"))
 
     def test_rejects_non_sha_revision(self):
         data = copy.deepcopy(self.data)
