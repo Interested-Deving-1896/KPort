@@ -191,7 +191,7 @@ def package_plan(manifest):
         "license": manifest["license"]["expression"],
         "build_backend": manifest["build"].get("adapter") or manifest["build"]["system"],
         "dependency_mapping": sorted(dependencies, key=lambda d: (d["kind"], d["name"])),
-        "steps": ["resolve-kport-dependency-versions", "consume-attested-bdfs-artifacts",
+        "steps": ["resolve-kport-dependency-versions", "verify-bdfs-attestation-and-host-evidence", "consume-attested-bdfs-artifacts",
                   "generate-reviewable-pacscript", "build-package-in-disposable-root",
                   "test-install-and-removal", "validate-repository-metadata"],
         "publish": False,
