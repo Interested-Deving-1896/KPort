@@ -1,0 +1,44 @@
+{
+  "contract_version": "1.0.0",
+  "engine_id": "agnostic-filesystem-composition",
+  "request_id": "fixture.mergerfs.path-union",
+  "backend": "mergerfs",
+  "source": {
+    "fork_repository": "Interested-Deving-1896/mergerfs",
+    "upstream_repository": "trapexit/mergerfs",
+    "source_commit": "b302cc7d5e818a1918b1394be9b2561b678cc38e",
+    "license_spdx": "ISC",
+    "signature_status": "unsigned"
+  },
+  "input_roots": [
+    {
+      "artifact_id": "build-cache-a",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "read_only": true,
+      "precedence": 0
+    },
+    {
+      "artifact_id": "build-cache-b",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "read_only": false,
+      "precedence": 1
+    }
+  ],
+  "mount": {
+    "target": "/workspace/merged-cache",
+    "mode": "read-write",
+    "namespace": "disposable-vm"
+  },
+  "policy": {
+    "conflict_policy": "backend-defined",
+    "allow_write": true,
+    "create_policy": "epmfs",
+    "allow_whiteouts": false
+  },
+  "authorization": {
+    "execution_state": "plan-only",
+    "mount_authorized": false,
+    "host_identity_verified": false,
+    "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  }
+}
