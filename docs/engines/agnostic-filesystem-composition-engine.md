@@ -29,7 +29,7 @@ The pinned fork is based on trapexit/mergerfs. It combines filesystem paths into
 - Fork: https://github.com/Interested-Deving-1896/mergerfs
 - Upstream: https://github.com/trapexit/mergerfs
 - Pinned fork commit: `b302cc7d5e818a1918b1394be9b2561b678cc38e`
-- License: ISC
+- License evidence: ISC in the repository LICENSE file and Debian copyright metadata; GitHub's license classifier reports NOASSERTION, so a separate license audit remains required.
 - Commit signature: unsigned
 - Source includes a heavily modified libfuse 2.x implementation and vendored dependencies; inventory and license review are required.
 
