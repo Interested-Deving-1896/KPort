@@ -1,0 +1,44 @@
+{
+  "contract_version": "1.0.0",
+  "engine_id": "agnostic-filesystem-composition",
+  "request_id": "fixture.pkgfs.readonly",
+  "backend": "pkgfs",
+  "source": {
+    "fork_repository": "Interested-Deving-1896/pkgfs",
+    "upstream_repository": "andrewchambers/pkgfs",
+    "source_commit": "60835cf20307681c6d7bbb3047b27017ac776f2d",
+    "license_spdx": "GPL-2.0",
+    "signature_status": "unsigned"
+  },
+  "input_roots": [
+    {
+      "artifact_id": "package-root-a",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "read_only": true,
+      "precedence": 0
+    },
+    {
+      "artifact_id": "package-root-b",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "read_only": true,
+      "precedence": 1
+    }
+  ],
+  "mount": {
+    "target": "/workspace/package-view",
+    "mode": "read-only",
+    "namespace": "disposable-vm"
+  },
+  "policy": {
+    "conflict_policy": "first-root-wins",
+    "allow_write": false,
+    "create_policy": "disabled",
+    "allow_whiteouts": false
+  },
+  "authorization": {
+    "execution_state": "plan-only",
+    "mount_authorized": false,
+    "host_identity_verified": false,
+    "policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+}
