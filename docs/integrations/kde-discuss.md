@@ -1,6 +1,6 @@
 # KDE Discuss integration
 
-**Status:** design proposal; documentation-only until implementation gates pass.
+**Status:** initial link-first CLI implementation; optional API discovery remains gated on upstream verification.
 
 ## Upstream service
 
