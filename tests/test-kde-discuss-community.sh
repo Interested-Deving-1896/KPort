@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CMD="${ROOT}/lib/kport/cmd/community.sh"
 
+bash -n "${ROOT}/bin/kport" "$CMD"
+
 assert_eq() {
   local expected="$1" actual="$2"
   if [[ "$actual" != "$expected" ]]; then
