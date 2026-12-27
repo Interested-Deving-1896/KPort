@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/contracts/kit-engines/v1/kport-evidence.schema.json",
+  "title": "KPort Kit Engine evidence bundle",
+  "description": "A validated input bundle, not an engine registry or authorization grant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "bundle_id", "target", "engines", "package"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "bundle_id": { "type": "string", "minLength": 3, "maxLength": 128 },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "release", "architecture", "abi", "libc_or_runtime"],
+      "properties": {
+        "os": { "enum": ["kde-neon", "debian", "ubuntu", "android", "chromiumos", "freebsd", "generic-linux", "unknown"] },
+        "release": { "type": "string", "minLength": 1 },
+        "architecture": { "enum": ["amd64", "i386", "arm64", "riscv64", "x86_64", "unknown"] },
+        "abi": { "type": "string", "minLength": 1 },
+        "libc_or_runtime": { "type": "string", "minLength": 1 },
+        "api_level": { "type": ["integer", "null"], "minimum": 1 },
+        "kernel": { "type": ["string", "null"] }
+      }
+    },
+    "engines": {
+      "type": "object", "additionalProperties": false,
+      "required": ["software_sdk", "platform_sdk", "software_runtime", "platform_runtime"],
+      "properties": {
+        "software_sdk": { "$ref": "#/$defs/engine" },
+        "platform_sdk": { "$ref": "#/$defs/engine" },
+        "software_runtime": { "$ref": "#/$defs/engine" },
+        "platform_runtime": { "$ref": "#/$defs/engine" }
+      }
+    },
+    "package": {
+      "type": "object", "additionalProperties": false,
+      "required": ["format", "name", "version", "build_claim", "install_claim", "native_runtime_claim"],
+      "properties": {
+        "format": { "enum": ["deb", "pacscript", "rpm", "flatpak", "freebsd-port", "apk", "aab", "aar", "source-only", "rootfs-image", "system-image", "boot-image", "unknown"] },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "build_claim": { "$ref": "#/$defs/claim" },
+        "install_claim": { "$ref": "#/$defs/claim" },
+        "native_runtime_claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "revision", "observed_at"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "revision": { "type": ["string", "null"] },
+        "observed_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "$defs": {
+    "engine": {
+      "type": "object", "additionalProperties": false,
+      "required": ["engine_id", "contract_version", "status", "evidence_revision", "evidence_method", "target_match"],
+      "properties": {
+        "engine_id": { "enum": ["agnostic-software-development-kit", "agnostic-platform-development-kit", "agnostic-software-runtime-kit", "agnostic-platform-runtime-kit"] },
+        "contract_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "status": { "enum": ["declared", "detected", "available", "verified", "degraded", "unsupported", "unavailable", "unknown"] },
+        "evidence_revision": { "type": ["string", "null"] },
+        "evidence_method": { "enum": ["schema-fixture", "mock-provider", "build-test", "install-test", "native-runtime-test", "device-test", "manual-inspection", "unknown"] },
+        "target_match": { "enum": ["exact", "compatible", "mismatch", "unknown"] },
+        "notes": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "claim": { "enum": ["not-claimed", "passed", "failed", "unknown"] }
+  }
+}
