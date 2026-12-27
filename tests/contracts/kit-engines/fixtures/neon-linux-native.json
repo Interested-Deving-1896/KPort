@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "synthetic.kde-neon.native",
+  "target": { "os": "kde-neon", "release": "synthetic", "architecture": "amd64", "abi": "x86_64-linux-gnu", "libc_or_runtime": "glibc", "api_level": null, "kernel": "unknown" },
+  "engines": {
+    "software_sdk": { "engine_id": "agnostic-software-development-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-sdk-1", "evidence_method": "schema-fixture", "target_match": "exact", "notes": "Synthetic compiler/toolchain evidence." },
+    "platform_sdk": { "engine_id": "agnostic-platform-development-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-platform-sdk-1", "evidence_method": "schema-fixture", "target_match": "exact", "notes": "Synthetic Neon sysroot/API evidence." },
+    "software_runtime": { "engine_id": "agnostic-software-runtime-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-software-runtime-1", "evidence_method": "schema-fixture", "target_match": "exact", "notes": "Synthetic shared-library/VM compatibility evidence." },
+    "platform_runtime": { "engine_id": "agnostic-platform-runtime-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-platform-runtime-1", "evidence_method": "schema-fixture", "target_match": "exact", "notes": "Synthetic platform service/runtime evidence." }
+  },
+  "package": { "format": "pacscript", "name": "example-kde-app", "version": "1.0.0", "build_claim": "passed", "install_claim": "not-claimed", "native_runtime_claim": "not-claimed" },
+  "provenance": { "source": "synthetic fixture only", "revision": null, "observed_at": "2026-12-27T00:00:00Z" }
+}
