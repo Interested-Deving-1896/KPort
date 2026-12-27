@@ -1,0 +1,33 @@
+name: Kit Engines Contract
+
+on:
+  pull_request:
+    paths:
+      - docs/architecture/kit-engines-integration.md
+      - contracts/kit-engines/**
+      - tests/contracts/kit-engines/**
+      - .github/workflows/kit-engines-contract.yml
+  push:
+    branches: [main]
+    paths:
+      - docs/architecture/kit-engines-integration.md
+      - contracts/kit-engines/**
+      - tests/contracts/kit-engines/**
+      - .github/workflows/kit-engines-contract.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install contract test dependencies
+        run: python -m pip install --disable-pip-version-check "jsonschema>=4.23,<5" "pytest>=8,<10"
+      - name: Validate Kit Engine contract fixtures
+        run: python -m pytest tests/contracts/kit-engines -q
