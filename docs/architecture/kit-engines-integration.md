@@ -45,6 +45,8 @@ Build success, package install success, native runtime test, driver validation a
 
 ## Android and cross-platform package policy
 
+Use the IES Android/AOSP FUSE profile as platform evidence: [IES Android FUSE and storage contract](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/blob/main/docs/platform/android-fuse-storage.md) and [profile schema](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/blob/main/schemas/platform/android-fuse/v1/profile.schema.json). Map Android API level, Bionic ABI, kernel/FUSE feature, MediaProvider/scoped-storage policy, SELinux mode/domain, mount namespace and privilege requirements into the Platform Development Kit and Platform Runtime Kit evidence slots. Keep the profile's evidence state and source revision intact; do not translate Trade Federation test readiness into ordinary-app capability.
+
 Android API/ABI/kernel/SELinux/scoped-storage facts are platform evidence. They do not grant mount authority. APK, AAB and AAR remain distinct package artifact classes; AOSP system images, boot images and complete rootfs images are not app packages. KDE Neon DEB/Pacstall outputs must not be relabeled as Android artifacts.
 
 ## Existing KPort implementation mapping
