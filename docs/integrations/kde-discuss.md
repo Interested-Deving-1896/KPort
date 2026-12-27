@@ -19,22 +19,22 @@ KDE Discuss is community discussion and support infrastructure. It is not KDE's 
 
 | User intent | KDE Discuss destination | Handling |
 |---|---|---|
-| User support for KDE software | [Help](https://discuss.kde.org/c/help/8) | Search/browse and open the original topic |
-| Feature ideas and enhancements | [Brainstorm](https://discuss.kde.org/c/brainstorm/7) | Link users to the upstream discussion |
-| KDE development questions | [Development](https://discuss.kde.org/c/development/9) | Link to technical discussions |
-| Tips and workflows | [Tips and Tricks](https://discuss.kde.org/c/tips-and-tricks/17) | Discover community-authored tips |
-| Project news | [Announcements](https://discuss.kde.org/c/announcements/6) | Link to upstream announcements |
-| Local and language communities | [Local communities](https://discuss.kde.org/c/local-communities/18) | Preserve language/community context |
+| User support for KDE software | Help category (resolve from the live [category index](https://discuss.kde.org/categories)) | Search/browse and open the original topic |
+| Feature ideas and enhancements | Brainstorm category (resolve from the live [category index](https://discuss.kde.org/categories)) | Link users to the upstream discussion |
+| KDE development questions | Development category (resolve from the live [category index](https://discuss.kde.org/categories)) | Link to technical discussions |
+| Tips and workflows | Tips and Tricks category (resolve from the live [category index](https://discuss.kde.org/categories)) | Discover community-authored tips |
+| Project news | Announcement category (resolve from the live [category index](https://discuss.kde.org/categories)) | Link to upstream announcements |
+| Local and language communities | Local communities category (resolve from the live [category index](https://discuss.kde.org/categories)) | Preserve language/community context |
 | Software defects | [KDE Bugzilla](https://bugs.kde.org/) | Do not file bugs as forum topics |
 
-Category URLs/IDs are illustrative and must be checked against the live Discourse category index before being hard-coded. Prefer resolving category identifiers from the public category endpoint or maintaining a small tested mapping.
+Do not hard-code category slugs or numeric IDs from this design document. Resolve the current identifiers from KDE Discuss's live category index and validate any maintained mapping against that index.
 
 ## Integration architecture
 
 ### Phase 1 — link-first, read-only (initial target)
 
 - Expose a clearly labelled **KDE Community / Discuss** destination.
-- Provide category links and a search hand-off that opens the canonical Discuss site.
+- Provide a category-index link and a search hand-off that opens the canonical Discuss site; resolve category-specific links from the live index.
 - Do not require a KDE account merely to browse.
 - Do not embed authentication or collect forum credentials.
 - Provide a useful offline fallback explaining that community discussions require network access.
