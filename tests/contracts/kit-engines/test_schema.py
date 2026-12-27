@@ -28,18 +28,17 @@ def test_build_success_cannot_promote_unqualified_runtime():
         fixture["engines"]["software_runtime"]["status"],
         fixture["engines"]["platform_runtime"]["status"],
     )
-    runtime_is_qualified = all(
-        status == "verified"
-        for status in runtime_statuses
-    )
-    assert not (
+    runtime_is_qualified = all(status == "verified" for status in runtime_statuses)
+    invalid_promotion_detected = (
         fixture["package"]["native_runtime_claim"] == "passed"
         and not runtime_is_qualified
     )
+    assert invalid_promotion_detected
 
 
 def test_each_engine_slot_has_the_correct_identity():
     schema = load_json(SCHEMA)
     fixture = load_json(ROOT / "fixtures/neon-linux-native.json")
     for slot, engine in fixture["engines"].items():
-        assert engine["engine_id"] == schema["properties"]["engines"]["properties"][slot]["allOf"][1]["properties"]["engine_id"]["const"]
+        expected_id = schema["properties"]["engines"]["properties"][slot]["allOf"][1]["properties"]["engine_id"]["const"]
+        assert engine["engine_id"] == expected_id
