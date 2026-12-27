@@ -92,6 +92,17 @@ Only after the upstream interface, terms, and rate limits are verified:
 - Bug-report affordances point to KDE Bugzilla, not the forum.
 - Integration can be disabled by edition policy without affecting package management or system operation.
 
+## Implemented initial CLI surface
+
+The initial KPort implementation is intentionally link-first:
+
+- `kport community` prints the canonical KDE Discuss home URL.
+- `kport community --categories` prints the live category index URL.
+- `kport community --search "query"` prints a URL-encoded search hand-off.
+- Add `--open` to launch the generated HTTPS URL with `xdg-open`.
+
+The command does not fetch forum content, scrape pages, authenticate, store credentials, or perform forum writes. This avoids coupling KPort to an unverified API contract while still providing a usable discovery entry point. An offline smoke-test script covers URL generation, encoding, and invalid option combinations.
+
 ## Implementation boundary
 
-This document does not claim that a live API client, desktop UI, package-manager command, or KDE-side partnership has been implemented. Those require separate code changes, tests, upstream-interface verification, and review.
+The KPort link-first CLI command is implemented in this branch. This document does not claim that a live API client, KDE Neon desktop UI, or KDE-side partnership has been implemented. Those require separate code changes, tests, upstream-interface verification, and review.
