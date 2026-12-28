@@ -1,0 +1,49 @@
+{
+  "schema_version": "kport-package-candidate/v1",
+  "package": {
+    "name": "merkuro",
+    "category": "gear",
+    "description": "KDE mail, calendar, and contacts suite",
+    "homepage": "https://apps.kde.org/merkuro/",
+    "upstream_project": "https://invent.kde.org/pim/merkuro"
+  },
+  "upstream_signal": "https://carlschwan.eu/2026/12/27/merkuro-testing-welcome/",
+  "release": {
+    "series": "KDE Gear",
+    "version": "26.12.0",
+    "source_url": "https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz",
+    "signature_url": "https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz.sig",
+    "sha256": null,
+    "signature_verified": false
+  },
+  "license": {
+    "upstream_declared": "GPL-3.0-or-later",
+    "component_license_audit": "not-run"
+  },
+  "appstream_ids": [
+    "org.kde.merkuro.calendar",
+    "org.kde.merkuro.contact",
+    "org.kde.merkuro.mail"
+  ],
+  "desktop_ids": [
+    "org.kde.merkuro.calendar.desktop",
+    "org.kde.merkuro.contact.desktop",
+    "org.kde.merkuro.mail.desktop"
+  ],
+  "runtime_stack": [
+    "akonadi",
+    "kdepim-runtime",
+    "KDE PIM libraries",
+    "Qt 6",
+    "KDE Frameworks 6"
+  ],
+  "dependency_mapping": "unresolved-for-target-neon",
+  "target_architectures": [],
+  "package_recipe": "not-created",
+  "package_build": "not-run",
+  "artifact_state": "not-produced",
+  "install_remove_upgrade_tests": "not-run",
+  "discover_catalog_state": "not-registered",
+  "publication_authorized": false,
+  "status": "candidate-not-installable"
+}
