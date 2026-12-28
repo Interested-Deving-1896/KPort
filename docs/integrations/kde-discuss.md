@@ -101,7 +101,7 @@ The initial KPort implementation is intentionally link-first:
 - `kport community --search "query"` prints a URL-encoded search hand-off.
 - Add `--open` to launch the generated HTTPS URL with `xdg-open`.
 
-The command does not fetch forum content, scrape pages, authenticate, store credentials, or perform forum writes. This avoids coupling KPort to an unverified API contract while still providing a usable discovery entry point. An offline smoke-test script covers URL generation, encoding, and invalid option combinations.
+The command does not fetch forum content, scrape pages, authenticate, store credentials, or perform forum writes. This avoids coupling KPort to an unverified API contract while still providing a usable discovery entry point. The `kport info <package>` view also prints a package-specific KDE Discuss search hand-off based on the package name and category; this is advisory community discovery, not package metadata or maintainer endorsement. Offline smoke tests cover URL generation, encoding, invalid option combinations, and the package-context link.
 
 ## Implementation boundary
 
