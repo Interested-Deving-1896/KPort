@@ -19,7 +19,7 @@
 #   news    [pkg...]    Show git changelog for packages (default: installed)
 #   world               List installed packages (world set vs dep-only)
 #   multiarch <sub>     Manage non-amd64 arch support (enable|disable|list|status)
-  engine-evidence <sub> <file>  Read-only Kit Engine evidence (inspect|plan|verify)
+#   engine-evidence <sub> <file>  Read-only Kit Engine evidence (inspect|plan|verify)
 #
 # Global options:
 #   --root <path>       KPort tree root (default: auto-detected)
