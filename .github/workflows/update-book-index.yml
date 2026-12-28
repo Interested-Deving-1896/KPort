@@ -44,6 +44,7 @@ jobs:
 
       - name: Stage README + AGENTS into DOCS/
         run: |
+          mkdir -p DOCS
           cp README.md DOCS/README.md
           cp AGENTS.md DOCS/AGENTS.md
 
