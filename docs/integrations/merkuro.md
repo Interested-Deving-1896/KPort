@@ -9,42 +9,42 @@ Carl Schwan's 2026-12-27 post, [Merkuro: Testing welcome](https://carlschwan.eu/
 - KDE Gear 26.12.0 source: https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz
 - Detached signature: https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz.sig
 
-KDE's release directory lists the 26.12.0 source archive and detached signature. The archive SHA-256 and signature verification have not yet been independently established in this repository. Do not create a Pacscript with a guessed checksum.
+The KDE release directory lists the 26.12.0 archive and detached signature. The archive SHA-256 and detached signature have **not** been independently verified in this repository; do not create a source-build recipe using a guessed checksum.
+
+## Verified Neon package availability
+
+The KDE Neon release AppStream report for Ubuntu Noble was checked on 2026-12-27. It lists the native binary package **merkuro**, version **26.12.0-0zneon+24.04+noble+release+build65**, for **amd64**, with Calendar, Contacts and Mail AppStream IDs and all three desktop launchers. It also lists the binaries merkuro-calendar, merkuro-contact and merkuro-mail.
+
+Evidence: https://metadata.neon.kde.org/appstream/release_noble/html/noble/main/metainfo/merkuro.html
+
+This changes the integration path: **KPort should consume and describe the existing Neon-native package, not create a duplicate Pacscript for the same Neon package.** No custom source build or BDFS artifact is justified while the target repository already supplies the binary. The evidence establishes AppStream publication in Neon release/Noble/amd64; it does not establish availability in every Neon channel, base release, architecture, or a local user's configured APT view.
+
+Important metadata discrepancy: the current AppStream record identifies Mail as part of the stable 26.12.0 package, but some Mail descriptive translations still contain older beta/read-only wording. The upstream blog describes a more capable Mail release. Treat Mail feature claims as unqualified until the packaged application is exercised and the metadata discrepancy is resolved.
 
 ## KPort responsibility
 
-KPort should own the eventual package identity, recipe, target package dependency mapping, package build/test evidence, and AppStream/catalog projection. BDFS remains responsible for qualified build environments and verified artifacts; FSA remains responsible for cross-repository source provenance and orchestration. KPort must not duplicate the Neon userspace/rootfs builder.
+KPort owns package identity, dependency mapping, catalog projection and qualification evidence. BDFS remains responsible for qualified build environments and verified artifacts when KPort actually needs to build a source package; FSA remains responsible for cross-repository source provenance and orchestration. KPort must not duplicate the Neon userspace/rootfs builder or build a second copy of a package already provided by Neon.
 
 The 26.12.0 suite comprises three user-facing applications:
 
-- Mail: reply/reply-all/forward, scheduled and queued sending, optional threading, signatures, encryption/decryption, and invitation handling.
-- Calendar: invitation sending, attendee completion from contacts, organizer selection, time-zone and event behavior.
-- Contacts: vCard import/export, address-book operations, and sharing integrations.
+- **Mail:** reply/reply-all/forward, scheduled and queued sending, threading, signatures, encryption/decryption and invitation handling (runtime qualification outstanding).
+- **Calendar:** invitation sending, attendee completion from contacts, organizer selection, time-zone and event behavior.
+- **Contacts:** vCard import/export, address-book operations and sharing integrations.
 
-The upstream project uses Akonadi and KDE PIM runtime components. The README explicitly recommends a current KDE Frameworks/KDE PIM stack and `kdepim-runtime`; therefore a package recipe must resolve the complete target dependency closure, not merely compile the Merkuro source package.
+The upstream project uses Akonadi and KDE PIM runtime components. A complete dependency closure still needs to be extracted from the exact Neon binary package metadata and checked against the intended edition/release. AppStream presence alone is not a dependency-closure proof.
 
 ## Candidate record
 
-`config/package-candidates/merkuro-26.12.0.json` is a deliberately non-installable package candidate. It records source URLs, app IDs, release identity, and explicit unresolved states. It is not a Pacscript, package index entry, repository publication, or Discover transaction.
+The machine-readable candidate record at config/package-candidates/merkuro-26.12.0.json records the verified Neon release/Noble/amd64 package observation and its AppStream evidence. It remains a KPort integration candidate: KPort has not registered it in its own catalog, has not run install/remove/upgrade tests, and has not independently built or qualified the package.
 
-## Package recipe admission gates
+## Admission and qualification gates
 
-Do not add `packages/gear/merkuro/merkuro.pacscript` until all of these are complete:
+1. Preserve the Neon package as the preferred source for KDE Neon; do not create a duplicate Pacscript unless a distinct, justified non-Neon target requires one.
+2. Extract the exact merkuro binary package control metadata and resolve all Depends/Pre-Depends/Recommends against the target Neon release; record package versions and architecture.
+3. Verify AppStream component IDs, desktop entries, binary names and package contents against the downloaded Neon package metadata.
+4. Reconcile the stale Mail beta/read-only descriptive strings with the actual 26.12.0 upstream documentation and runtime behavior.
+5. Test install, remove and upgrade in a disposable Noble-based Neon VM without replacing Kontact/KMail/KOrganizer/KAddressBook.
+6. Test Mail only against controlled IMAP/SMTP services; use synthetic calendars and contacts. Test signatures, encryption/decryption, invitations, vCard round trips, time zones, accessibility and Akonadi restart/recovery.
+7. Register the package in KPort's catalog only after the metadata and qualification gates pass. Do not publish a new package or repository artifact without separate release authorization.
 
-1. Fetch the exact KDE 26.12.0 source archive and independently compute SHA-256.
-2. Verify the detached signature against a KDE release key whose fingerprint is independently established; record key provenance and verification evidence.
-3. Inspect the source's CMake dependency declarations and current KDE packaging metadata.
-4. Map every build/runtime dependency to actual packages in the intended KDE Neon/Ubuntu base. Do not copy Arch package names into a Debian/Neon recipe.
-5. Determine whether the binary package set is one suite package or split libraries/plugins; preserve the three application desktop entries and AppStream components.
-6. Check the exact target architecture and release. Current KPort Qt 6 package conventions do not imply i386 support.
-7. Build in a disposable, unprivileged, pinned BDFS environment; capture source, toolchain, dependency, build, SBOM/license, and artifact evidence.
-8. Run install/remove/upgrade tests in a disposable Neon VM and test the three applications against controlled services.
-9. Publish no repository metadata or packages until the separate release and authorization gates pass.
-
-Do not infer that `kalendar` should be replaced or removed until target distribution package metadata and upgrade behavior prove the transition safe. Merkuro and Kontact/KMail/KOrganizer are intended to coexist; this integration must not silently remove the established suite.
-
-## Test plan
-
-Use disposable IMAP/SMTP accounts, synthetic calendars, and synthetic address books. Test Mail sending and scheduling only against controlled endpoints. Test invitation workflows, signatures, encryption/decryption, threading, vCard round trips, accessibility, time zones, recurring events, Akonadi restart/recovery, and upgrade/removal. Never place personal mail, contact data, credentials, or real account tokens in fixtures or CI.
-
-Report defects to KDE Bugzilla with minimal synthetic reproductions. A feature listed in an announcement is not itself proof of successful operation on a target Neon release.
+No APT source, key, package transaction, Discover catalog entry, publication, signing, mirror propagation, release or deployment is activated by this PR.
