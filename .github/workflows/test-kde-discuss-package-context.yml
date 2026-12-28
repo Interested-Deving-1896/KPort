@@ -7,7 +7,7 @@ on:
       - "tests/test-kde-discuss-package-context.sh"
       - ".github/workflows/test-kde-discuss-package-context.yml"
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
     paths:
       - "lib/kport/cmd/info.sh"
       - "lib/kport/cmd/community.sh"
