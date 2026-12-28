@@ -37,13 +37,37 @@
     "Qt 6",
     "KDE Frameworks 6"
   ],
-  "dependency_mapping": "unresolved-for-target-neon",
-  "target_architectures": [],
-  "package_recipe": "not-created",
-  "package_build": "not-run",
-  "artifact_state": "not-produced",
+  "neon_package_evidence": {
+    "distribution": "KDE neon",
+    "channel": "release",
+    "ubuntu_base": "noble",
+    "component": "main",
+    "binary_package": "merkuro",
+    "version": "26.12.0-0zneon+24.04+noble+release+build65",
+    "architecture": "amd64",
+    "appstream_report": "https://metadata.neon.kde.org/appstream/release_noble/html/noble/main/metainfo/merkuro.html",
+    "report_last_updated": "2026-12-27T04:19:00Z",
+    "desktop_entries": [
+      "org.kde.merkuro.calendar.desktop",
+      "org.kde.merkuro.contact.desktop",
+      "org.kde.merkuro.mail.desktop"
+    ],
+    "binary_names": [
+      "merkuro-calendar",
+      "merkuro-contact",
+      "merkuro-mail"
+    ],
+    "availability": "confirmed-by-neon-appstream"
+  },
+  "dependency_mapping": "neon-binary-present-closure-unverified",
+  "target_architectures": [
+    "amd64"
+  ],
+  "package_recipe": "not-created-neon-native-package-already-exists",
+  "package_build": "not-run-by-kport-neon-binary-present",
+  "artifact_state": "neon-binary-present-bdfs-artifact-not-produced",
   "install_remove_upgrade_tests": "not-run",
-  "discover_catalog_state": "not-registered",
+  "discover_catalog_state": "not-registered-in-kport",
   "publication_authorized": false,
-  "status": "candidate-not-installable"
+  "status": "neon-package-present-kport-admission-pending"
 }
