@@ -1,0 +1,23 @@
+name: KDE Discuss package context
+on:
+  pull_request:
+    paths:
+      - "lib/kport/cmd/info.sh"
+      - "lib/kport/cmd/community.sh"
+      - "tests/test-kde-discuss-package-context.sh"
+      - ".github/workflows/test-kde-discuss-package-context.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lib/kport/cmd/info.sh"
+      - "lib/kport/cmd/community.sh"
+      - "tests/test-kde-discuss-package-context.sh"
+permissions:
+  contents: read
+jobs:
+  package-context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test package-context community link
+        run: bash tests/test-kde-discuss-package-context.sh
