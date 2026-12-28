@@ -63,7 +63,7 @@ This contract and fixtures are offline-only. It does not install packages, execu
 ## Next gates
 
 1. Map real provider outputs to this schema without assuming APIs exist before they are published.
-2. Add read-only inspect/plan/verify consumption to KPort CLI without changing existing Pacstall behavior.
+2. Add read-only inspect/plan/verify consumption to KPort CLI without changing existing Pacstall behavior. **Implemented in this PR:** `kport engine-evidence inspect|plan|verify <bundle.json>` validates the versioned schema; `inspect` summarizes evidence, `plan` reports gaps, and `verify` fails closed unless all four engines and package claims meet the local policy. The command is read-only and requires `python3-jsonschema`; it never registers engines or invokes package/provider operations.
 3. Add mock providers and negative tests for stale revisions, target mismatch, missing runtime evidence and ABI mismatch.
 4. Add a non-publishing artifact-to-package-validation fixture through the existing KPort backend.
 5. Require independent review before provider registration or lifecycle promotion.
