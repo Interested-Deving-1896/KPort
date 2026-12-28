@@ -17,7 +17,7 @@ KPort should own the eventual package identity, recipe, target package dependenc
 
 The 26.12.0 suite comprises three user-facing applications:
 
-- Mail: reply/reply-all/forward, scheduled and queued sending, optional threading, signatures, and invitation handling.
+- Mail: reply/reply-all/forward, scheduled and queued sending, optional threading, signatures, encryption/decryption, and invitation handling.
 - Calendar: invitation sending, attendee completion from contacts, organizer selection, time-zone and event behavior.
 - Contacts: vCard import/export, address-book operations, and sharing integrations.
 
@@ -45,6 +45,6 @@ Do not infer that `kalendar` should be replaced or removed until target distribu
 
 ## Test plan
 
-Use disposable IMAP/SMTP accounts, synthetic calendars, and synthetic address books. Test Mail sending and scheduling only against controlled endpoints. Test invitation workflows, signatures, threading, vCard round trips, accessibility, time zones, recurring events, Akonadi restart/recovery, and upgrade/removal. Never place personal mail, contact data, credentials, or real account tokens in fixtures or CI.
+Use disposable IMAP/SMTP accounts, synthetic calendars, and synthetic address books. Test Mail sending and scheduling only against controlled endpoints. Test invitation workflows, signatures, encryption/decryption, threading, vCard round trips, accessibility, time zones, recurring events, Akonadi restart/recovery, and upgrade/removal. Never place personal mail, contact data, credentials, or real account tokens in fixtures or CI.
 
 Report defects to KDE Bugzilla with minimal synthetic reproductions. A feature listed in an announcement is not itself proof of successful operation on a target Neon release.
