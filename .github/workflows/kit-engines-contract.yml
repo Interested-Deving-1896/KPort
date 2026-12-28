@@ -3,6 +3,8 @@ name: Kit Engines Contract
 on:
   pull_request:
     paths:
+      - bin/kport
+      - lib/kport/cmd/engine-evidence.sh
       - docs/architecture/kit-engines-integration.md
       - contracts/kit-engines/**
       - tests/contracts/kit-engines/**
@@ -31,3 +33,12 @@ jobs:
         run: python -m pip install --disable-pip-version-check "jsonschema>=4.23,<5" "pytest>=8,<10"
       - name: Validate Kit Engine contract fixtures
         run: python -m pytest tests/contracts/kit-engines -q
+      - name: Smoke-test read-only evidence CLI
+        run: |
+          bash -n lib/kport/cmd/engine-evidence.sh
+          bash bin/kport engine-evidence inspect tests/contracts/kit-engines/fixtures/neon-linux-native.json
+          set +e
+          bash bin/kport engine-evidence plan tests/contracts/kit-engines/fixtures/neon-linux-native.json
+          result=$?
+          set -e
+          test "$result" -eq 1
