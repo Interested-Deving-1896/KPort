@@ -1,0 +1,20 @@
+{
+  "schema_version": "kport-repository-health-policy/v1",
+  "status": "contract_only_not_enforced",
+  "domains": ["kport_git_overlay", "kde_neon_binary_archive", "package_artifact_and_dependency_closure"],
+  "health_states": ["healthy", "degraded", "unavailable", "stale", "inconsistent", "untrusted"],
+  "observation_binding": ["endpoint_identity", "source_origin", "suite", "component", "architecture", "metadata_digest", "observed_at"],
+  "rules": {
+    "retry": {"allowed_methods": ["GET", "HEAD"], "bounded": true, "exponential_backoff": true, "jitter": true, "honor_retry_after": true, "unbounded_retry": false},
+    "cache": {"last_known_good_allowed_for_diagnostic_display": true, "must_display_observed_at": true, "stale_data_authorizes_install_or_upgrade": false, "partial_metadata_accepted": false},
+    "fallback": {"automatic_arbitrary_mirror_selection": false, "requires_explicit_configuration": true, "requires_verified_origin_suite_component_architecture_snapshot": true, "requires_independent_signature_validation": true},
+    "trust": {"signature_or_digest_failure_state": "untrusted", "transport_failure_may_be_reported_as_missing_package": false, "apt_signature_and_hash_checks_may_be_bypassed": false},
+    "mutations": {"apt_source_edits": false, "key_installation_or_rotation": false, "apt_refresh": false, "package_transactions": false, "maintainer_script_execution": false}
+  },
+  "references": [
+    "https://discuss.kde.org/t/kde-neon-repos-down-again/52908",
+    "https://discuss.kde.org/t/kde-neon-repos-down-again/52908/10",
+    "https://www.reddit.com/r/kdeneon/s/P3qrfwdDp3j",
+    "https://www.reddit.com/r/kde/s/RLBabtDp3j"
+  ]
+}
