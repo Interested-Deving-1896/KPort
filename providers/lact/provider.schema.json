@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/providers/lact/provider.schema.json",
+  "title": "KPort optional LACT GPU package provider metadata",
+  "description": "Metadata-only package/provider declaration. It does not install, enable, or execute LACT.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provider_id",
+    "domain",
+    "source",
+    "license",
+    "integration",
+    "package_qualification",
+    "safety"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "provider_id": { "const": "lact.gpu" },
+    "domain": { "const": "gpu" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fork", "upstream", "pinned_commit"],
+      "properties": {
+        "fork": { "const": "https://github.com/Interested-Deving-1896/LACT" },
+        "upstream": { "const": "https://github.com/ilya-zlobintsev/LACT" },
+        "pinned_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spdx_id", "attribution_required"],
+      "properties": {
+        "spdx_id": { "const": "MIT" },
+        "attribution_required": { "const": true }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "install_policy", "daemon_enabled_by_default", "default_image_inclusion"],
+      "properties": {
+        "availability": { "enum": ["metadata-only", "package-validated", "build-validated", "available"] },
+        "install_policy": { "const": "explicit-opt-in" },
+        "daemon_enabled_by_default": { "const": false },
+        "default_image_inclusion": { "const": false },
+        "supported_distributions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "unsupported_or_unverified_distributions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "package_qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recipe_state", "dependency_state", "build_state", "artifact_state"],
+      "properties": {
+        "recipe_state": { "enum": ["not-created", "draft", "reviewed"] },
+        "dependency_state": { "enum": ["unknown", "verified"] },
+        "build_state": { "enum": ["not-run", "passed", "failed"] },
+        "artifact_state": { "enum": ["not-produced", "verified"] }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_access", "write_controls_exposed", "tcp_listener_enabled", "hardware_mutation_authorized"],
+      "properties": {
+        "default_access": { "const": "read-only" },
+        "write_controls_exposed": { "const": false },
+        "tcp_listener_enabled": { "const": false },
+        "hardware_mutation_authorized": { "const": false }
+      }
+    }
+  }
+}
