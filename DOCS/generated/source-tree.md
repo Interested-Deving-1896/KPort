@@ -197,6 +197,7 @@ Click any path to view it on GitHub.
 | File | Description |
 |---|---|
 | [`kde-discuss.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/integrations/kde-discuss.md) |  |
+| [`lact.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/integrations/lact.md) |  |
 | [`merkuro.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/integrations/merkuro.md) |  |
 
 ## [fsa-api/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/fsa-api) {#fsa-api}
@@ -2221,6 +2222,15 @@ Click any path to view it on GitHub.
 |---|---|
 | [`README.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/packages/runtime/README.md) | Project overview, mirror chain diagram, workflow count |
 
+## [providers/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/providers) {#providers}
+
+### [lact/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/providers/lact) {#providers-lact}
+
+| File | Description |
+|---|---|
+| [`provider.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/providers/lact/provider.json) |  |
+| [`provider.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/providers/lact/provider.schema.json) |  |
+
 ## [schema/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/schema) {#schema}
 
 | File | Description |
@@ -2321,6 +2331,7 @@ Click any path to view it on GitHub.
 | [`test-kde-discuss-community.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-community.sh) |  |
 | [`test-kde-discuss-package-context.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-package-context.sh) |  |
 | [`test_architecture_hardware_schema.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_architecture_hardware_schema.py) |  |
+| [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
 | [`test_xnulinux_source_bundle.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_source_bundle.py) |  |
