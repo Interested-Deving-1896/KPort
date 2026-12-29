@@ -6,7 +6,8 @@ KPort tracks LACT as an optional GPU-only package/provider. BDFS AAHE owns host 
 
 - Fork: https://github.com/Interested-Deving-1896/LACT
 - Upstream: https://github.com/ilya-zlobintsev/LACT
-- Initial pin: `8a04261e26d0fc3dc3960828d0d1c9d1d209a68e`
+- Initial downstream fork pin: `8a04261e26d0fc3dc3960828d0d1c9d1d209a68e`
+- Upstream `master` was one commit ahead on 2026-12-29: `3d608cbe70aa615bb5bf01610cee757ae90896c9` (`fix: instruction cache labeled as data (#1314)`). The fork had not yet incorporated it; this is an explicit divergence, not verified parity.
 - License: MIT; retain attribution and license notices.
 - Upstream API: https://github.com/ilya-zlobintsev/LACT/blob/master/docs/API.md
 
