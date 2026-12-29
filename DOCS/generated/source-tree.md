@@ -44,6 +44,7 @@ Click any path to view it on GitHub.
 
 | File | Description |
 |---|---|
+| [`architecture-hardware-schema.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/architecture-hardware-schema.yml) |  |
 | [`book-export.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/book-export.yml) |  |
 | [`cancel-stale-runs.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/cancel-stale-runs.yml) |  |
 | [`check-accessibility.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/check-accessibility.yml) |  |
@@ -120,6 +121,7 @@ Click any path to view it on GitHub.
 
 | File | Description |
 |---|---|
+| [`glossary.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/generated/glossary.md) |  |
 | [`origins.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/generated/origins.md) |  |
 | [`source-tree.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/generated/source-tree.md) |  |
 | [`workflow-reference.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/generated/workflow-reference.md) |  |
@@ -186,6 +188,8 @@ Click any path to view it on GitHub.
 
 | File | Description |
 |---|---|
+| [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
+| [`shared-architecture-hardware-contract.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/shared-architecture-hardware-contract.md) |  |
 | [`xnulinux-build-and-packaging.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/xnulinux-build-and-packaging.md) |  |
 
 ### [integrations/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/docs/integrations) {#docs-integrations}
@@ -2217,6 +2221,12 @@ Click any path to view it on GitHub.
 |---|---|
 | [`README.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/packages/runtime/README.md) | Project overview, mirror chain diagram, workflow count |
 
+## [schema/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/schema) {#schema}
+
+| File | Description |
+|---|---|
+| [`architecture-hardware-capability.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/schema/architecture-hardware-capability.schema.json) |  |
+
 ## [scripts/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/scripts) {#scripts}
 *All first-party automation scripts*
 
@@ -2310,6 +2320,7 @@ Click any path to view it on GitHub.
 |---|---|
 | [`test-kde-discuss-community.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-community.sh) |  |
 | [`test-kde-discuss-package-context.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-package-context.sh) |  |
+| [`test_architecture_hardware_schema.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_architecture_hardware_schema.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
 | [`test_xnulinux_source_bundle.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_source_bundle.py) |  |
