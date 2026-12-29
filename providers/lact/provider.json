@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "provider_id": "lact.gpu",
+  "domain": "gpu",
+  "source": {
+    "fork": "https://github.com/Interested-Deving-1896/LACT",
+    "upstream": "https://github.com/ilya-zlobintsev/LACT",
+    "pinned_commit": "8a04261e26d0fc3dc3960828d0d1c9d1d209a68e"
+  },
+  "license": {
+    "spdx_id": "MIT",
+    "attribution_required": true
+  },
+  "integration": {
+    "availability": "metadata-only",
+    "install_policy": "explicit-opt-in",
+    "daemon_enabled_by_default": false,
+    "default_image_inclusion": false,
+    "supported_distributions": [],
+    "unsupported_or_unverified_distributions": [
+      "All distributions pending dependency and package-backend verification"
+    ]
+  },
+  "package_qualification": {
+    "recipe_state": "not-created",
+    "dependency_state": "unknown",
+    "build_state": "not-run",
+    "artifact_state": "not-produced"
+  },
+  "safety": {
+    "default_access": "read-only",
+    "write_controls_exposed": false,
+    "tcp_listener_enabled": false,
+    "hardware_mutation_authorized": false
+  }
+}
