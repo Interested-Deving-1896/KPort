@@ -38,7 +38,7 @@ Run without executing package scripts or accessing the network:
 
 ```sh
 python3 arpe/scripts/validate-kport-admission.py path/to/admission.json
-python3 -m unittest tests/test_arpe_admission.py
+python3 -m unittest discover -s tests -p 'test_arpe_admission.py' -v
 ```
 
 The validator checks the structural safety subset needed by the adapter. The
