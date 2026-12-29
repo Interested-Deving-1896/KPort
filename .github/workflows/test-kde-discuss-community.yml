@@ -1,0 +1,23 @@
+name: KDE Discuss community command
+on:
+  pull_request:
+    paths:
+      - "bin/kport"
+      - "lib/kport/cmd/community.sh"
+      - "tests/test-kde-discuss-community.sh"
+      - ".github/workflows/test-kde-discuss-community.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bin/kport"
+      - "lib/kport/cmd/community.sh"
+      - "tests/test-kde-discuss-community.sh"
+permissions:
+  contents: read
+jobs:
+  community-command:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test offline KDE Discuss URL generation
+        run: bash tests/test-kde-discuss-community.sh

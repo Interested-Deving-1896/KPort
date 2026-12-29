@@ -1,0 +1,73 @@
+{
+  "schema_version": "kport-package-candidate/v1",
+  "package": {
+    "name": "merkuro",
+    "category": "gear",
+    "description": "KDE mail, calendar, and contacts suite",
+    "homepage": "https://apps.kde.org/merkuro/",
+    "upstream_project": "https://invent.kde.org/pim/merkuro"
+  },
+  "upstream_signal": "https://carlschwan.eu/2026/12/27/merkuro-testing-welcome/",
+  "release": {
+    "series": "KDE Gear",
+    "version": "26.12.0",
+    "source_url": "https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz",
+    "signature_url": "https://download.kde.org/stable/release-service/26.12.0/src/merkuro-26.12.0.tar.xz.sig",
+    "sha256": null,
+    "signature_verified": false
+  },
+  "license": {
+    "upstream_declared": "GPL-3.0-or-later",
+    "component_license_audit": "not-run"
+  },
+  "appstream_ids": [
+    "org.kde.merkuro.calendar",
+    "org.kde.merkuro.contact",
+    "org.kde.merkuro.mail"
+  ],
+  "desktop_ids": [
+    "org.kde.merkuro.calendar.desktop",
+    "org.kde.merkuro.contact.desktop",
+    "org.kde.merkuro.mail.desktop"
+  ],
+  "runtime_stack": [
+    "akonadi",
+    "kdepim-runtime",
+    "KDE PIM libraries",
+    "Qt 6",
+    "KDE Frameworks 6"
+  ],
+  "neon_package_evidence": {
+    "distribution": "KDE neon",
+    "channel": "release",
+    "ubuntu_base": "noble",
+    "component": "main",
+    "binary_package": "merkuro",
+    "version": "26.12.0-0zneon+24.04+noble+release+build65",
+    "architecture": "amd64",
+    "appstream_report": "https://metadata.neon.kde.org/appstream/release_noble/html/noble/main/metainfo/merkuro.html",
+    "report_last_updated": "2026-12-27T04:19:00Z",
+    "desktop_entries": [
+      "org.kde.merkuro.calendar.desktop",
+      "org.kde.merkuro.contact.desktop",
+      "org.kde.merkuro.mail.desktop"
+    ],
+    "binary_names": [
+      "merkuro-calendar",
+      "merkuro-contact",
+      "merkuro-mail"
+    ],
+    "availability": "confirmed-by-neon-appstream"
+  },
+  "dependency_mapping": "neon-binary-present-closure-unverified",
+  "target_architectures": [
+    "amd64"
+  ],
+  "package_recipe": "not-created-neon-native-package-already-exists",
+  "package_build": "not-run-by-kport-neon-binary-present",
+  "artifact_state": "neon-binary-present-bdfs-artifact-not-produced",
+  "install_remove_upgrade_tests": "not-run",
+  "discover_catalog_state": "not-registered-in-kport",
+  "publication_authorized": false,
+  "status": "neon-package-present-kport-admission-pending"
+}
