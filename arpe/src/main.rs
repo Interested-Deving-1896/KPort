@@ -39,6 +39,11 @@ enum Commands {
         #[arg(long)]
         release_dir: PathBuf,
     },
+    /// Validate a KPort package admission record without executing package scripts.
+    Admit {
+        #[arg(long)]
+        manifest: PathBuf,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -84,6 +89,7 @@ fn run() -> Result<(), String> {
             namespace_path.as_deref(),
         ),
         Commands::Verify { release_dir } => verify_release(&release_dir),
+        Commands::Admit { manifest } => validate_admission(&manifest),
     }
 }
 
@@ -444,6 +450,60 @@ fn import_source(
         "{}",
         serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?
     );
+    Ok(())
+}
+
+fn validate_admission(path: &Path) -> Result<(), String> {
+    let raw=fs::read(path).map_err(|e|format!("cannot read admission record: {e}"))?;
+    let record:serde_json::Value=serde_json::from_slice(&raw).map_err(|e|format!("invalid admission JSON: {e}"))?;
+    let o=record.as_object().ok_or("admission record must be a JSON object")?;
+    let mut errors=Vec::new();
+    if o.get("contract_version").and_then(|v|v.as_str())!=Some("1.0.0"){errors.push("contract_version must be 1.0.0");}
+    match o.get("package").and_then(|v|v.as_object()){
+        Some(p)=>{
+            let n=p.get("name").and_then(|v|v.as_str()).unwrap_or("");
+            if n.is_empty()||n.len()>128||!n.bytes().all(|c|c.is_ascii_lowercase()||c.is_ascii_digit()||matches!(c,b'+'|b'.'|b'_'|b'-')){errors.push("package.name is invalid");}
+            for k in ["version","category"]{if p.get(k).and_then(|v|v.as_str()).filter(|v|!v.is_empty()).is_none(){errors.push("package.version and package.category are required");}}
+            let q=p.get("pacscript_path").and_then(|v|v.as_str()).unwrap_or("");
+            if !q.starts_with("packages/")||!q.ends_with(".pacscript")||Path::new(q).components().any(|c|!matches!(c,Component::Normal(_))){errors.push("package.pacscript_path must be a safe packages/*.pacscript path");}
+            let h=p.get("pacscript_sha256").and_then(|v|v.as_str()).unwrap_or("");
+            if h.len()!=64||!h.bytes().all(|c|c.is_ascii_hexdigit()&&!c.is_ascii_uppercase()){errors.push("package.pacscript_sha256 must be lowercase SHA-256 hex");}
+        }
+        None=>errors.push("package must be an object"),
+    }
+    match o.get("source").and_then(|v|v.as_object()){
+        Some(p)=>{
+            if p.get("kind").and_then(|v|v.as_str())!=Some("git"){errors.push("only explicit Git sources are supported");}
+            let u=p.get("git_url").and_then(|v|v.as_str()).unwrap_or("");
+            match url::Url::parse(u){Ok(x)if matches!(x.scheme(),"https"|"ssh")&&x.host_str().is_some()&&x.username().is_empty()&&x.password().is_none()&&x.query().is_none()&&x.fragment().is_none()=>{},_=>errors.push("source.git_url must be credential-free HTTPS or SSH")}
+            let r=p.get("revision").and_then(|v|v.as_str()).unwrap_or("");
+            if !matches!(r.len(),40|64)||!r.bytes().all(|c|c.is_ascii_hexdigit()){errors.push("source.revision must be a full immutable Git object ID");}
+            if let Some(v)=p.get("subdirectory"){if !v.is_null(){let x=v.as_str().unwrap_or("");if x.is_empty()||Path::new(x).is_absolute()||Path::new(x).components().any(|c|!matches!(c,Component::Normal(_))){errors.push("source.subdirectory must be null or a safe relative path");}}}
+        }
+        None=>errors.push("source must be an object"),
+    }
+    match o.get("target").and_then(|v|v.as_object()){
+        Some(t)=>{
+            let a=t.get("architecture").and_then(|v|v.as_str()).unwrap_or("");
+            if !["i686","x86_64","aarch64","riscv64"].contains(&a){errors.push("target.architecture is unsupported");}
+            for k in ["target_triple","abi"]{if t.get(k).and_then(|v|v.as_str()).filter(|v|!v.is_empty()).is_none(){errors.push("target.target_triple and target.abi are required");}}
+            if !["declared","cross_compile_only","emulated","native_tested","hardware_validated"].contains(&t.get("qualification").and_then(|v|v.as_str()).unwrap_or("")){errors.push("target.qualification is unsupported");}
+            for k in ["cpu_min","gpu_min"]{if !t.contains_key(k)||!(t[k].is_null()||t[k].is_string()){errors.push("target.cpu_min and target.gpu_min must be explicit strings or null");}}
+        }
+        None=>errors.push("target must be an object"),
+    }
+    let b=o.get("backend").and_then(|v|v.as_object());
+    if !b.is_some_and(|x|x.get("name").and_then(|v|v.as_str())==Some("pacstall")&&x.get("version").and_then(|v|v.as_str()).is_some_and(|v|!v.is_empty())&&x.get("package_format").and_then(|v|v.as_str())==Some("deb")){errors.push("only a versioned Pacstall→deb backend is admitted");}
+    match o.get("admission").and_then(|v|v.as_object()){
+        Some(a)=>{
+            if a.get("decision").and_then(|v|v.as_str())!=Some("admitted"){errors.push("admission.decision must be admitted");}
+            if a.get("policy_revision").and_then(|v|v.as_str()).filter(|v|!v.is_empty()).is_none(){errors.push("admission.policy_revision is required");}
+            if !a.get("evidence").and_then(|v|v.as_array()).is_some_and(|xs|!xs.is_empty()&&xs.iter().all(|v|v.as_str().is_some_and(|s|!s.is_empty()))){errors.push("admission.evidence must contain evidence references");}
+        }
+        None=>errors.push("admission must be an object"),
+    }
+    if !errors.is_empty(){return Err(format!("admission rejected:\\n{}",errors.join("\\n")));}
+    println!("admission: valid KPort→ARPE v1 record (validation only; no execution authority)");
     Ok(())
 }
 
