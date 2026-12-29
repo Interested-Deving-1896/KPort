@@ -521,10 +521,7 @@ fn validate_admission(path: &Path) -> Result<(), String> {
             if source.get("kind").and_then(|v| v.as_str()) != Some("git") {
                 errors.push("only explicit Git sources are supported");
             }
-            let source_url = source
-                .get("git_url")
-                .and_then(|v| v.as_str())
-                .unwrap_or("");
+            let source_url = source.get("git_url").and_then(|v| v.as_str()).unwrap_or("");
             match url::Url::parse(source_url) {
                 Ok(url)
                     if matches!(url.scheme(), "https" | "ssh")
@@ -599,7 +596,8 @@ fn validate_admission(path: &Path) -> Result<(), String> {
                 if !target.contains_key(field)
                     || !(target[field].is_null() || target[field].is_string())
                 {
-                    errors.push("target.cpu_min and target.gpu_min must be explicit strings or null");
+                    errors
+                        .push("target.cpu_min and target.gpu_min must be explicit strings or null");
                 }
             }
         }
