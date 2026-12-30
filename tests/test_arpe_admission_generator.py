@@ -73,6 +73,16 @@ KPORT_ARPE_GIT_REVISION="0123456789abcdef0123456789abcdef01234567"
         with self.assertRaisesRegex(ValueError, "KPORT_ARPE_GIT_URL"):
             self.generate()
 
+    def test_standard_ssh_username_is_allowed(self):
+        self.pacscript.write_text(self.valid.replace(
+            "https://invent.kde.org/frameworks/karchive.git",
+            "ssh://git@invent.kde.org/frameworks/karchive.git"
+        ), encoding="utf-8")
+        self.assertEqual(
+            self.generate()["source"]["git_url"],
+            "ssh://git@invent.kde.org/frameworks/karchive.git"
+        )
+
     def test_mutable_revision_is_rejected(self):
         self.pacscript.write_text(self.valid.replace(
             "0123456789abcdef0123456789abcdef01234567", "main"
