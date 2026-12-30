@@ -43,6 +43,7 @@ KPORT_ARPE_GIT_REVISION="0123456789abcdef0123456789abcdef01234567"
             qualification="declared",
             backend_version="2.3.0",
             policy_revision="policy-test-1",
+            decision="admitted",
             evidence=["https://example.invalid/evidence/1"],
         )
         options.update(overrides)
