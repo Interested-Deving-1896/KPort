@@ -1,4 +1,4 @@
-"""Fail-closed structural gate for externally verified repository evidence.
+""""Fail-closed structural gate for externally verified repository evidence.
 
 This code does not verify signatures, hashes, network responses, or trust anchors.
 The caller must authenticate the verifier attestation out-of-band and supply an
@@ -11,6 +11,16 @@ from typing import Any, Iterable
 
 BINDINGS = ("endpoint_identity", "source_origin", "suite", "component",
             "architecture", "metadata_digest", "snapshot_identity")
+
+
+def _is_sha256_digest(value: Any) -> bool:
+    """Require sha256: followed by exactly 64 hexadecimal characters."""
+    return (
+        isinstance(value, str)
+        and len(value) == 71
+        and value.startswith("sha256:")
+        and all(character in "0123456789abcdefABCDEF" for character in value[7:])
+    )
 
 
 def _time(value: Any) -> datetime | None:
@@ -49,14 +59,15 @@ def validate_evidence_envelope(
     for key in BINDINGS:
         if subject.get(key) != expected_bindings[key]:
             return reject(f"subject binding mismatch: {key}")
+    if not _is_sha256_digest(subject.get("metadata_digest")):
+        return reject("subject metadata digest must be a sha256 digest")
     verifier = att.get("verifier_id")
     if not isinstance(verifier, str) or verifier not in set(trusted_verifiers):
         return reject("verifier is not in the caller-supplied trusted verifier allowlist")
     if att.get("verification_result") != "valid":
         return reject("verifier attestation does not report valid verification")
-    digest = att.get("trust_anchor_digest")
-    if not isinstance(digest, str) or len(digest) != 71 or not digest.startswith("sha256:"):
-        return reject("trust anchor digest is missing or malformed")
+    if not _is_sha256_digest(att.get("trust_anchor_digest")):
+        return reject("trust anchor digest must be a sha256 digest")
     if not all(isinstance(att.get(k), str) and att[k].strip()
                for k in ("trust_policy_id", "attestation_ref")):
         return reject("trust policy identity and attestation reference are required")
