@@ -19,6 +19,17 @@ SCALAR = re.compile(r"""^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])([^"'\n]*)\2\s*
 REVISION = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
 ARCHITECTURES = ("i686", "x86_64", "aarch64", "riscv64")
 QUALIFICATIONS = ("declared", "cross_compile_only", "emulated", "native_tested", "hardware_validated")
+CPU_TIERS = {
+    "i686": {"i686-baseline", "i686-sse3"},
+    "x86_64": {"x86-64-v1", "x86-64-v2", "x86-64-v3", "x86-64-v4"},
+    "aarch64": {"aarch64-v8", "aarch64-v8.2", "aarch64-v9", "aarch64-v9.2"},
+    "riscv64": {"riscv64-rv64gc", "riscv64-rv64gcv"},
+}
+GPU_TIERS = {
+    "gpu-sw", "gpu-gl2", "gpu-gl4", "gpu-vk12", "gpu-vk13",
+    "gpu-mali-g52", "gpu-mali-g610", "gpu-immortalis-g715",
+    "gpu-adreno-6xx", "gpu-adreno-7xx", "gpu-img-bxm",
+}
 DECISIONS = ("admitted", "rejected", "needs_review")
 
 
@@ -76,6 +87,16 @@ def generate_record(
         raise ValueError("KPORT_ARPE_GIT_URL must be credential-free HTTPS/SSH without query or fragment")
     if architecture not in ARCHITECTURES or qualification not in QUALIFICATIONS:
         raise ValueError("unsupported architecture or qualification")
+    if not target_triple.startswith(architecture + "-"):
+        raise ValueError("target triple prefix must match the explicit architecture")
+    cpu_min = values.get("KCPU_MIN")
+    gpu_min = values.get("KGPU_MIN")
+    if cpu_min is not None and cpu_min not in CPU_TIERS[architecture]:
+        raise ValueError("KCPU_MIN is not valid for the explicit target architecture")
+    if gpu_min is not None and gpu_min not in GPU_TIERS:
+        raise ValueError("KGPU_MIN is unsupported")
+    if architecture == "i686" and gpu_min is not None and gpu_min not in {"gpu-sw", "gpu-gl2", "gpu-gl4"}:
+        raise ValueError("KGPU_MIN exceeds the supported i686 GPU tier")
     if decision not in DECISIONS:
         raise ValueError("unsupported admission decision")
     if not target_triple or not abi or not backend_version or not policy_revision or not evidence:
