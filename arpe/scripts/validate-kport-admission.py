@@ -48,7 +48,7 @@ def validate(record: object) -> list[str]:
             errors.append("source.git_url is required")
         else:
             parsed = urlsplit(url)
-            if parsed.scheme not in {"https", "ssh"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            if parsed.scheme not in {"https", "ssh"} or not parsed.hostname or parsed.password or (parsed.scheme == "https" and parsed.username) or parsed.query or parsed.fragment:
                 errors.append("source.git_url must be credential-free HTTPS or SSH with no query or fragment")
         if not isinstance(source.get("revision"), str) or not HEX_REVISION.fullmatch(source["revision"]):
             errors.append("source.revision must be a full immutable 40- or 64-hex Git object ID")
