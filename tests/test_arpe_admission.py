@@ -50,6 +50,16 @@ class AdmissionTests(unittest.TestCase):
         record["source"]["git_url"] = "https://user:token@example.invalid/repo.git"
         self.assertTrue(any("credential-free" in e for e in admission.validate(record)))
 
+    def test_allows_standard_ssh_username(self):
+        record = valid_record()
+        record["source"]["git_url"] = "ssh://git@example.invalid/demo.git"
+        self.assertEqual(admission.validate(record), [])
+
+    def test_rejects_https_username(self):
+        record = valid_record()
+        record["source"]["git_url"] = "https://user@example.invalid/demo.git"
+        self.assertTrue(any("credential-free" in e for e in admission.validate(record)))
+
     def test_rejects_unknown_architecture(self):
         record = valid_record()
         record["target"]["architecture"] = "mips"
