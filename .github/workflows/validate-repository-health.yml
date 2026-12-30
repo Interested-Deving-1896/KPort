@@ -12,6 +12,7 @@ on:
       - "tests/test_repository_evidence_envelope.py"
       - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
+      - "docs/trusted-repository-evidence-producer-interface.md"
       - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
   push:
@@ -27,6 +28,7 @@ on:
       - "tests/test_repository_evidence_envelope.py"
       - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
+      - "docs/trusted-repository-evidence-producer-interface.md"
       - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
 permissions:
