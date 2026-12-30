@@ -51,13 +51,13 @@ actually admitted that exact package and target.
 ```sh
 python3 arpe/scripts/generate-kport-admission.py \\
   --repo-root . \\
-  --pacscript packages/<category>/<pkgname>/<pkgname>.pacscript \\
+  --pacscript packages/[category]/[pkgname]/[pkgname].pacscript \\
   --architecture x86_64 --target-triple x86_64-linux-gnu --abi gnu \\
-  --qualification declared --backend-version <pacstall-version> \\
-  --policy-revision <policy-revision> --decision admitted \\
-  --evidence <evidence-reference> \\
-  --output /tmp/karchive-admission.json
-python3 arpe/scripts/validate-kport-admission.py /tmp/<package>-admission.json
+  --qualification declared --backend-version [pacstall-version] \\
+  --policy-revision [policy-revision] --decision admitted \\
+  --evidence [evidence-reference] \\
+  --output /tmp/package-admission.json
+python3 arpe/scripts/validate-kport-admission.py /tmp/package-admission.json
 ```
 
 The output file is created exclusively (never overwritten). A `needs_review`
