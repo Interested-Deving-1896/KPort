@@ -636,6 +636,11 @@ fn validate_admission(path: &Path) -> Result<(), String> {
                     errors.push("target.target_triple and target.abi are required");
                 }
             }
+            if let Some(triple) = target.get("target_triple").and_then(|v| v.as_str()) {
+                if !triple.starts_with(&format!("{architecture}-")) {
+                    errors.push("target.target_triple prefix does not match target.architecture");
+                }
+            }
             if ![
                 "declared",
                 "cross_compile_only",
@@ -657,6 +662,32 @@ fn validate_admission(path: &Path) -> Result<(), String> {
                 {
                     errors
                         .push("target.cpu_min and target.gpu_min must be explicit strings or null");
+                }
+            }
+            if let Some(cpu_min) = target.get("cpu_min").and_then(|v| v.as_str()) {
+                let supported = match architecture {
+                    "i686" => ["i686-baseline", "i686-sse3"].contains(&cpu_min),
+                    "x86_64" => ["x86-64-v1", "x86-64-v2", "x86-64-v3", "x86-64-v4"].contains(&cpu_min),
+                    "aarch64" => ["aarch64-v8", "aarch64-v8.2", "aarch64-v9", "aarch64-v9.2"].contains(&cpu_min),
+                    "riscv64" => ["riscv64-rv64gc", "riscv64-rv64gcv"].contains(&cpu_min),
+                    _ => false,
+                };
+                if !supported {
+                    errors.push("target.cpu_min is not valid for target.architecture");
+                }
+            }
+            if let Some(gpu_min) = target.get("gpu_min").and_then(|v| v.as_str()) {
+                if ![
+                    "gpu-sw", "gpu-gl2", "gpu-gl4", "gpu-vk12", "gpu-vk13",
+                    "gpu-mali-g52", "gpu-mali-g610", "gpu-immortalis-g715",
+                    "gpu-adreno-6xx", "gpu-adreno-7xx", "gpu-img-bxm",
+                ]
+                .contains(&gpu_min)
+                {
+                    errors.push("target.gpu_min is unsupported");
+                }
+                if architecture == "i686" && !["gpu-sw", "gpu-gl2", "gpu-gl4"].contains(&gpu_min) {
+                    errors.push("target.gpu_min exceeds the supported i686 GPU tier");
                 }
             }
         }
