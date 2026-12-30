@@ -111,7 +111,9 @@ fn run() -> Result<(), String> {
         Commands::Verify { release_dir } => verify_release(&release_dir),
         Commands::Admit { manifest } => {
             validate_admission(&manifest)?;
-            println!("admission: valid KPort→ARPE v1 record (validation only; no execution authority)");
+            println!(
+                "admission: valid KPort→ARPE v1 record (validation only; no execution authority)"
+            );
             Ok(())
         }
         Commands::ImportAdmitted {
@@ -539,7 +541,9 @@ fn validate_admission(path: &Path) -> Result<(), String> {
             if let Some(category) = package.get("category").and_then(|v| v.as_str()) {
                 let category_path = Path::new(category);
                 if category_path.is_absolute()
-                    || category_path.components().any(|c| !matches!(c, Component::Normal(_)))
+                    || category_path
+                        .components()
+                        .any(|c| !matches!(c, Component::Normal(_)))
                 {
                     errors.push("package.category must be a clean relative category path");
                 }
@@ -741,13 +745,18 @@ fn import_admitted(
     if relative_pacscript.parent() != Some(expected_parent.as_path()) {
         return Err("admission Pacscript path does not match its package/category identity".into());
     }
-    let filename = relative_pacscript.file_name().and_then(|v| v.to_str()).unwrap_or("");
+    let filename = relative_pacscript
+        .file_name()
+        .and_then(|v| v.to_str())
+        .unwrap_or("");
     let expected_filename = format!("{package}.pacscript");
     let slot_prefix = format!("{package}-");
     let is_base_filename = filename == expected_filename.as_str();
     let is_slot_filename = filename.starts_with(&slot_prefix) && filename.ends_with(".pacscript");
     if !is_base_filename && !is_slot_filename {
-        return Err("admission Pacscript filename does not match its package identity or slot".into());
+        return Err(
+            "admission Pacscript filename does not match its package identity or slot".into(),
+        );
     }
     let root = fs::canonicalize(repo_root)
         .map_err(|e| format!("cannot resolve KPort repository root: {e}"))?;
@@ -762,8 +771,8 @@ fn import_admitted(
     if !actual_path.starts_with(&root) {
         return Err("admitted Pacscript escapes the KPort repository root".into());
     }
-    let pacscript_bytes = fs::read(&actual_path)
-        .map_err(|e| format!("cannot read admitted Pacscript: {e}"))?;
+    let pacscript_bytes =
+        fs::read(&actual_path).map_err(|e| format!("cannot read admitted Pacscript: {e}"))?;
     let mut hasher = Sha256::new();
     hasher.update(&pacscript_bytes);
     let actual_digest = format!("{:x}", hasher.finalize());
@@ -778,7 +787,9 @@ fn import_admitted(
         ("abi", abi),
     ] {
         if target[field].as_str() != Some(supplied) {
-            return Err(format!("requested target {field} does not match the admitted record"));
+            return Err(format!(
+                "requested target {field} does not match the admitted record"
+            ));
         }
     }
 
