@@ -44,6 +44,26 @@ enum Commands {
         #[arg(long)]
         manifest: PathBuf,
     },
+    /// Import only the exact Git source and target bound by a validated KPort admission record.
+    ImportAdmitted {
+        #[arg(long)]
+        manifest: PathBuf,
+        /// KPort repository root used to verify the exact Pacscript digest.
+        #[arg(long)]
+        repo_root: PathBuf,
+        /// Target values must exactly match the admitted record.
+        #[arg(long)]
+        architecture: String,
+        #[arg(long)]
+        target_triple: String,
+        #[arg(long)]
+        abi: String,
+        /// Existing, operator-selected BDFS blended namespace; ARPE never mounts it.
+        #[arg(long)]
+        namespace_root: PathBuf,
+        #[arg(long)]
+        namespace_path: Option<PathBuf>,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
