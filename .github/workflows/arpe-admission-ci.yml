@@ -4,6 +4,7 @@ on:
     paths:
       - "arpe/schemas/kport-admission-v1.schema.json"
       - "arpe/scripts/validate-kport-admission.py"
+      - "arpe/scripts/generate-kport-admission.py"
       - "tests/test_arpe_admission.py"
       - "docs/arpe-kport-admission.md"
       - ".github/workflows/arpe-admission-ci.yml"
@@ -24,7 +25,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Validate JSON schema syntax
         run: python3 -m json.tool arpe/schemas/kport-admission-v1.schema.json > /dev/null
-      - name: Compile validator
-        run: python3 -m py_compile arpe/scripts/validate-kport-admission.py
+      - name: Compile admission tools
+        run: python3 -m py_compile arpe/scripts/validate-kport-admission.py arpe/scripts/generate-kport-admission.py
       - name: Run offline admission tests
-        run: python3 -m unittest discover -s tests -p 'test_arpe_admission.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_arpe_admission*.py' -v
