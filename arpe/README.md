@@ -8,7 +8,7 @@ It is an additive engine. It does not replace Pacstall, KDE Neon source discover
 
 ## Current implementation boundary
 
-The target architecture places KPort's source admission, package identity, backend and target policy before Rust ARPE processing, with BDFS owning the resulting artifact and blended-namespace lifecycle. The current v1 slice is narrower: the Rust CLI itself acquires a caller-selected Git URL/ref, checks out the exact commit, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` integrity/provenance manifest, and stages that source snapshot below an already-mounted namespace. A separate KPort admission/target-policy adapter and BDFS-owned build/artifact handoff are not yet wired.
+The v1 slice now includes a versioned KPort admission contract, a literal-only Pacscript metadata generator, Rust admission validation, and an `import-admitted` path that binds the exact package/category/slot Pacscript digest and selected target to a full immutable Git revision. The existing Rust source importer checks out that revision, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` integrity/provenance manifest, and stages the snapshot below an already-mounted namespace. BDFS-owned build/artifact handoff and disposable executor integration are not yet wired.
 
 The BDFS destination is a filesystem namespace, not a package registry API. ARPE writes through the mounted namespace as an ordinary filesystem client. It does **not** mount BDFS, load kernel modules, run privileged commands, publish to external package repositories, sign artifacts, or claim target-specific packages are buildable. Those remain separate, capability-gated integrations.
 
