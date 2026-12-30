@@ -89,7 +89,28 @@ fn run() -> Result<(), String> {
             namespace_path.as_deref(),
         ),
         Commands::Verify { release_dir } => verify_release(&release_dir),
-        Commands::Admit { manifest } => validate_admission(&manifest),
+        Commands::Admit { manifest } => {
+            validate_admission(&manifest)?;
+            println!("admission: valid KPort→ARPE v1 record (validation only; no execution authority)");
+            Ok(())
+        }
+        Commands::ImportAdmitted {
+            manifest,
+            repo_root,
+            architecture,
+            target_triple,
+            abi,
+            namespace_root,
+            namespace_path,
+        } => import_admitted(
+            &manifest,
+            &repo_root,
+            &architecture,
+            &target_triple,
+            &abi,
+            &namespace_root,
+            namespace_path.as_deref(),
+        ),
     }
 }
 
@@ -396,6 +417,12 @@ fn import_source(
     {
         return Err("Git did not return a full commit object ID".into());
     }
+    if matches!(revision.len(), 40 | 64)
+        && revision.chars().all(|c| c.is_ascii_hexdigit())
+        && !resolved_commit.eq_ignore_ascii_case(revision)
+    {
+        return Err("fetched Git commit does not match the immutable admitted revision".into());
+    }
     let resolved_tree = git(["rev-parse", "HEAD^{tree}"], Some(&checkout_path))?
         .trim()
         .to_string();
@@ -648,8 +675,81 @@ fn validate_admission(path: &Path) -> Result<(), String> {
     if !errors.is_empty() {
         return Err(format!("admission rejected:\n{}", errors.join("\n")));
     }
-    println!("admission: valid KPort→ARPE v1 record (validation only; no execution authority)");
     Ok(())
+}
+
+fn import_admitted(
+    manifest_path: &Path,
+    repo_root: &Path,
+    architecture: &str,
+    target_triple: &str,
+    abi: &str,
+    namespace_root: &Path,
+    namespace_path: Option<&Path>,
+) -> Result<(), String> {
+    validate_admission(manifest_path)?;
+    let raw = fs::read(manifest_path).map_err(|e| format!("cannot read admission record: {e}"))?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&raw).map_err(|e| format!("invalid admission JSON: {e}"))?;
+
+    let package = record["package"]["name"]
+        .as_str()
+        .ok_or("admission package.name is missing")?;
+    let pacscript_path = record["package"]["pacscript_path"]
+        .as_str()
+        .ok_or("admission package.pacscript_path is missing")?;
+    let expected_digest = record["package"]["pacscript_sha256"]
+        .as_str()
+        .ok_or("admission package.pacscript_sha256 is missing")?;
+    let relative_pacscript = Path::new(pacscript_path);
+    validate_relative_path(relative_pacscript)?;
+    if !pacscript_path.starts_with("packages/") {
+        return Err("admission Pacscript path must be below packages/".into());
+    }
+    let root = fs::canonicalize(repo_root)
+        .map_err(|e| format!("cannot resolve KPort repository root: {e}"))?;
+    let candidate = root.join(relative_pacscript);
+    let metadata = fs::symlink_metadata(&candidate)
+        .map_err(|e| format!("cannot inspect admitted Pacscript: {e}"))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("admitted Pacscript must be a regular, non-symlink file".into());
+    }
+    let actual_path = fs::canonicalize(&candidate)
+        .map_err(|e| format!("cannot resolve admitted Pacscript: {e}"))?;
+    if !actual_path.starts_with(&root) {
+        return Err("admitted Pacscript escapes the KPort repository root".into());
+    }
+    let pacscript_bytes = fs::read(&actual_path)
+        .map_err(|e| format!("cannot read admitted Pacscript: {e}"))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&pacscript_bytes);
+    let actual_digest = format!("{:x}", hasher.finalize());
+    if actual_digest != expected_digest {
+        return Err("admitted Pacscript SHA-256 does not match the record".into());
+    }
+
+    let target = &record["target"];
+    for (field, supplied) in [
+        ("architecture", architecture),
+        ("target_triple", target_triple),
+        ("abi", abi),
+    ] {
+        if target[field].as_str() != Some(supplied) {
+            return Err(format!("requested target {field} does not match the admitted record"));
+        }
+    }
+
+    let source = &record["source"];
+    if source.get("subdirectory").is_some_and(|v| !v.is_null()) {
+        return Err("source.subdirectory is not supported by the ARPE v1 import adapter".into());
+    }
+    let git_url = source["git_url"]
+        .as_str()
+        .ok_or("admission source.git_url is missing")?;
+    let revision = source["revision"]
+        .as_str()
+        .ok_or("admission source.revision is missing")?;
+    import_source(git_url, revision, package, namespace_root, namespace_path)
 }
 
 fn verify_release(release_dir: &Path) -> Result<(), String> {
