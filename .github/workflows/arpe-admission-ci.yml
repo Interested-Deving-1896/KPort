@@ -13,7 +13,9 @@ on:
     paths:
       - "arpe/schemas/kport-admission-v1.schema.json"
       - "arpe/scripts/validate-kport-admission.py"
+      - "arpe/scripts/generate-kport-admission.py"
       - "tests/test_arpe_admission.py"
+      - "tests/test_arpe_admission_generator.py"
       - "docs/arpe-kport-admission.md"
       - ".github/workflows/arpe-admission-ci.yml"
 permissions:
