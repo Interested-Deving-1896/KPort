@@ -46,6 +46,8 @@ def generate_record(
     evidence: list[str],
 ) -> dict:
     root = repo_root.resolve(strict=True)
+    if pacscript.is_symlink():
+        raise ValueError("Pacscript must not be a symlink")
     path = pacscript.resolve(strict=True)
     if not path.is_file() or not path.is_relative_to(root):
         raise ValueError("Pacscript must be a regular file inside --repo-root")
@@ -56,8 +58,10 @@ def generate_record(
     for field in ("pkgname", "pkgver", "KCATEGORY", "KPORT_ARPE_GIT_URL", "KPORT_ARPE_GIT_REVISION"):
         if not values.get(field):
             raise ValueError(f"missing explicit literal {field}; no shell evaluation or inference is permitted")
-    if values["KCATEGORY"] != path.parent.relative_to(root / "packages").as_posix():
+    if values["KCATEGORY"] != path.parent.parent.relative_to(root / "packages").as_posix():
         raise ValueError("KCATEGORY must exactly match the Pacscript category directory")
+    if path.parent.name != values["pkgname"] or path.stem != values["pkgname"]:
+        raise ValueError("Pacscript directory and filename must match pkgname")
     if not REVISION.fullmatch(values["KPORT_ARPE_GIT_REVISION"]):
         raise ValueError("KPORT_ARPE_GIT_REVISION must be a full 40- or 64-hex Git object ID")
     parsed = urlsplit(values["KPORT_ARPE_GIT_URL"])
