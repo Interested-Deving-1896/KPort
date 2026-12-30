@@ -70,6 +70,7 @@ command. Generating a record does not authorize execution or a build.
 `arpe import-admitted` is the guarded bridge from KPort's reviewed admission
 record to source intake. It requires an admitted v1 record, verifies the exact
 Pacscript SHA-256 and package/category/slot path in the supplied KPort checkout,
+validates architecture-specific CPU/GPU tier and target-triple consistency,
 and requires the caller's architecture, target triple and ABI to match the
 record exactly. It then fetches the full immutable Git object ID and refuses
 if the resolved commit differs. Non-null source subdirectories are unsupported
