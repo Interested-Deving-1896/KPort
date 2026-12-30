@@ -44,6 +44,27 @@ KSLOT="6"         # install slot (default: "0" = unslotted)
 KCATEGORY="frameworks/tier1"   # must match directory under packages/
 ```
 
+### Explicit ARPE Git source metadata (optional)
+
+A package may opt into the ARPE Git-source path only by declaring both literal
+fields below. They must identify a real Git repository and a full immutable
+Git commit/tree object ID. Do not copy the Pacscript `url` homepage or an
+archive entry from `source[]` into these fields. The generator never sources
+or evaluates Pacscripts and refuses missing, dynamic, credential-bearing, or
+mutable values.
+
+```bash
+KPORT_ARPE_GIT_URL="https://invent.kde.org/frameworks/karchive.git"
+KPORT_ARPE_GIT_REVISION="<full-40-or-64-hex-object-id>"
+```
+
+The admission-record generator also requires an explicit target architecture,
+target triple, ABI, qualification, Pacstall backend version, policy revision,
+and evidence references as command-line inputs. It does not infer target
+compatibility or admission policy from a package's homepage, source archive,
+or CPU/GPU tier. Generating a record is validation evidence only; it does not
+authorize Pacscript execution or a build.
+
 ### KNEON_CHANNEL — minimum Neon channel
 
 ```bash

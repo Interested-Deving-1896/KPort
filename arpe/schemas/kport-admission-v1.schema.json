@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/KPort/blob/main/arpe/schemas/kport-admission-v1.schema.json",
+  "title": "KPort to ARPE admission contract v1",
+  "description": "Explicit, immutable package/source/target admission hand-off. This record is descriptive and does not authorize execution, publication, signing, or deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "package", "source", "target", "backend", "admission"],
+  "properties": {
+    "contract_version": {"const": "1.0.0"},
+    "package": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version", "category", "pacscript_path", "pacscript_sha256"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9+._-]{0,127}$"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 128},
+        "category": {"type": "string", "pattern": "^[a-z0-9][a-z0-9/_-]*$"},
+        "pacscript_path": {"type": "string", "pattern": "^packages/.+\\.pacscript$"},
+        "pacscript_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "git_url", "revision"],
+      "properties": {
+        "kind": {"const": "git"},
+        "git_url": {"type": "string", "format": "uri", "pattern": "^(https|ssh)://"},
+        "revision": {"type": "string", "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"},
+        "subdirectory": {"type": ["string", "null"], "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$)).*$"}
+      }
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["architecture", "target_triple", "abi", "cpu_min", "gpu_min", "qualification"],
+      "properties": {
+        "architecture": {"enum": ["i686", "x86_64", "aarch64", "riscv64"]},
+        "target_triple": {"type": "string", "minLength": 1},
+        "abi": {"type": "string", "minLength": 1},
+        "cpu_min": {"type": ["string", "null"]},
+        "gpu_min": {"type": ["string", "null"]},
+        "qualification": {"enum": ["declared", "cross_compile_only", "emulated", "native_tested", "hardware_validated"]}
+      }
+    },
+    "backend": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version", "package_format"],
+      "properties": {
+        "name": {"enum": ["pacstall"]},
+        "version": {"type": "string", "minLength": 1},
+        "package_format": {"const": "deb"}
+      }
+    },
+    "admission": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "policy_revision", "evidence"],
+      "properties": {
+        "decision": {"enum": ["admitted", "rejected", "needs_review"]},
+        "policy_revision": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+      }
+    }
+  }
+}
