@@ -2260,6 +2260,7 @@ Click any path to view it on GitHub.
 | [`readme-wizard.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/readme-wizard.sh) |  |
 | [`rebase-prs.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rebase-prs.sh) |  |
 | [`repair-readme-structure.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repair-readme-structure.py) |  |
+| [`repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_observation.py) |  |
 | [`rerun-after-rate-limit.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rerun-after-rate-limit.sh) |  |
 | [`resolve-failures.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/resolve-failures.sh) |  |
 | [`rotate-token.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rotate-token.sh) |  |
@@ -2338,6 +2339,7 @@ Click any path to view it on GitHub.
 | [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
 | [`test_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_health_policy.py) |  |
+| [`test_repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_observation.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
 | [`test_xnulinux_source_bundle.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_source_bundle.py) |  |
 
