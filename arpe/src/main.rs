@@ -871,6 +871,80 @@ mod tests {
         assert!(validate_relative_path(Path::new("")).is_err());
     }
 
+    fn write_admission_fixture(repo_root: &Path, pacscript_digest: &str) -> PathBuf {
+        let pacscript = repo_root.join("packages/gear/demo/demo.pacscript");
+        fs::create_dir_all(pacscript.parent().unwrap()).unwrap();
+        fs::write(&pacscript, b"fixture pacscript").unwrap();
+        let manifest = repo_root.join("admission.json");
+        let record = serde_json::json!({
+            "contract_version": "1.0.0",
+            "package": {
+                "name": "demo",
+                "version": "1.0.0",
+                "category": "gear",
+                "pacscript_path": "packages/gear/demo/demo.pacscript",
+                "pacscript_sha256": pacscript_digest
+            },
+            "source": {
+                "kind": "git",
+                "git_url": "https://example.invalid/demo.git",
+                "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "subdirectory": null
+            },
+            "target": {
+                "architecture": "x86_64",
+                "target_triple": "x86_64-linux-gnu",
+                "abi": "gnu",
+                "cpu_min": null,
+                "gpu_min": null,
+                "qualification": "declared"
+            },
+            "backend": {"name": "pacstall", "version": "1.0", "package_format": "deb"},
+            "admission": {
+                "decision": "admitted",
+                "policy_revision": "fixture-policy-1",
+                "evidence": ["fixture-evidence"]
+            }
+        });
+        fs::write(&manifest, serde_json::to_vec(&record).unwrap()).unwrap();
+        manifest
+    }
+
+    #[test]
+    fn admitted_import_rejects_pacscript_digest_mismatch_before_source_fetch() {
+        let repo = tempfile::tempdir().unwrap();
+        let namespace = tempfile::tempdir().unwrap();
+        let manifest = write_admission_fixture(repo.path(), &"0".repeat(64));
+        let result = import_admitted(
+            &manifest,
+            repo.path(),
+            "x86_64",
+            "x86_64-linux-gnu",
+            "gnu",
+            namespace.path(),
+            None,
+        );
+        assert!(result.unwrap_err().contains("Pacscript SHA-256"));
+    }
+
+    #[test]
+    fn admitted_import_rejects_target_mismatch_before_source_fetch() {
+        let repo = tempfile::tempdir().unwrap();
+        let namespace = tempfile::tempdir().unwrap();
+        let digest = format!("{:x}", Sha256::digest(b"fixture pacscript"));
+        let manifest = write_admission_fixture(repo.path(), &digest);
+        let result = import_admitted(
+            &manifest,
+            repo.path(),
+            "aarch64",
+            "aarch64-linux-gnu",
+            "gnu",
+            namespace.path(),
+            None,
+        );
+        assert!(result.unwrap_err().contains("target architecture"));
+    }
+
     #[cfg(unix)]
     #[test]
     fn namespace_parent_symlinks_are_rejected_before_outside_writes() {
