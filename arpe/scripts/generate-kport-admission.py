@@ -64,8 +64,10 @@ def generate_record(
             raise ValueError(f"missing explicit literal {field}; no shell evaluation or inference is permitted")
     if values["KCATEGORY"] != path.parent.parent.relative_to(root / "packages").as_posix():
         raise ValueError("KCATEGORY must exactly match the Pacscript category directory")
-    if path.parent.name != values["pkgname"] or path.stem != values["pkgname"]:
-        raise ValueError("Pacscript directory and filename must match pkgname")
+    if path.parent.name != values["pkgname"] or not (
+        path.stem == values["pkgname"] or path.stem.startswith(values["pkgname"] + "-")
+    ):
+        raise ValueError("Pacscript directory and filename must match pkgname or its explicit slot")
     if not REVISION.fullmatch(values["KPORT_ARPE_GIT_REVISION"]):
         raise ValueError("KPORT_ARPE_GIT_REVISION must be a full 40- or 64-hex Git object ID")
     parsed = urlsplit(values["KPORT_ARPE_GIT_URL"])
