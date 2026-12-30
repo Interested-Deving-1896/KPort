@@ -193,6 +193,7 @@ Click any path to view it on GitHub.
 | [`repository-availability-and-recovery.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/repository-availability-and-recovery.md) |  |
 | [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
 | [`shared-architecture-hardware-contract.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/shared-architecture-hardware-contract.md) |  |
+| [`trusted-repository-evidence-envelope.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/trusted-repository-evidence-envelope.md) |  |
 | [`xnulinux-build-and-packaging.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/xnulinux-build-and-packaging.md) |  |
 
 ### [integrations/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/docs/integrations) {#docs-integrations}
@@ -2240,6 +2241,12 @@ Click any path to view it on GitHub.
 |---|---|
 | [`architecture-hardware-capability.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/schema/architecture-hardware-capability.schema.json) |  |
 
+## [schemas/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/schemas) {#schemas}
+
+| File | Description |
+|---|---|
+| [`repository-evidence-envelope-v1.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/schemas/repository-evidence-envelope-v1.schema.json) |  |
+
 ## [scripts/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/scripts) {#scripts}
 *All first-party automation scripts*
 
@@ -2260,6 +2267,7 @@ Click any path to view it on GitHub.
 | [`readme-wizard.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/readme-wizard.sh) |  |
 | [`rebase-prs.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rebase-prs.sh) |  |
 | [`repair-readme-structure.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repair-readme-structure.py) |  |
+| [`repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_evidence_envelope.py) |  |
 | [`repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_observation.py) |  |
 | [`rerun-after-rate-limit.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rerun-after-rate-limit.sh) |  |
 | [`resolve-failures.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/resolve-failures.sh) |  |
@@ -2338,6 +2346,7 @@ Click any path to view it on GitHub.
 | [`test_architecture_hardware_schema.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_architecture_hardware_schema.py) |  |
 | [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
+| [`test_repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_evidence_envelope.py) |  |
 | [`test_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_health_policy.py) |  |
 | [`test_repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_observation.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
