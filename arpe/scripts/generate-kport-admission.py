@@ -29,7 +29,7 @@ def literal_scalars(text: str) -> dict[str, str]:
         if not match:
             continue
         key, _quote, value = match.groups()
-        if any(token in value for token in ("$", "`", "\\\\")):
+        if "$" in value or chr(96) in value or chr(92) in value:
             raise ValueError(f"dynamic shell expansion is unsupported for {key} (line {line_number})")
         if key in values:
             raise ValueError(f"duplicate literal assignment for {key} (line {line_number})")
