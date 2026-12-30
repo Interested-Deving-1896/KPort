@@ -1,6 +1,6 @@
 # Source Tree
 
-> Auto-generated 2026-12-29 by `scripts/generate-book-pages.py`
+> Auto-generated 2026-12-30 by `scripts/generate-book-pages.py`
 
 Complete directory and file index of the fork-sync-all source hierarchy.
 Click any path to view it on GitHub.
@@ -89,6 +89,7 @@ Click any path to view it on GitHub.
 | [`validate-config.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/validate-config.yml) |  |
 | [`validate-merkuro-candidate.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/validate-merkuro-candidate.yml) |  |
 | [`validate-readme-render.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/validate-readme-render.yml) |  |
+| [`validate-repository-health.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/validate-repository-health.yml) |  |
 | [`verify-fork-integrity.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/verify-fork-integrity.yml) |  |
 | [`vouch-check-pr.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/vouch-check-pr.yml) |  |
 | [`vouch-manage.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/vouch-manage.yml) |  |
@@ -151,6 +152,7 @@ Click any path to view it on GitHub.
 | [`keywords.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/keywords.yml) |  |
 | [`masks.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/masks.yml) |  |
 | [`repositories.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/repositories.yml) |  |
+| [`repository-health-policy.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/repository-health-policy.json) |  |
 | [`source-url-overrides.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/source-url-overrides.yml) |  |
 | [`sources.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/sources.yml) |  |
 | [`use-flags.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/config/use-flags.yml) |  |
@@ -188,6 +190,7 @@ Click any path to view it on GitHub.
 
 | File | Description |
 |---|---|
+| [`repository-availability-and-recovery.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/repository-availability-and-recovery.md) |  |
 | [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
 | [`shared-architecture-hardware-contract.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/shared-architecture-hardware-contract.md) |  |
 | [`xnulinux-build-and-packaging.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/xnulinux-build-and-packaging.md) |  |
@@ -2266,6 +2269,7 @@ Click any path to view it on GitHub.
 | [`translate-readmes.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/translate-readmes.sh) |  |
 | [`update-infra-deps.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/update-infra-deps.sh) |  |
 | [`update-readmes.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/update-readmes.sh) |  |
+| [`validate_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/validate_repository_health_policy.py) |  |
 | [`verify-fork-integrity.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/verify-fork-integrity.sh) |  |
 | [`vouch-check-pr.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/vouch-check-pr.sh) |  |
 | [`vouch-seed.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/vouch-seed.sh) |  |
@@ -2333,6 +2337,7 @@ Click any path to view it on GitHub.
 | [`test_architecture_hardware_schema.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_architecture_hardware_schema.py) |  |
 | [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
+| [`test_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_health_policy.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
 | [`test_xnulinux_source_bundle.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_source_bundle.py) |  |
 
