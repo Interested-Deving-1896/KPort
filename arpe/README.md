@@ -64,6 +64,30 @@ The output file is created exclusively (never overwritten). A `needs_review`
 or `rejected` record is intentionally refused by the Rust `arpe admit`
 command. Generating a record does not authorize execution or a build.
 
+
+## Import only an admitted package source
+
+`arpe import-admitted` is the guarded bridge from KPort's reviewed admission
+record to source intake. It requires an admitted v1 record, verifies the exact
+Pacscript SHA-256 and package/category/slot path in the supplied KPort checkout,
+and requires the caller's architecture, target triple and ABI to match the
+record exactly. It then fetches the full immutable Git object ID and refuses
+if the resolved commit differs. Non-null source subdirectories are unsupported
+in v1 and fail closed.
+
+```sh
+arpe import-admitted \\
+  --manifest /path/to/admission.json \\
+  --repo-root /path/to/KPort \\
+  --architecture x86_64 --target-triple x86_64-linux-gnu --abi gnu \\
+  --namespace-root /mnt/bdfs-blend
+```
+
+The namespace root must already exist and be the operator-selected writable
+BDFS blend. This command stages source only; it does not execute a Pacscript,
+build a package, independently prove the mount type, sign, publish, install or
+deploy an artifact.
+
 ## Verify an exported release
 
 ```sh
