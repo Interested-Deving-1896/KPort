@@ -516,6 +516,14 @@ fn validate_admission(path: &Path) -> Result<(), String> {
                     errors.push("package.version and package.category are required");
                 }
             }
+            if let Some(category) = package.get("category").and_then(|v| v.as_str()) {
+                let category_path = Path::new(category);
+                if category_path.is_absolute()
+                    || category_path.components().any(|c| !matches!(c, Component::Normal(_)))
+                {
+                    errors.push("package.category must be a clean relative category path");
+                }
+            }
             let pacscript = package
                 .get("pacscript_path")
                 .and_then(|v| v.as_str())
@@ -701,10 +709,23 @@ fn import_admitted(
     let expected_digest = record["package"]["pacscript_sha256"]
         .as_str()
         .ok_or("admission package.pacscript_sha256 is missing")?;
+    let category = record["package"]["category"]
+        .as_str()
+        .ok_or("admission package.category is missing")?;
     let relative_pacscript = Path::new(pacscript_path);
     validate_relative_path(relative_pacscript)?;
     if !pacscript_path.starts_with("packages/") {
         return Err("admission Pacscript path must be below packages/".into());
+    }
+    let expected_parent = Path::new("packages").join(category).join(package);
+    if relative_pacscript.parent() != Some(expected_parent.as_path()) {
+        return Err("admission Pacscript path does not match its package/category identity".into());
+    }
+    let filename = relative_pacscript.file_name().and_then(|v| v.to_str()).unwrap_or("");
+    if !filename.ends_with(".pacscript") || !(filename == format!("{package}.pacscript")
+        || filename.starts_with(&format!("{package}-")) && filename.ends_with(".pacscript"))
+    {
+        return Err("admission Pacscript filename does not match its package identity or slot".into());
     }
     let root = fs::canonicalize(repo_root)
         .map_err(|e| format!("cannot resolve KPort repository root: {e}"))?;
