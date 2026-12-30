@@ -85,7 +85,7 @@ KPORT_ARPE_GIT_REVISION="0123456789abcdef0123456789abcdef01234567"
             'KPORT_ARPE_GIT_URL="https://invent.kde.org/frameworks/karchive.git"',
             'KPORT_ARPE_GIT_URL="$(cat source-url)"'
         ), encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "credential-free"):
+        with self.assertRaisesRegex(ValueError, "missing explicit literal KPORT_ARPE_GIT_URL"):
             self.generate()
 
     def test_category_must_match_directory(self):
