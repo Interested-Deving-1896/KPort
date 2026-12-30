@@ -581,7 +581,7 @@ fn validate_admission(path: &Path) -> Result<(), String> {
                 Ok(url)
                     if matches!(url.scheme(), "https" | "ssh")
                         && url.host_str().is_some()
-                        && url.username().is_empty()
+                        && (url.scheme() == "ssh" || url.username().is_empty())
                         && url.password().is_none()
                         && url.query().is_none()
                         && url.fragment().is_none() => {}
