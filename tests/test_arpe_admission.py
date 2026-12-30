@@ -60,6 +60,26 @@ class AdmissionTests(unittest.TestCase):
         record["source"]["git_url"] = "https://user@example.invalid/demo.git"
         self.assertTrue(any("credential-free" in e for e in admission.validate(record)))
 
+    def test_rejects_target_triple_architecture_mismatch(self):
+        record = valid_record()
+        record["target"]["target_triple"] = "aarch64-linux-gnu"
+        self.assertTrue(any("triple prefix" in e for e in admission.validate(record)))
+
+    def test_rejects_cpu_tier_for_wrong_architecture(self):
+        record = valid_record()
+        record["target"]["cpu_min"] = "aarch64-v8"
+        self.assertTrue(any("cpu_min" in e for e in admission.validate(record)))
+
+    def test_rejects_i686_vulkan_gpu_tier(self):
+        record = valid_record()
+        record["target"].update({
+            "architecture": "i686",
+            "target_triple": "i686-linux-gnu",
+            "cpu_min": "i686-baseline",
+            "gpu_min": "gpu-vk12",
+        })
+        self.assertTrue(any("i686 GPU" in e for e in admission.validate(record)))
+
     def test_rejects_unknown_architecture(self):
         record = valid_record()
         record["target"]["architecture"] = "mips"
