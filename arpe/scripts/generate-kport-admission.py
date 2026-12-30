@@ -71,8 +71,8 @@ def generate_record(
     if not REVISION.fullmatch(values["KPORT_ARPE_GIT_REVISION"]):
         raise ValueError("KPORT_ARPE_GIT_REVISION must be a full 40- or 64-hex Git object ID")
     parsed = urlsplit(values["KPORT_ARPE_GIT_URL"])
-    if (parsed.scheme not in ("https", "ssh") or not parsed.hostname or parsed.username
-            or parsed.password or parsed.query or parsed.fragment):
+    if (parsed.scheme not in ("https", "ssh") or not parsed.hostname or parsed.password
+            or (parsed.scheme == "https" and parsed.username) or parsed.query or parsed.fragment):
         raise ValueError("KPORT_ARPE_GIT_URL must be credential-free HTTPS/SSH without query or fragment")
     if architecture not in ARCHITECTURES or qualification not in QUALIFICATIONS:
         raise ValueError("unsupported architecture or qualification")
