@@ -221,6 +221,7 @@ Click any path to view it on GitHub.
 |---|---|
 | [`arpe-architecture.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-architecture.md) |  |
 | [`arpe-kport-admission.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-kport-admission.md) |  |
+| [`package-candidate-evidence-gate.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/package-candidate-evidence-gate.md) |  |
 | [`repository-availability-and-recovery.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/repository-availability-and-recovery.md) |  |
 | [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
 | [`shared-architecture-hardware-contract.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/shared-architecture-hardware-contract.md) |  |
@@ -2290,6 +2291,7 @@ Click any path to view it on GitHub.
 | [`cleanup-branches.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/cleanup-branches.sh) |  |
 | [`create-readmes.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/create-readmes.sh) |  |
 | [`generate-book-pages.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/generate-book-pages.py) | Generates DOCS/generated/ pages from config sources |
+| [`package_candidate_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/package_candidate_gate.py) |  |
 | [`post-rotation-cleanup.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/post-rotation-cleanup.py) |  |
 | [`pr-automation.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/pr-automation.sh) |  |
 | [`queue-manager.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/queue-manager.sh) |  |
@@ -2382,6 +2384,7 @@ Click any path to view it on GitHub.
 | [`test_repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_evidence_envelope.py) |  |
 | [`test_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_health_policy.py) |  |
 | [`test_repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_observation.py) |  |
+| [`test_repository_package_candidate_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_package_candidate_gate.py) |  |
 | [`test_xnulinux_profile_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_profile_gate.py) |  |
 | [`test_xnulinux_source_bundle.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_xnulinux_source_bundle.py) |  |
 
