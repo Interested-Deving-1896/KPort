@@ -19,6 +19,7 @@ SCALAR = re.compile(r"""^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["'])([^"'\n]*)\2\s*
 REVISION = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
 ARCHITECTURES = ("i686", "x86_64", "aarch64", "riscv64")
 QUALIFICATIONS = ("declared", "cross_compile_only", "emulated", "native_tested", "hardware_validated")
+DECISIONS = ("admitted", "rejected", "needs_review")
 
 
 def literal_scalars(text: str) -> dict[str, str]:
@@ -45,6 +46,7 @@ def generate_record(
     qualification: str,
     backend_version: str,
     policy_revision: str,
+    decision: str,
     evidence: list[str],
 ) -> dict:
     root = repo_root.resolve(strict=True)
@@ -72,6 +74,8 @@ def generate_record(
         raise ValueError("KPORT_ARPE_GIT_URL must be credential-free HTTPS/SSH without query or fragment")
     if architecture not in ARCHITECTURES or qualification not in QUALIFICATIONS:
         raise ValueError("unsupported architecture or qualification")
+    if decision not in DECISIONS:
+        raise ValueError("unsupported admission decision")
     if not target_triple or not abi or not backend_version or not policy_revision or not evidence:
         raise ValueError("target, backend version, policy revision and evidence are explicit required inputs")
     if any(not item.strip() for item in evidence):
@@ -101,7 +105,7 @@ def generate_record(
         },
         "backend": {"name": "pacstall", "version": backend_version, "package_format": "deb"},
         "admission": {
-            "decision": "admitted",
+            "decision": decision,
             "policy_revision": policy_revision,
             "evidence": sorted(set(evidence)),
         },
@@ -118,13 +122,14 @@ def main() -> int:
     parser.add_argument("--qualification", choices=QUALIFICATIONS, required=True)
     parser.add_argument("--backend-version", required=True)
     parser.add_argument("--policy-revision", required=True)
+    parser.add_argument("--decision", choices=DECISIONS, default="needs_review")
     parser.add_argument("--evidence", action="append", required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
         record = generate_record(args.pacscript, args.repo_root, args.architecture,
                                  args.target_triple, args.abi, args.qualification,
-                                 args.backend_version, args.policy_revision, args.evidence)
+                                 args.backend_version, args.policy_revision, args.decision, args.evidence)
         rendered = json.dumps(record, indent=2, sort_keys=True) + "\n"
         if args.output:
             with args.output.open("x", encoding="utf-8") as stream:
