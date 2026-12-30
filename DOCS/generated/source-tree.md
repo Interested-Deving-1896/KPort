@@ -45,6 +45,8 @@ Click any path to view it on GitHub.
 | File | Description |
 |---|---|
 | [`architecture-hardware-schema.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/architecture-hardware-schema.yml) |  |
+| [`arpe-admission-ci.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/arpe-admission-ci.yml) |  |
+| [`arpe-ci.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/arpe-ci.yml) |  |
 | [`book-export.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/book-export.yml) |  |
 | [`cancel-stale-runs.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/cancel-stale-runs.yml) |  |
 | [`check-accessibility.yml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/.github/workflows/check-accessibility.yml) |  |
@@ -133,6 +135,33 @@ Click any path to view it on GitHub.
 |---|---|
 | [`GPL-3.0-only.txt`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/LICENSES/GPL-3.0-only.txt) |  |
 
+## [arpe/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/arpe) {#arpe}
+
+| File | Description |
+|---|---|
+| [`Cargo.toml`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/Cargo.toml) |  |
+| [`README.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/README.md) | Project overview, mirror chain diagram, workflow count |
+
+### [schemas/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/arpe/schemas) {#arpe-schemas}
+
+| File | Description |
+|---|---|
+| [`kport-admission-v1.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/schemas/kport-admission-v1.schema.json) |  |
+| [`release-manifest-v1.schema.json`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/schemas/release-manifest-v1.schema.json) |  |
+
+### [scripts/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/arpe/scripts) {#arpe-scripts}
+
+| File | Description |
+|---|---|
+| [`generate-kport-admission.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/scripts/generate-kport-admission.py) |  |
+| [`validate-kport-admission.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/scripts/validate-kport-admission.py) |  |
+
+### [src/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/arpe/src) {#arpe-src}
+
+| File | Description |
+|---|---|
+| [`main.rs`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/arpe/src/main.rs) |  |
+
 ## [bin/](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/bin) {#bin}
 
 | File | Description |
@@ -190,6 +219,8 @@ Click any path to view it on GitHub.
 
 | File | Description |
 |---|---|
+| [`arpe-architecture.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-architecture.md) |  |
+| [`arpe-kport-admission.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-kport-admission.md) |  |
 | [`repository-availability-and-recovery.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/repository-availability-and-recovery.md) |  |
 | [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
 | [`shared-architecture-hardware-contract.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/shared-architecture-hardware-contract.md) |  |
@@ -2344,6 +2375,8 @@ Click any path to view it on GitHub.
 | [`test-kde-discuss-community.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-community.sh) |  |
 | [`test-kde-discuss-package-context.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test-kde-discuss-package-context.sh) |  |
 | [`test_architecture_hardware_schema.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_architecture_hardware_schema.py) |  |
+| [`test_arpe_admission.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_arpe_admission.py) |  |
+| [`test_arpe_admission_generator.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_arpe_admission_generator.py) |  |
 | [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
 | [`test_repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_evidence_envelope.py) |  |
