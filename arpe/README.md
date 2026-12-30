@@ -38,6 +38,32 @@ arpe import \
 
 The default destination is `packages/<package>/<resolved-commit>`, so multiple immutable revisions can coexist. Supply `--namespace-path` to select another clean relative path below the namespace root. Existing destinations are never overwritten.
 
+## Generate a KPort admission record
+
+The offline generator reads only literal scalar assignments; it never sources
+or evaluates a Pacscript. It ignores `url` and `source[]`, requiring the
+explicit `KPORT_ARPE_GIT_URL` and `KPORT_ARPE_GIT_REVISION` fields described
+in `packages/PACSCRIPT_FORMAT.md`. Target, backend, policy and evidence inputs
+must be supplied explicitly. The default decision is `needs_review`; choose
+`--decision admitted` only after the relevant policy/review process has
+actually admitted that exact package and target.
+
+```sh
+python3 arpe/scripts/generate-kport-admission.py \\
+  --repo-root . \\
+  --pacscript packages/frameworks/tier1/karchive/karchive.pacscript \\
+  --architecture x86_64 --target-triple x86_64-linux-gnu --abi gnu \\
+  --qualification declared --backend-version <pacstall-version> \\
+  --policy-revision <policy-revision> --decision needs_review \\
+  --evidence <evidence-reference> \\
+  --output /tmp/karchive-admission.json
+python3 arpe/scripts/validate-kport-admission.py /tmp/karchive-admission.json
+```
+
+The output file is created exclusively (never overwritten). A `needs_review`
+or `rejected` record is intentionally refused by the Rust `arpe admit`
+command. Generating a record does not authorize execution or a build.
+
 ## Verify an exported release
 
 ```sh
