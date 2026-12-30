@@ -4,14 +4,18 @@ on:
     paths:
       - "config/repository-health-policy.json"
       - "scripts/validate_repository_health_policy.py"
+      - "scripts/repository_observation.py"
       - "tests/test_repository_health_policy.py"
+      - "tests/test_repository_observation.py"
       - ".github/workflows/validate-repository-health.yml"
   push:
     branches: [main]
     paths:
       - "config/repository-health-policy.json"
       - "scripts/validate_repository_health_policy.py"
+      - "scripts/repository_observation.py"
       - "tests/test_repository_health_policy.py"
+      - "tests/test_repository_observation.py"
       - ".github/workflows/validate-repository-health.yml"
 permissions:
   contents: read
@@ -20,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    name: Offline policy and safety regression tests
+    name: Offline policy and observation regression tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -30,5 +34,5 @@ jobs:
           python-version: "3.12"
       - name: Validate policy schema and invariants
         run: python scripts/validate_repository_health_policy.py
-      - name: Run adversarial regression tests
-        run: python -m unittest discover -s tests -p 'test_repository_health_policy.py' -v
+      - name: Run policy and observation adversarial tests
+        run: python -m unittest discover -s tests -p 'test_repository_*.py' -v
