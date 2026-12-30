@@ -6,10 +6,13 @@ on:
       - "scripts/validate_repository_health_policy.py"
       - "scripts/repository_observation.py"
       - "scripts/repository_evidence_envelope.py"
+      - "scripts/package_candidate_gate.py"
       - "tests/test_repository_health_policy.py"
       - "tests/test_repository_observation.py"
       - "tests/test_repository_evidence_envelope.py"
+      - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
+      - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
   push:
     branches: [main]
@@ -18,10 +21,13 @@ on:
       - "scripts/validate_repository_health_policy.py"
       - "scripts/repository_observation.py"
       - "scripts/repository_evidence_envelope.py"
+      - "scripts/package_candidate_gate.py"
       - "tests/test_repository_health_policy.py"
       - "tests/test_repository_observation.py"
       - "tests/test_repository_evidence_envelope.py"
+      - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
+      - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
 permissions:
   contents: read
@@ -40,5 +46,5 @@ jobs:
           python-version: "3.12"
       - name: Validate policy schema and invariants
         run: python scripts/validate_repository_health_policy.py
-      - name: Run policy, observation, and envelope tests
+      - name: Run policy, observation, envelope, and package candidate tests
         run: python -m unittest discover -s tests -p 'test_repository_*.py' -v
