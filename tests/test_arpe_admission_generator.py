@@ -117,6 +117,17 @@ KPORT_ARPE_GIT_REVISION="0123456789abcdef0123456789abcdef01234567"
         with self.assertRaisesRegex(ValueError, "unsupported architecture"):
             self.generate(architecture="armv7")
 
+    def test_cpu_tier_must_match_explicit_architecture(self):
+        self.pacscript.write_text(self.valid.replace(
+            'KCPU_MIN="x86-64-v1"', 'KCPU_MIN="aarch64-v8"'
+        ), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "KCPU_MIN"):
+            self.generate()
+
+    def test_target_triple_must_match_explicit_architecture(self):
+        with self.assertRaisesRegex(ValueError, "target triple prefix"):
+            self.generate(target_triple="aarch64-linux-gnu")
+
     def test_pacscript_symlink_is_rejected(self):
         target = self.package / "real.pacscript"
         target.write_text(self.valid, encoding="utf-8")
