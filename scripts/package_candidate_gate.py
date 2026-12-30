@@ -9,6 +9,17 @@ from typing import Any
 REPOSITORY_BINDINGS = ("endpoint_identity", "source_origin", "suite", "component", "architecture", "metadata_digest", "snapshot_identity")
 DEPENDENCY_FIELDS = ("name", "version", "architecture", "package_digest")
 
+
+def _is_sha256_digest(value: str) -> bool:
+    """Accept only the sha256: prefix followed by exactly 64 hex characters."""
+    return (
+        isinstance(value, str)
+        and len(value) == 71
+        and value.startswith("sha256:")
+        and all(character in "0123456789abcdefABCDEF" for character in value[7:])
+    )
+
+
 def qualify_package_candidate(candidate: Any, *, expected_repository: dict[str, str]) -> dict[str, Any]:
     """Qualify exact package identity and complete same-architecture closure."""
     def reject(reason: str) -> dict[str, Any]:
@@ -29,8 +40,7 @@ def qualify_package_candidate(candidate: Any, *, expected_repository: dict[str, 
             return reject(f"{key} must be a non-empty string")
     if candidate["architecture"] != expected_repository["architecture"]:
         return reject("package architecture does not match repository evidence")
-    digest = candidate["package_digest"]
-    if len(digest) != 71 or not digest.startswith("sha256:") or any(c not in "0123456789abcdef" for c in digest[7:].lower()):
+    if not _is_sha256_digest(candidate["package_digest"]):
         return reject("package digest must be a sha256 digest")
     if candidate.get("record_status") != "present":
         return reject("exact package record is not confirmed present")
@@ -47,8 +57,8 @@ def qualify_package_candidate(candidate: Any, *, expected_repository: dict[str, 
             return reject("every dependency requires exact name, version, architecture, and digest")
         if dep["architecture"] != candidate["architecture"]:
             return reject("dependency architecture differs from candidate architecture")
-        if not dep["package_digest"].startswith("sha256:") or len(dep["package_digest"]) != 71:
-            return reject("dependency package digest is missing or malformed")
+        if not _is_sha256_digest(dep["package_digest"]):
+            return reject("dependency package digest must be a sha256 digest")
         identity = (dep["name"], dep["version"], dep["architecture"])
         if identity in seen:
             return reject("dependency closure contains duplicate package identities")
