@@ -39,6 +39,11 @@ enum Commands {
         #[arg(long)]
         release_dir: PathBuf,
     },
+    /// Validate a KPort package admission record without executing package scripts.
+    Admit {
+        #[arg(long)]
+        manifest: PathBuf,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -84,6 +89,7 @@ fn run() -> Result<(), String> {
             namespace_path.as_deref(),
         ),
         Commands::Verify { release_dir } => verify_release(&release_dir),
+        Commands::Admit { manifest } => validate_admission(&manifest),
     }
 }
 
@@ -444,6 +450,205 @@ fn import_source(
         "{}",
         serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?
     );
+    Ok(())
+}
+
+fn validate_admission(path: &Path) -> Result<(), String> {
+    let raw = fs::read(path).map_err(|e| format!("cannot read admission record: {e}"))?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&raw).map_err(|e| format!("invalid admission JSON: {e}"))?;
+    let object = record
+        .as_object()
+        .ok_or("admission record must be a JSON object")?;
+    let mut errors = Vec::new();
+
+    if object.get("contract_version").and_then(|v| v.as_str()) != Some("1.0.0") {
+        errors.push("contract_version must be 1.0.0");
+    }
+
+    match object.get("package").and_then(|v| v.as_object()) {
+        Some(package) => {
+            let name = package.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            if name.is_empty()
+                || name.len() > 128
+                || !name.bytes().all(|c| {
+                    c.is_ascii_lowercase()
+                        || c.is_ascii_digit()
+                        || matches!(c, b'+' | b'.' | b'_' | b'-')
+                })
+            {
+                errors.push("package.name is invalid");
+            }
+            for field in ["version", "category"] {
+                if package
+                    .get(field)
+                    .and_then(|v| v.as_str())
+                    .filter(|v| !v.is_empty())
+                    .is_none()
+                {
+                    errors.push("package.version and package.category are required");
+                }
+            }
+            let pacscript = package
+                .get("pacscript_path")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if !pacscript.starts_with("packages/")
+                || !pacscript.ends_with(".pacscript")
+                || Path::new(pacscript)
+                    .components()
+                    .any(|c| !matches!(c, Component::Normal(_)))
+            {
+                errors.push("package.pacscript_path must be a safe packages/*.pacscript path");
+            }
+            let digest = package
+                .get("pacscript_sha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if digest.len() != 64
+                || !digest
+                    .bytes()
+                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+            {
+                errors.push("package.pacscript_sha256 must be lowercase SHA-256 hex");
+            }
+        }
+        None => errors.push("package must be an object"),
+    }
+
+    match object.get("source").and_then(|v| v.as_object()) {
+        Some(source) => {
+            if source.get("kind").and_then(|v| v.as_str()) != Some("git") {
+                errors.push("only explicit Git sources are supported");
+            }
+            let source_url = source.get("git_url").and_then(|v| v.as_str()).unwrap_or("");
+            match url::Url::parse(source_url) {
+                Ok(url)
+                    if matches!(url.scheme(), "https" | "ssh")
+                        && url.host_str().is_some()
+                        && url.username().is_empty()
+                        && url.password().is_none()
+                        && url.query().is_none()
+                        && url.fragment().is_none() => {}
+                _ => errors.push("source.git_url must be credential-free HTTPS or SSH"),
+            }
+            let revision = source
+                .get("revision")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if !matches!(revision.len(), 40 | 64)
+                || !revision.bytes().all(|c| c.is_ascii_hexdigit())
+            {
+                errors.push("source.revision must be a full immutable Git object ID");
+            }
+            if let Some(value) = source.get("subdirectory") {
+                if !value.is_null() {
+                    let subdirectory = value.as_str().unwrap_or("");
+                    if subdirectory.is_empty()
+                        || Path::new(subdirectory).is_absolute()
+                        || Path::new(subdirectory)
+                            .components()
+                            .any(|c| !matches!(c, Component::Normal(_)))
+                    {
+                        errors.push("source.subdirectory must be null or a safe relative path");
+                    }
+                }
+            }
+        }
+        None => errors.push("source must be an object"),
+    }
+
+    match object.get("target").and_then(|v| v.as_object()) {
+        Some(target) => {
+            let architecture = target
+                .get("architecture")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if !["i686", "x86_64", "aarch64", "riscv64"].contains(&architecture) {
+                errors.push("target.architecture is unsupported");
+            }
+            for field in ["target_triple", "abi"] {
+                if target
+                    .get(field)
+                    .and_then(|v| v.as_str())
+                    .filter(|v| !v.is_empty())
+                    .is_none()
+                {
+                    errors.push("target.target_triple and target.abi are required");
+                }
+            }
+            if ![
+                "declared",
+                "cross_compile_only",
+                "emulated",
+                "native_tested",
+                "hardware_validated",
+            ]
+            .contains(
+                &target
+                    .get("qualification")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or(""),
+            ) {
+                errors.push("target.qualification is unsupported");
+            }
+            for field in ["cpu_min", "gpu_min"] {
+                if !target.contains_key(field)
+                    || !(target[field].is_null() || target[field].is_string())
+                {
+                    errors
+                        .push("target.cpu_min and target.gpu_min must be explicit strings or null");
+                }
+            }
+        }
+        None => errors.push("target must be an object"),
+    }
+
+    let backend = object.get("backend").and_then(|v| v.as_object());
+    if !backend.is_some_and(|value| {
+        value.get("name").and_then(|v| v.as_str()) == Some("pacstall")
+            && value
+                .get("version")
+                .and_then(|v| v.as_str())
+                .is_some_and(|v| !v.is_empty())
+            && value.get("package_format").and_then(|v| v.as_str()) == Some("deb")
+    }) {
+        errors.push("only a versioned Pacstall→deb backend is admitted");
+    }
+
+    match object.get("admission").and_then(|v| v.as_object()) {
+        Some(admission) => {
+            if admission.get("decision").and_then(|v| v.as_str()) != Some("admitted") {
+                errors.push("admission.decision must be admitted");
+            }
+            if admission
+                .get("policy_revision")
+                .and_then(|v| v.as_str())
+                .filter(|v| !v.is_empty())
+                .is_none()
+            {
+                errors.push("admission.policy_revision is required");
+            }
+            if !admission
+                .get("evidence")
+                .and_then(|v| v.as_array())
+                .is_some_and(|items| {
+                    !items.is_empty()
+                        && items
+                            .iter()
+                            .all(|v| v.as_str().is_some_and(|s| !s.is_empty()))
+                })
+            {
+                errors.push("admission.evidence must contain evidence references");
+            }
+        }
+        None => errors.push("admission must be an object"),
+    }
+
+    if !errors.is_empty() {
+        return Err(format!("admission rejected:\n{}", errors.join("\n")));
+    }
+    println!("admission: valid KPort→ARPE v1 record (validation only; no execution authority)");
     Ok(())
 }
 
