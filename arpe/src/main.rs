@@ -742,9 +742,11 @@ fn import_admitted(
         return Err("admission Pacscript path does not match its package/category identity".into());
     }
     let filename = relative_pacscript.file_name().and_then(|v| v.to_str()).unwrap_or("");
-    if !filename.ends_with(".pacscript") || !(filename == format!("{package}.pacscript")
-        || filename.starts_with(&format!("{package}-")) && filename.ends_with(".pacscript"))
-    {
+    let expected_filename = format!("{package}.pacscript");
+    let slot_prefix = format!("{package}-");
+    let is_base_filename = filename == expected_filename.as_str();
+    let is_slot_filename = filename.starts_with(&slot_prefix) && filename.ends_with(".pacscript");
+    if !is_base_filename && !is_slot_filename {
         return Err("admission Pacscript filename does not match its package identity or slot".into());
     }
     let root = fs::canonicalize(repo_root)
