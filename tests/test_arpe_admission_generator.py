@@ -58,6 +58,13 @@ KPORT_ARPE_GIT_REVISION="0123456789abcdef0123456789abcdef01234567"
         self.assertIsNone(record["target"]["gpu_min"])
         self.assertEqual(len(record["package"]["pacscript_sha256"]), 64)
 
+    def test_documented_slotted_pacscript_filename_is_supported(self):
+        slotted = self.package / "karchive-6.pacscript"
+        slotted.write_text(self.valid, encoding="utf-8")
+        record = self.generate(pacscript=slotted)
+        self.assertEqual(record["package"]["name"], "karchive")
+        self.assertTrue(record["package"]["pacscript_path"].endswith("karchive-6.pacscript"))
+
     def test_homepage_and_archive_are_not_inferred_as_git_source(self):
         self.pacscript.write_text(self.valid.replace(
             'KPORT_ARPE_GIT_URL="https://invent.kde.org/frameworks/karchive.git"\n'
