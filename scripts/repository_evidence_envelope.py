@@ -1,4 +1,4 @@
-""""Fail-closed structural gate for externally verified repository evidence.
+"""Fail-closed structural gate for externally verified repository evidence.
 
 This code does not verify signatures, hashes, network responses, or trust anchors.
 The caller must authenticate the verifier attestation out-of-band and supply an
