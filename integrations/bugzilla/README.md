@@ -30,3 +30,12 @@ not depend on Bugzilla availability.
 
 The FSA engine contract and policy are documented in
 https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/engines/bugzilla-maintenance.
+
+
+## FSA transport contract
+
+FSA's optional REST adapter is GET-only (search, report, history, comments),
+requires HTTPS and an explicit host allowlist, refuses redirects, and reads
+its API key only from the runtime environment. KPort must consume normalized
+records or recommendations; it must not embed credentials or call Bugzilla
+from package build scripts. Adapter use remains opt-in and must not gate builds.
