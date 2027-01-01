@@ -27,7 +27,7 @@ The resulting job binds:
 - target triple, OS, architecture, ABI and libc;
 - fixture-only isolation policy and explicit resource limits.
 
-The command rejects malformed identifiers/digests, invalid resource bounds, symlinked release directories/manifests, unverified release contents, package/source/revision drift and output overwrite attempts. Because BDFS job v1 has no fields for KPort CPU/GPU minimums or non-declared qualification states, this exporter also refuses those admissions rather than silently dropping hardware/qualification requirements.
+The command rejects malformed identifiers/digests, invalid resource bounds, symlinked release directories/manifests, unverified release contents, package/source/revision drift and output overwrite attempts. Because BDFS job v1 has no fields for KPort CPU/GPU minimums or non-declared qualification states, this exporter also refuses those admissions rather than silently dropping hardware/qualification requirements. It also rejects SSH URLs with a username because the current BDFS v1 validator rejects URL usernames.
 
 ## Example
 
