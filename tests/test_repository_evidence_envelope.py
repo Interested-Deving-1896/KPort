@@ -11,6 +11,7 @@ BINDINGS = {
     "metadata_digest": "sha256:" + "a" * 64, "snapshot_identity": "neon-noble-20261230",
 }
 
+
 def fixture():
     stamp = (NOW - timedelta(minutes=2)).isoformat()
     return {
@@ -28,6 +29,7 @@ def fixture():
             "snapshot_status": "coherent"},
         "provenance": {"source_record": "fixture://source/001", "collection_method": "offline-fixture"},
     }
+
 
 class EvidenceEnvelopeTests(unittest.TestCase):
     def check(self, item, trusted=("approved-verifier",), bindings=BINDINGS):
@@ -57,6 +59,22 @@ class EvidenceEnvelopeTests(unittest.TestCase):
         item = fixture(); item["subject"]["snapshot_identity"] = "other-snapshot"
         self.assertFalse(self.check(item)["qualified"])
 
+    def test_non_hex_metadata_digest_fails_closed(self):
+        item = fixture(); item["subject"]["metadata_digest"] = "sha256:" + "g" * 64
+        self.assertFalse(self.check(item)["qualified"])
+
+    def test_wrong_length_metadata_digest_fails_closed(self):
+        item = fixture(); item["subject"]["metadata_digest"] = "sha256:" + "a" * 63
+        self.assertFalse(self.check(item)["qualified"])
+
+    def test_non_hex_trust_anchor_digest_fails_closed(self):
+        item = fixture(); item["verifier_attestation"]["trust_anchor_digest"] = "sha256:" + "z" * 64
+        self.assertFalse(self.check(item)["qualified"])
+
+    def test_wrong_length_trust_anchor_digest_fails_closed(self):
+        item = fixture(); item["verifier_attestation"]["trust_anchor_digest"] = "sha256:" + "b" * 63
+        self.assertFalse(self.check(item)["qualified"])
+
     def test_expired_attestation_fails_closed(self):
         item = fixture(); item["verifier_attestation"]["expires_at"] = (NOW - timedelta(seconds=1)).isoformat()
         self.assertFalse(self.check(item)["qualified"])
@@ -82,6 +100,7 @@ class EvidenceEnvelopeTests(unittest.TestCase):
 
     def test_non_object_fails_closed(self):
         self.assertFalse(self.check([])["qualified"])
+
 
 if __name__ == "__main__":
     unittest.main()
