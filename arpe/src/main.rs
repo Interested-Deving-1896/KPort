@@ -1090,6 +1090,13 @@ fn create_bdfs_job(
     if validate_source_url(admitted_source)? != manifest.source_url {
         return Err("release Git source does not match the admitted source URL".into());
     }
+    let parsed_source = url::Url::parse(&manifest.source_url)
+        .map_err(|_| "release Git source URL is invalid")?;
+    if !parsed_source.username().is_empty() || parsed_source.password().is_some() {
+        return Err(
+            "BDFS job v1 rejects URL usernames; use a credential-free HTTPS or SSH URL".into(),
+        );
+    }
     if !is_lower_hex(&manifest.resolved_commit, &[40, 64])
         || !is_lower_hex(&manifest.resolved_tree, &[40, 64])
     {
@@ -1465,6 +1472,27 @@ mod tests {
         record["target"]["qualification"] = serde_json::Value::String("native_tested".into());
         fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
         assert!(create_bdfs_job(&admission, &release, &options).is_err());
+    }
+
+    #[test]
+    fn bdfs_job_export_rejects_ssh_url_usernames_not_accepted_by_bdfs_v1() {
+        let temp = tempfile::tempdir().unwrap();
+        let (admission, release, options) = bdfs_job_fixture(temp.path());
+        let mut record: serde_json::Value =
+            serde_json::from_slice(&fs::read(&admission).unwrap()).unwrap();
+        record["source"]["git_url"] =
+            serde_json::Value::String("ssh://git@example.invalid/demo.git".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+
+        let manifest_path = release.join("arpe-release.json");
+        let mut manifest: ReleaseManifest =
+            serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        manifest.source_url = "ssh://git@example.invalid/demo.git".into();
+        fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+        assert!(create_bdfs_job(&admission, &release, &options)
+            .unwrap_err()
+            .contains("BDFS job v1 rejects URL usernames"));
     }
 
     #[test]
