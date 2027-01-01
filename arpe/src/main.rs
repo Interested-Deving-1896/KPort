@@ -952,27 +952,21 @@ fn is_lower_hex(value: &str, lengths: &[usize]) -> bool {
 
 fn valid_bdfs_job_id(value: &str) -> bool {
     (3..=64).contains(&value.len())
-        && value
-            .bytes()
-            .enumerate()
-            .all(|(index, byte)| {
-                byte.is_ascii_lowercase()
-                    || byte.is_ascii_digit()
-                    || (index > 0 && matches!(byte, b'.' | b'-'))
-            })
+        && value.bytes().enumerate().all(|(index, byte)| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || (index > 0 && matches!(byte, b'.' | b'-'))
+        })
         && value.as_bytes()[0].is_ascii_alphanumeric()
 }
 
 fn valid_bdfs_recipe_id(value: &str) -> bool {
     (2..=64).contains(&value.len())
-        && value
-            .bytes()
-            .enumerate()
-            .all(|(index, byte)| {
-                byte.is_ascii_lowercase()
-                    || byte.is_ascii_digit()
-                    || (index > 0 && matches!(byte, b'.' | b'_' | b'-'))
-            })
+        && value.bytes().enumerate().all(|(index, byte)| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || (index > 0 && matches!(byte, b'.' | b'_' | b'-'))
+        })
         && value.as_bytes()[0].is_ascii_alphanumeric()
 }
 
@@ -1051,6 +1045,18 @@ fn create_bdfs_job(
     let abi = target["abi"]
         .as_str()
         .ok_or("admission target.abi is missing")?;
+    for field in ["cpu_min", "gpu_min"] {
+        if !target[field].is_null() {
+            return Err(format!(
+                "BDFS job v1 cannot preserve KPort target.{field}; refusing to drop a hardware requirement"
+            ));
+        }
+    }
+    if target["qualification"].as_str() != Some("declared") {
+        return Err(
+            "BDFS job v1 cannot preserve non-declared KPort target qualification".into(),
+        );
+    }
 
     if release_dir.is_symlink() {
         return Err("release directory must not be a symlink".into());
@@ -1442,6 +1448,18 @@ mod tests {
             .contains("immutable admitted Git revision"));
         record["source"]["revision"] = serde_json::Value::String("b".repeat(40));
         record["target"]["target_triple"] = serde_json::Value::String("aarch64-linux-gnu".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options).is_err());
+
+        record["target"]["target_triple"] = serde_json::Value::String("x86_64-linux-gnu".into());
+        record["target"]["cpu_min"] = serde_json::Value::String("x86-64-v2".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options)
+            .unwrap_err()
+            .contains("cannot preserve KPort target.cpu_min"));
+
+        record["target"]["cpu_min"] = serde_json::Value::Null;
+        record["target"]["qualification"] = serde_json::Value::String("native_tested".into());
         fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
         assert!(create_bdfs_job(&admission, &release, &options).is_err());
     }
