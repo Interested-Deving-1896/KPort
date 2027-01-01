@@ -6,13 +6,16 @@ on:
       - "scripts/validate_repository_health_policy.py"
       - "scripts/repository_observation.py"
       - "scripts/repository_evidence_envelope.py"
+      - "scripts/repository_evidence_fixture.py"
       - "scripts/package_candidate_gate.py"
       - "tests/test_repository_health_policy.py"
       - "tests/test_repository_observation.py"
       - "tests/test_repository_evidence_envelope.py"
+      - "tests/test_repository_evidence_fixture.py"
       - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
       - "docs/trusted-repository-evidence-producer-interface.md"
+      - "docs/offline-evidence-fixture-adapter.md"
       - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
   push:
@@ -22,13 +25,16 @@ on:
       - "scripts/validate_repository_health_policy.py"
       - "scripts/repository_observation.py"
       - "scripts/repository_evidence_envelope.py"
+      - "scripts/repository_evidence_fixture.py"
       - "scripts/package_candidate_gate.py"
       - "tests/test_repository_health_policy.py"
       - "tests/test_repository_observation.py"
       - "tests/test_repository_evidence_envelope.py"
+      - "tests/test_repository_evidence_fixture.py"
       - "tests/test_repository_package_candidate_gate.py"
       - "docs/trusted-repository-evidence-envelope.md"
       - "docs/trusted-repository-evidence-producer-interface.md"
+      - "docs/offline-evidence-fixture-adapter.md"
       - "docs/package-candidate-evidence-gate.md"
       - ".github/workflows/validate-repository-health.yml"
 permissions:
@@ -48,5 +54,5 @@ jobs:
           python-version: "3.12"
       - name: Validate policy schema and invariants
         run: python scripts/validate_repository_health_policy.py
-      - name: Run policy, observation, envelope, and package candidate tests
+      - name: Run policy, observation, envelope, fixture, and package candidate tests
         run: python -m unittest discover -s tests -p 'test_repository_*.py' -v
