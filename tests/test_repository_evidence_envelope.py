@@ -101,6 +101,47 @@ class EvidenceEnvelopeTests(unittest.TestCase):
     def test_non_object_fails_closed(self):
         self.assertFalse(self.check([])["qualified"])
 
+    def test_missing_trusted_time_fails_closed(self):
+        result = validate_evidence_envelope(fixture(), expected_bindings=BINDINGS,
+            trusted_verifiers=("approved-verifier",))
+        self.assertFalse(result["qualified"])
+        self.assertIn("trusted current-time", result["reasons"][0])
+
+    def test_naive_or_non_datetime_time_fails_closed(self):
+        for value in (NOW.replace(tzinfo=None), "2026-12-30T12:00:00Z"):
+            result = validate_evidence_envelope(fixture(), expected_bindings=BINDINGS,
+                trusted_verifiers=("approved-verifier",), now=value)
+            self.assertFalse(result["qualified"])
+
+    def test_invalid_max_age_fails_closed(self):
+        for value in (0, -1, True, 1.5, "3600"):
+            result = validate_evidence_envelope(fixture(), expected_bindings=BINDINGS,
+                trusted_verifiers=("approved-verifier",), now=NOW, max_age_seconds=value)
+            self.assertFalse(result["qualified"])
+
+    def test_string_allowlist_is_not_treated_as_character_collection(self):
+        result = self.check(fixture(), trusted="approved-verifier")
+        self.assertFalse(result["qualified"])
+
+    def test_empty_or_malformed_producer_and_provenance_fail_closed(self):
+        for path, key, value in (
+            ("producer", "id", ""), ("producer", "version", None),
+            ("provenance", "source_record", ""), ("provenance", "collection_method", None),
+        ):
+            item = fixture()
+            item[path][key] = value
+            self.assertFalse(self.check(item)["qualified"])
+
+    def test_boolean_http_status_fails_closed(self):
+        item = fixture()
+        item["observation"]["http_status"] = True
+        self.assertFalse(self.check(item)["qualified"])
+
+    def test_blank_evidence_id_fails_closed(self):
+        item = fixture()
+        item["evidence_id"] = " "
+        self.assertFalse(self.check(item)["qualified"])
+
 
 if __name__ == "__main__":
     unittest.main()
