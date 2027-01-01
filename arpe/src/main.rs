@@ -1020,6 +1020,11 @@ fn create_bdfs_job(
     options: &BdfsJobOptions,
 ) -> Result<serde_json::Value, String> {
     validate_bdfs_job_options(options)?;
+    let admission_metadata = fs::symlink_metadata(admission_path)
+        .map_err(|e| format!("cannot inspect admission record: {e}"))?;
+    if admission_metadata.file_type().is_symlink() || !admission_metadata.is_file() {
+        return Err("admission record must be a regular, non-symlink file".into());
+    }
     validate_admission(admission_path)?;
 
     let admission_raw =
@@ -1424,7 +1429,7 @@ mod tests {
         let (admission, release, options) = bdfs_job_fixture(temp.path());
         let job = create_bdfs_job(&admission, &release, &options).unwrap();
         assert_eq!(job["mode"], "fake-builder-contract");
-        assert_eq!(job["execution_authorized"], false);
+        assert!(!job["execution_authorized"].as_bool().unwrap());
         assert_eq!(job["source"]["commit"], "b".repeat(40));
         assert_eq!(job["target"]["triple"], "x86_64-linux-gnu");
         assert_eq!(job["toolchain"]["name"], "rustc");
