@@ -41,13 +41,33 @@ def build_offline_fixture_envelope(
         raise ValueError("observation must be an object")
     if not isinstance(verifier_attestation, dict):
         raise ValueError("verifier_attestation must be an object")
-    if not source_record.startswith("fixture://"):
-        raise ValueError("source_record must use the fixture:// scheme")
-    if not isinstance(evidence_id, str) or not evidence_id.startswith("fixture-"):
-        raise ValueError("evidence_id must be explicitly fixture-prefixed")
+    if (
+        not isinstance(source_record, str)
+        or not source_record.startswith("fixture://")
+        or not source_record[len("fixture://"):].strip()
+    ):
+        raise ValueError("source_record must use fixture:// with a non-empty fixture reference")
+    if (
+        not isinstance(evidence_id, str)
+        or not evidence_id.startswith("fixture-")
+        or not evidence_id[len("fixture-"):].strip()
+    ):
+        raise ValueError("evidence_id must be explicitly fixture-prefixed and non-empty")
+    if (
+        not isinstance(producer_id, str)
+        or not producer_id.startswith("kport-offline-fixture")
+        or not producer_id.strip()
+    ):
+        raise ValueError("producer_id must identify the kport-offline-fixture producer")
+    if not isinstance(producer_version, str) or not producer_version.strip():
+        raise ValueError("producer_version must be a non-empty string")
     attestation_ref = verifier_attestation.get("attestation_ref")
-    if not isinstance(attestation_ref, str) or not attestation_ref.startswith("fixture://"):
-        raise ValueError("attestation_ref must use the fixture:// scheme")
+    if (
+        not isinstance(attestation_ref, str)
+        or not attestation_ref.startswith("fixture://")
+        or not attestation_ref[len("fixture://"):].strip()
+    ):
+        raise ValueError("attestation_ref must use fixture:// with a non-empty fixture reference")
     if verifier_attestation.get("verifier_id") != "fixture-verifier":
         raise ValueError("only the explicit fixture-verifier identity is accepted")
     if verifier_attestation.get("verification_result") != "valid":
