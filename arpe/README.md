@@ -105,7 +105,7 @@ arpe export-bdfs-job \
   --output /tmp/bdfs-job.json
 ```
 
-The emitted job is strictly `mode=fake-builder-contract` with `execution_authorized=false`. It binds the Git commit/tree and SHA-256 of the exact `arpe-release.json` bytes to the recipe, toolchain and complete target tuple. Existing output files are never overwritten. See [BDFS handoff v1](docs/bdfs-job-handoff-v1.md).
+The emitted job is strictly `mode=fake-builder-contract` with `execution_authorized=false`. It binds the Git commit/tree and SHA-256 of the exact `arpe-release.json` bytes to the recipe, toolchain and complete target tuple. Existing output files are never overwritten. Because BDFS v1 cannot represent KPort CPU/GPU minimums or non-declared target qualification, those admissions are rejected rather than weakened. See [BDFS handoff v1](docs/bdfs-job-handoff-v1.md).
 
 This is a metadata handoff only. It does not run the BDFS fake builder, allocate an Incus VM, execute a recipe, modify the namespace, or produce a package artifact. Real execution remains blocked on the BDFS executor and FSA authorization/workflow binding.
 
