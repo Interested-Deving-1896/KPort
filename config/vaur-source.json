@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "provider": "vaur",
+  "display_name": "Verified Arch User Repository",
+  "upstream": {
+    "repository": "bflycomputer/vaur",
+    "url": "https://github.com/bflycomputer/vaur",
+    "service_url": "https://vaur.butterfly.so/"
+  },
+  "consumer_fork": {
+    "repository": "Interested-Deving-1896/vaur",
+    "url": "https://github.com/Interested-Deving-1896/vaur"
+  },
+  "integration_mode": "snapshot_only",
+  "snapshot_schema": "kport.vaur-package-evidence.v1",
+  "snapshot_max_age_days": 7,
+  "policy": {
+    "safe_status_is_not_a_security_guarantee": true,
+    "held_status_blocks_automatic_promotion": true,
+    "unknown_or_stale_evidence_requires_review": true,
+    "require_reproducible_srcinfo": true,
+    "source_pin_policy_values": [
+      "pinned",
+      "vcs_exception",
+      "maintainer_approved_exception",
+      "unknown"
+    ],
+    "never_execute_upstream_pkgbuilds_during_audit": true,
+    "never_auto_install_or_promote_packages": true
+  },
+  "notes": [
+    "VAUR is an external Arch/AUR package source and does not replace KPort's KDE Neon, Pacstall, or Debian/Ubuntu source definitions.",
+    "The adapter consumes a separately acquired, provenance-bearing JSON snapshot; it does not assume undocumented VAUR RPC methods.",
+    "A VAUR review score is evidence only and is never interpreted as a standalone allow/deny threshold."
+  ]
+}
