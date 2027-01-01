@@ -64,6 +64,41 @@ enum Commands {
         #[arg(long)]
         namespace_path: Option<PathBuf>,
     },
+    /// Export a verified KPort release as a BDFS v1 fixture-only job contract.
+    /// This writes metadata only; it never dispatches a build or authorizes execution.
+    ExportBdfsJob {
+        #[arg(long)]
+        admission: PathBuf,
+        #[arg(long)]
+        release_dir: PathBuf,
+        #[arg(long)]
+        job_id: String,
+        #[arg(long)]
+        recipe_id: String,
+        #[arg(long)]
+        recipe_version: String,
+        #[arg(long)]
+        recipe_sha256: String,
+        #[arg(long)]
+        toolchain_name: String,
+        #[arg(long)]
+        toolchain_version: String,
+        #[arg(long)]
+        toolchain_sha256: String,
+        #[arg(long)]
+        os: String,
+        #[arg(long)]
+        libc: String,
+        #[arg(long)]
+        timeout_seconds: u64,
+        #[arg(long)]
+        memory_mb: u64,
+        #[arg(long)]
+        disk_mb: u64,
+        /// New output path; existing files are never overwritten.
+        #[arg(long)]
+        output: PathBuf,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -133,6 +168,50 @@ fn run() -> Result<(), String> {
             &namespace_root,
             namespace_path.as_deref(),
         ),
+        Commands::ExportBdfsJob {
+            admission,
+            release_dir,
+            job_id,
+            recipe_id,
+            recipe_version,
+            recipe_sha256,
+            toolchain_name,
+            toolchain_version,
+            toolchain_sha256,
+            os,
+            libc,
+            timeout_seconds,
+            memory_mb,
+            disk_mb,
+            output,
+        } => {
+            let options = BdfsJobOptions {
+                job_id,
+                recipe_id,
+                recipe_version,
+                recipe_sha256,
+                toolchain_name,
+                toolchain_version,
+                toolchain_sha256,
+                os,
+                libc,
+                timeout_seconds,
+                memory_mb,
+                disk_mb,
+            };
+            let job = create_bdfs_job(&admission, &release_dir, &options)?;
+            let bytes = serde_json::to_vec_pretty(&job)
+                .map_err(|e| format!("cannot serialize BDFS job contract: {e}"))?;
+            write_new_file(&output, &bytes)?;
+            let digest = format!("{:x}", Sha256::digest(&bytes));
+            println!(
+                "wrote fixture-only BDFS job {} to {} (sha256={}); execution_authorized=false",
+                options.job_id,
+                output.display(),
+                digest
+            );
+            Ok(())
+        }
     }
 }
 
@@ -848,6 +927,271 @@ fn import_admitted(
     import_source(git_url, revision, package, namespace_root, namespace_path)
 }
 
+#[derive(Debug)]
+struct BdfsJobOptions {
+    job_id: String,
+    recipe_id: String,
+    recipe_version: String,
+    recipe_sha256: String,
+    toolchain_name: String,
+    toolchain_version: String,
+    toolchain_sha256: String,
+    os: String,
+    libc: String,
+    timeout_seconds: u64,
+    memory_mb: u64,
+    disk_mb: u64,
+}
+
+fn is_lower_hex(value: &str, lengths: &[usize]) -> bool {
+    lengths.contains(&value.len())
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn valid_bdfs_job_id(value: &str) -> bool {
+    (3..=64).contains(&value.len())
+        && value.bytes().enumerate().all(|(index, byte)| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || (index > 0 && matches!(byte, b'.' | b'-'))
+        })
+        && value.as_bytes()[0].is_ascii_alphanumeric()
+}
+
+fn valid_bdfs_recipe_id(value: &str) -> bool {
+    (2..=64).contains(&value.len())
+        && value.bytes().enumerate().all(|(index, byte)| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || (index > 0 && matches!(byte, b'.' | b'_' | b'-'))
+        })
+        && value.as_bytes()[0].is_ascii_alphanumeric()
+}
+
+fn valid_bdfs_text(value: &str) -> bool {
+    !value.trim().is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
+}
+
+fn validate_bdfs_job_options(options: &BdfsJobOptions) -> Result<(), String> {
+    if !valid_bdfs_job_id(&options.job_id) {
+        return Err("BDFS job_id must match [a-z0-9][a-z0-9.-]{2,63}".into());
+    }
+    if !valid_bdfs_recipe_id(&options.recipe_id) {
+        return Err("BDFS recipe_id must match [a-z0-9][a-z0-9._-]{1,63}".into());
+    }
+    for (name, value) in [
+        ("recipe_version", options.recipe_version.as_str()),
+        ("toolchain_name", options.toolchain_name.as_str()),
+        ("toolchain_version", options.toolchain_version.as_str()),
+        ("os", options.os.as_str()),
+        ("libc", options.libc.as_str()),
+    ] {
+        if !valid_bdfs_text(value) {
+            return Err(format!(
+                "{name} must be non-empty text without control characters"
+            ));
+        }
+    }
+    for (name, value) in [
+        ("recipe_sha256", options.recipe_sha256.as_str()),
+        ("toolchain_sha256", options.toolchain_sha256.as_str()),
+    ] {
+        if !is_lower_hex(value, &[64]) {
+            return Err(format!("{name} must be lowercase SHA-256 hex"));
+        }
+    }
+    for (name, value, maximum) in [
+        ("timeout_seconds", options.timeout_seconds, 86_400),
+        ("memory_mb", options.memory_mb, 1_048_576),
+        ("disk_mb", options.disk_mb, 1_048_576),
+    ] {
+        if value == 0 || value > maximum {
+            return Err(format!("{name} must be in the range 1..={maximum}"));
+        }
+    }
+    Ok(())
+}
+
+fn create_bdfs_job(
+    admission_path: &Path,
+    release_dir: &Path,
+    options: &BdfsJobOptions,
+) -> Result<serde_json::Value, String> {
+    validate_bdfs_job_options(options)?;
+    let admission_metadata = fs::symlink_metadata(admission_path)
+        .map_err(|e| format!("cannot inspect admission record: {e}"))?;
+    if admission_metadata.file_type().is_symlink() || !admission_metadata.is_file() {
+        return Err("admission record must be a regular, non-symlink file".into());
+    }
+    validate_admission(admission_path)?;
+
+    let admission_raw =
+        fs::read(admission_path).map_err(|e| format!("cannot read admission record: {e}"))?;
+    let admission: serde_json::Value = serde_json::from_slice(&admission_raw)
+        .map_err(|e| format!("invalid admission JSON: {e}"))?;
+    let package = admission["package"]["name"]
+        .as_str()
+        .ok_or("admission package.name is missing")?;
+    let admitted_source = admission["source"]["git_url"]
+        .as_str()
+        .ok_or("admission source.git_url is missing")?;
+    let admitted_revision = admission["source"]["revision"]
+        .as_str()
+        .ok_or("admission source.revision is missing")?;
+    let target = &admission["target"];
+    let architecture = target["architecture"]
+        .as_str()
+        .ok_or("admission target.architecture is missing")?;
+    let triple = target["target_triple"]
+        .as_str()
+        .ok_or("admission target.target_triple is missing")?;
+    let abi = target["abi"]
+        .as_str()
+        .ok_or("admission target.abi is missing")?;
+    for field in ["cpu_min", "gpu_min"] {
+        if !target[field].is_null() {
+            return Err(format!(
+                "BDFS job v1 cannot preserve KPort target.{field}; refusing to drop a hardware requirement"
+            ));
+        }
+    }
+    if target["qualification"].as_str() != Some("declared") {
+        return Err("BDFS job v1 cannot preserve non-declared KPort target qualification".into());
+    }
+
+    if release_dir.is_symlink() {
+        return Err("release directory must not be a symlink".into());
+    }
+    let root = fs::canonicalize(release_dir)
+        .map_err(|e| format!("cannot resolve release directory: {e}"))?;
+    if !root.is_dir() {
+        return Err("release directory must be a directory".into());
+    }
+    let manifest_path = root.join("arpe-release.json");
+    let metadata = fs::symlink_metadata(&manifest_path)
+        .map_err(|e| format!("cannot inspect release manifest: {e}"))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("release manifest must be a regular, non-symlink file".into());
+    }
+    let manifest_bytes =
+        fs::read(&manifest_path).map_err(|e| format!("cannot read release manifest: {e}"))?;
+    let manifest: ReleaseManifest = serde_json::from_slice(&manifest_bytes)
+        .map_err(|e| format!("invalid release manifest: {e}"))?;
+    verify_release(&root)?;
+
+    if manifest.schema_version != 1 || manifest.engine != "KPort ARPE" {
+        return Err("unsupported KPort ARPE release manifest".into());
+    }
+    if manifest.package != package {
+        return Err("release package does not match the admitted KPort package".into());
+    }
+    if validate_source_url(admitted_source)? != manifest.source_url {
+        return Err("release Git source does not match the admitted source URL".into());
+    }
+    let parsed_source =
+        url::Url::parse(&manifest.source_url).map_err(|_| "release Git source URL is invalid")?;
+    if !parsed_source.username().is_empty() || parsed_source.password().is_some() {
+        return Err(
+            "BDFS job v1 rejects URL usernames; use a credential-free HTTPS or SSH URL".into(),
+        );
+    }
+    if !is_lower_hex(&manifest.resolved_commit, &[40, 64])
+        || !is_lower_hex(&manifest.resolved_tree, &[40, 64])
+    {
+        return Err(
+            "release commit and tree identities must be lowercase full Git object IDs".into(),
+        );
+    }
+    if !manifest
+        .resolved_commit
+        .eq_ignore_ascii_case(admitted_revision)
+        || !manifest
+            .requested_revision
+            .eq_ignore_ascii_case(admitted_revision)
+    {
+        return Err(
+            "release commit/revision does not match the immutable admitted Git revision".into(),
+        );
+    }
+    validate_relative_path(Path::new(&manifest.namespace_path))?;
+    if !root.ends_with(Path::new(&manifest.namespace_path)) {
+        return Err(
+            "release directory does not match the namespace_path recorded in arpe-release.json"
+                .into(),
+        );
+    }
+
+    let source_manifest_sha256 = format!("{:x}", Sha256::digest(&manifest_bytes));
+    Ok(serde_json::json!({
+        "schema_version": 1,
+        "job_id": options.job_id,
+        "mode": "fake-builder-contract",
+        "execution_authorized": false,
+        "source": {
+            "repository": manifest.source_url,
+            "commit": manifest.resolved_commit,
+            "tree_sha": manifest.resolved_tree,
+            "source_manifest_sha256": source_manifest_sha256
+        },
+        "recipe": {
+            "id": options.recipe_id,
+            "version": options.recipe_version,
+            "sha256": options.recipe_sha256
+        },
+        "target": {
+            "triple": triple,
+            "os": options.os,
+            "architecture": architecture,
+            "abi": abi,
+            "libc": options.libc
+        },
+        "toolchain": {
+            "name": options.toolchain_name,
+            "version": options.toolchain_version,
+            "sha256": options.toolchain_sha256
+        },
+        "isolation": {
+            "sandbox": "fixture-only",
+            "network": false,
+            "secrets": "none",
+            "host_writes": false
+        },
+        "resource_limits": {
+            "timeout_seconds": options.timeout_seconds,
+            "memory_mb": options.memory_mb,
+            "disk_mb": options.disk_mb
+        }
+    }))
+}
+
+fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if !parent.is_dir() {
+        return Err("BDFS job output parent must already exist".into());
+    }
+    let parent = fs::canonicalize(parent)
+        .map_err(|e| format!("cannot resolve BDFS job output parent: {e}"))?;
+    let name = path.file_name().ok_or("BDFS job output must name a file")?;
+    let destination = parent.join(name);
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&destination)
+        .map_err(|e| format!("cannot create BDFS job output without overwriting: {e}"))?;
+    if let Err(error) = file.write_all(bytes).and_then(|_| file.sync_all()) {
+        drop(file);
+        let _ = fs::remove_file(&destination);
+        return Err(format!("cannot persist BDFS job output: {error}"));
+    }
+    Ok(())
+}
+
 fn verify_release(release_dir: &Path) -> Result<(), String> {
     let manifest_path = release_dir.join("arpe-release.json");
     let raw = fs::read(&manifest_path).map_err(|e| format!("cannot read release manifest: {e}"))?;
@@ -1008,6 +1352,167 @@ mod tests {
         assert!(validate_source_url("https://user:token@example.com/project.git").is_err());
         assert!(validate_source_url("ssh://git@github.com/example/project.git").is_ok());
         assert!(validate_source_url("ftp://example.com/project.git").is_err());
+    }
+
+    fn bdfs_job_fixture(root: &Path) -> (PathBuf, PathBuf, BdfsJobOptions) {
+        let admission_path = root.join("admission.json");
+        let commit = "b".repeat(40);
+        let release_dir = root.join("packages").join("demo").join(&commit);
+        fs::create_dir_all(&release_dir).unwrap();
+        let payload = b"fixture source";
+        fs::write(release_dir.join("payload.txt"), payload).unwrap();
+        let files = collect_files(&release_dir, false).unwrap();
+        let tree = "c".repeat(40);
+        let manifest = ReleaseManifest {
+            schema_version: 1,
+            engine: "KPort ARPE".into(),
+            package: "demo".into(),
+            source_url: "https://example.invalid/demo.git".into(),
+            requested_revision: commit.clone(),
+            resolved_commit: commit.clone(),
+            resolved_tree: tree,
+            namespace_path: format!("packages/demo/{commit}"),
+            files,
+        };
+        fs::write(
+            release_dir.join("arpe-release.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        let pacscript_digest = format!("{:x}", Sha256::digest(b"fixture pacscript"));
+        let admission = serde_json::json!({
+            "contract_version": "1.0.0",
+            "package": {
+                "name": "demo",
+                "version": "1.0.0",
+                "category": "gear",
+                "pacscript_path": "packages/gear/demo/demo.pacscript",
+                "pacscript_sha256": pacscript_digest
+            },
+            "source": {
+                "kind": "git",
+                "git_url": "https://example.invalid/demo.git",
+                "revision": commit,
+                "subdirectory": null
+            },
+            "target": {
+                "architecture": "x86_64",
+                "target_triple": "x86_64-linux-gnu",
+                "abi": "gnu",
+                "cpu_min": null,
+                "gpu_min": null,
+                "qualification": "declared"
+            },
+            "backend": {"name": "pacstall", "version": "1.0", "package_format": "deb"},
+            "admission": {
+                "decision": "admitted",
+                "policy_revision": "fixture-policy-1",
+                "evidence": ["fixture-evidence"]
+            }
+        });
+        fs::write(&admission_path, serde_json::to_vec(&admission).unwrap()).unwrap();
+        let options = BdfsJobOptions {
+            job_id: "demo-fixture-001".into(),
+            recipe_id: "rust-cargo".into(),
+            recipe_version: "1.0.0".into(),
+            recipe_sha256: "d".repeat(64),
+            toolchain_name: "rustc".into(),
+            toolchain_version: "1.84.1".into(),
+            toolchain_sha256: "e".repeat(64),
+            os: "linux".into(),
+            libc: "glibc".into(),
+            timeout_seconds: 3600,
+            memory_mb: 4096,
+            disk_mb: 8192,
+        };
+        (admission_path, release_dir, options)
+    }
+
+    #[test]
+    fn bdfs_job_export_binds_verified_release_and_admission_without_authorizing_execution() {
+        let temp = tempfile::tempdir().unwrap();
+        let (admission, release, options) = bdfs_job_fixture(temp.path());
+        let job = create_bdfs_job(&admission, &release, &options).unwrap();
+        assert_eq!(job["mode"], "fake-builder-contract");
+        assert!(!job["execution_authorized"].as_bool().unwrap());
+        assert_eq!(job["source"]["commit"], "b".repeat(40));
+        assert_eq!(job["target"]["triple"], "x86_64-linux-gnu");
+        assert_eq!(job["toolchain"]["name"], "rustc");
+        let manifest_bytes = fs::read(release.join("arpe-release.json")).unwrap();
+        assert_eq!(
+            job["source"]["source_manifest_sha256"],
+            format!("{:x}", Sha256::digest(&manifest_bytes))
+        );
+    }
+
+    #[test]
+    fn bdfs_job_export_rejects_admission_source_and_target_drift() {
+        let temp = tempfile::tempdir().unwrap();
+        let (admission, release, options) = bdfs_job_fixture(temp.path());
+        let mut record: serde_json::Value =
+            serde_json::from_slice(&fs::read(&admission).unwrap()).unwrap();
+        record["source"]["revision"] = serde_json::Value::String("a".repeat(40));
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options)
+            .unwrap_err()
+            .contains("immutable admitted Git revision"));
+        record["source"]["revision"] = serde_json::Value::String("b".repeat(40));
+        record["target"]["target_triple"] = serde_json::Value::String("aarch64-linux-gnu".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options).is_err());
+
+        record["target"]["target_triple"] = serde_json::Value::String("x86_64-linux-gnu".into());
+        record["target"]["cpu_min"] = serde_json::Value::String("x86-64-v2".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options)
+            .unwrap_err()
+            .contains("cannot preserve KPort target.cpu_min"));
+
+        record["target"]["cpu_min"] = serde_json::Value::Null;
+        record["target"]["qualification"] = serde_json::Value::String("native_tested".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(create_bdfs_job(&admission, &release, &options).is_err());
+    }
+
+    #[test]
+    fn bdfs_job_export_rejects_ssh_url_usernames_not_accepted_by_bdfs_v1() {
+        let temp = tempfile::tempdir().unwrap();
+        let (admission, release, options) = bdfs_job_fixture(temp.path());
+        let mut record: serde_json::Value =
+            serde_json::from_slice(&fs::read(&admission).unwrap()).unwrap();
+        record["source"]["git_url"] =
+            serde_json::Value::String("ssh://git@example.invalid/demo.git".into());
+        fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
+
+        let manifest_path = release.join("arpe-release.json");
+        let mut manifest: ReleaseManifest =
+            serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        manifest.source_url = "ssh://git@example.invalid/demo.git".into();
+        fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+        assert!(create_bdfs_job(&admission, &release, &options)
+            .unwrap_err()
+            .contains("BDFS job v1 rejects URL usernames"));
+    }
+
+    #[test]
+    fn bdfs_job_export_rejects_invalid_digests_and_resource_bounds() {
+        let temp = tempfile::tempdir().unwrap();
+        let (admission, release, mut options) = bdfs_job_fixture(temp.path());
+        options.recipe_sha256 = "mutable".into();
+        assert!(validate_bdfs_job_options(&options).is_err());
+        options.recipe_sha256 = "d".repeat(64);
+        options.timeout_seconds = 86_401;
+        assert!(validate_bdfs_job_options(&options).is_err());
+    }
+
+    #[test]
+    fn bdfs_job_output_never_overwrites_an_existing_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let output = temp.path().join("job.json");
+        fs::write(&output, b"preserve").unwrap();
+        assert!(write_new_file(&output, b"replace").is_err());
+        assert_eq!(fs::read(output).unwrap(), b"preserve");
     }
 
     #[test]

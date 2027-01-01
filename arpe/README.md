@@ -8,7 +8,7 @@ It is an additive engine. It does not replace Pacstall, KDE Neon source discover
 
 ## Current implementation boundary
 
-The v1 slice now includes a versioned KPort admission contract, a literal-only Pacscript metadata generator, Rust admission validation, and an `import-admitted` path that binds the exact package/category/slot Pacscript digest and selected target to a full immutable Git revision. The existing Rust source importer checks out that revision, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` integrity/provenance manifest, and stages the snapshot below an already-mounted namespace. BDFS-owned build/artifact handoff and disposable executor integration are not yet wired.
+The v1 slice now includes a versioned KPort admission contract, a literal-only Pacscript metadata generator, Rust admission validation, and an `import-admitted` path that binds the exact package/category/slot Pacscript digest and selected target to a full immutable Git revision. The source importer checks out that revision, inventories and SHA-256 hashes regular files, creates a versioned `arpe-release.json` integrity/provenance manifest, and stages the snapshot below an already-mounted namespace. `export-bdfs-job` now emits a verified, digest-bound BDFS v1 fixture-only job handoff; it always sets `execution_authorized=false` and does not dispatch or build. A live BDFS builder/artifact executor and FSA authorization/workflow integration are still not available.
 
 The BDFS destination is a filesystem namespace, not a package registry API. ARPE writes through the mounted namespace as an ordinary filesystem client. It does **not** mount BDFS, load kernel modules, run privileged commands, publish to external package repositories, sign artifacts, or claim target-specific packages are buildable. Those remain separate, capability-gated integrations.
 
@@ -88,6 +88,26 @@ The namespace root must already exist and be the operator-selected writable
 BDFS blend. This command stages source only; it does not execute a Pacscript,
 build a package, independently prove the mount type, sign, publish, install or
 deploy an artifact.
+
+## Export a fixture-only BDFS job handoff
+
+After `import-admitted` has staged a release, `export-bdfs-job` verifies the exact KPort admission record and every file in the release directory, then emits the BDFS v1 job contract proposed in BDFS PR #284. Recipe/toolchain digests, target OS/libc and resource limits are explicit operator inputs.
+
+```sh
+arpe export-bdfs-job \
+  --admission /path/to/admission.json \
+  --release-dir /mnt/bdfs-blend/packages/[package]/[resolved-commit] \
+  --job-id [stable-job-id] \
+  --recipe-id [recipe-id] --recipe-version [recipe-version] --recipe-sha256 [64-hex-digest] \
+  --toolchain-name [toolchain] --toolchain-version [version] --toolchain-sha256 [64-hex-digest] \
+  --os linux --libc glibc \
+  --timeout-seconds 3600 --memory-mb 4096 --disk-mb 8192 \
+  --output /tmp/bdfs-job.json
+```
+
+The emitted job is strictly `mode=fake-builder-contract` with `execution_authorized=false`. It binds the Git commit/tree and SHA-256 of the exact `arpe-release.json` bytes to the recipe, toolchain and complete target tuple. Existing output files are never overwritten. Because BDFS v1 cannot represent KPort CPU/GPU minimums or non-declared target qualification, those admissions are rejected rather than weakened. BDFS v1 also has no field for the KPort admission-record digest/policy evidence; the limitation is documented for a future contract revision. See [BDFS handoff v1](docs/bdfs-job-handoff-v1.md).
+
+This is a metadata handoff only. It does not run the BDFS fake builder, allocate an Incus VM, execute a recipe, modify the namespace, or produce a package artifact. Real execution remains blocked on the BDFS executor and FSA authorization/workflow binding.
 
 ## Verify an exported release
 
