@@ -1,6 +1,6 @@
 # Source Tree
 
-> Auto-generated 2026-12-30 by `scripts/generate-book-pages.py`
+> Auto-generated 2027-01-01 by `scripts/generate-book-pages.py`
 
 Complete directory and file index of the fork-sync-all source hierarchy.
 Click any path to view it on GitHub.
@@ -221,6 +221,7 @@ Click any path to view it on GitHub.
 |---|---|
 | [`arpe-architecture.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-architecture.md) |  |
 | [`arpe-kport-admission.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/arpe-kport-admission.md) |  |
+| [`offline-evidence-fixture-adapter.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/offline-evidence-fixture-adapter.md) |  |
 | [`package-candidate-evidence-gate.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/package-candidate-evidence-gate.md) |  |
 | [`repository-availability-and-recovery.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/repository-availability-and-recovery.md) |  |
 | [`riscv-target-evidence.md`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/docs/riscv-target-evidence.md) |  |
@@ -2302,6 +2303,7 @@ Click any path to view it on GitHub.
 | [`rebase-prs.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rebase-prs.sh) |  |
 | [`repair-readme-structure.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repair-readme-structure.py) |  |
 | [`repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_evidence_envelope.py) |  |
+| [`repository_evidence_fixture.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_evidence_fixture.py) |  |
 | [`repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/repository_observation.py) |  |
 | [`rerun-after-rate-limit.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/rerun-after-rate-limit.sh) |  |
 | [`resolve-failures.sh`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/scripts/resolve-failures.sh) |  |
@@ -2383,6 +2385,7 @@ Click any path to view it on GitHub.
 | [`test_lact_provider_contract.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_lact_provider_contract.py) |  |
 | [`test_merkuro_candidate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_merkuro_candidate.py) |  |
 | [`test_repository_evidence_envelope.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_evidence_envelope.py) |  |
+| [`test_repository_evidence_fixture.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_evidence_fixture.py) |  |
 | [`test_repository_health_policy.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_health_policy.py) |  |
 | [`test_repository_observation.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_observation.py) |  |
 | [`test_repository_package_candidate_gate.py`](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/tests/test_repository_package_candidate_gate.py) |  |
