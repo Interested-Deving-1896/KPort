@@ -27,6 +27,8 @@ The resulting job binds:
 - target triple, OS, architecture, ABI and libc;
 - fixture-only isolation policy and explicit resource limits.
 
+The BDFS v1 shape has no field for a digest of the KPort admission record or its policy/evidence envelope. The exporter validates the admission record locally but cannot transmit that decision proof in this contract version. A future BDFS contract should add a typed KPort admission provenance block (including the admission-record digest, Pacscript digest and policy revision) before operational dispatch is considered.
+
 The command rejects malformed identifiers/digests, invalid resource bounds, symlinked release directories/manifests, unverified release contents, package/source/revision drift and output overwrite attempts. Because BDFS job v1 has no fields for KPort CPU/GPU minimums or non-declared qualification states, this exporter also refuses those admissions rather than silently dropping hardware/qualification requirements. It also rejects SSH URLs with a username because the current BDFS v1 validator rejects URL usernames.
 
 ## Example
