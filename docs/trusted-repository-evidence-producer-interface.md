@@ -26,7 +26,7 @@ A verifier MUST use an explicitly supplied trust policy and trust-anchor set obt
 
 Verifier identity allowlists and trust-policy revisions MUST be governed independently of producer configuration. Empty or unknown allowlists fail closed. Revocation, expiry, policy changes, and key rollover invalidate evidence until a new attestation is produced.
 
-The current envelope validator performs structural and binding checks only. It does **not** implement these cryptographic operations, establish trustworthy time, or authenticate an attestation reference.
+The current envelope validator performs structural and binding checks only. It does **not** implement these cryptographic operations, establish trustworthy time, or authenticate an attestation reference. The validator requires the caller to supply an independently trusted, timezone-aware current-time value; it does not fall back to the host clock. A caller that cannot establish trusted time must receive an unqualified result.
 
 ## Consumer requirements
 
