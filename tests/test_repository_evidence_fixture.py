@@ -75,10 +75,26 @@ class OfflineEvidenceFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixture://"):
             self.build(source_record="https://archive.neon.kde.org/Release")
 
+    def test_non_string_source_record_is_rejected_cleanly(self):
+        for value in (None, 7, [], {}):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "source_record"):
+                    self.build(source_record=value)
+
+    def test_empty_fixture_source_reference_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "non-empty fixture reference"):
+            self.build(source_record="fixture://")
+
     def test_external_attestation_reference_is_rejected(self):
         attestation = dict(fixture_inputs()["verifier_attestation"])
         attestation["attestation_ref"] = "https://example.invalid/attestation"
         with self.assertRaisesRegex(ValueError, "fixture://"):
+            self.build(verifier_attestation=attestation)
+
+    def test_empty_attestation_fixture_reference_is_rejected(self):
+        attestation = dict(fixture_inputs()["verifier_attestation"])
+        attestation["attestation_ref"] = "fixture://"
+        with self.assertRaisesRegex(ValueError, "non-empty fixture reference"):
             self.build(verifier_attestation=attestation)
 
     def test_non_fixture_verifier_is_rejected(self):
@@ -86,6 +102,20 @@ class OfflineEvidenceFixtureTests(unittest.TestCase):
         attestation["verifier_id"] = "production-verifier"
         with self.assertRaisesRegex(ValueError, "fixture-verifier"):
             self.build(verifier_attestation=attestation)
+
+    def test_empty_fixture_evidence_id_is_rejected(self):
+        for value in ("fixture-", "fixture-   "):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "non-empty"):
+                    self.build(evidence_id=value)
+
+    def test_non_fixture_producer_id_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "producer_id"):
+            self.build(producer_id="production-producer")
+
+    def test_empty_producer_version_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "producer_version"):
+            self.build(producer_version=" ")
 
     def test_empty_metadata_bytes_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "non-empty"):
