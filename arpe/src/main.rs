@@ -1138,7 +1138,10 @@ fn create_bdfs_job(
 
 fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
-    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
     if !parent.is_dir() {
         return Err("BDFS job output parent must already exist".into());
     }
