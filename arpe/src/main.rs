@@ -1058,9 +1058,7 @@ fn create_bdfs_job(
         }
     }
     if target["qualification"].as_str() != Some("declared") {
-        return Err(
-            "BDFS job v1 cannot preserve non-declared KPort target qualification".into(),
-        );
+        return Err("BDFS job v1 cannot preserve non-declared KPort target qualification".into());
     }
 
     if release_dir.is_symlink() {
