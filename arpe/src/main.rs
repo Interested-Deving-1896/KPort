@@ -1090,8 +1090,8 @@ fn create_bdfs_job(
     if validate_source_url(admitted_source)? != manifest.source_url {
         return Err("release Git source does not match the admitted source URL".into());
     }
-    let parsed_source = url::Url::parse(&manifest.source_url)
-        .map_err(|_| "release Git source URL is invalid")?;
+    let parsed_source =
+        url::Url::parse(&manifest.source_url).map_err(|_| "release Git source URL is invalid")?;
     if !parsed_source.username().is_empty() || parsed_source.password().is_some() {
         return Err(
             "BDFS job v1 rejects URL usernames; use a credential-free HTTPS or SSH URL".into(),
