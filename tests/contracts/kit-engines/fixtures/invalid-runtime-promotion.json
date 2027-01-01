@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "synthetic.invalid.runtime-promotion",
+  "target": { "os": "android", "release": "synthetic", "architecture": "arm64", "abi": "arm64-v8a", "libc_or_runtime": "bionic", "api_level": 35, "kernel": "unknown" },
+  "engines": {
+    "software_sdk": { "engine_id": "agnostic-software-development-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-sdk", "evidence_method": "build-test", "target_match": "exact" },
+    "platform_sdk": { "engine_id": "agnostic-platform-development-kit", "contract_version": "1.0.0", "status": "verified", "evidence_revision": "fixture-platform-sdk", "evidence_method": "build-test", "target_match": "exact" },
+    "software_runtime": { "engine_id": "agnostic-software-runtime-kit", "contract_version": "1.0.0", "status": "unknown", "evidence_revision": null, "evidence_method": "unknown", "target_match": "unknown" },
+    "platform_runtime": { "engine_id": "agnostic-platform-runtime-kit", "contract_version": "1.0.0", "status": "unknown", "evidence_revision": null, "evidence_method": "unknown", "target_match": "unknown" }
+  },
+  "package": { "format": "apk", "name": "example-app", "version": "1.0.0", "build_claim": "passed", "install_claim": "not-claimed", "native_runtime_claim": "passed" },
+  "provenance": { "source": "synthetic negative fixture", "revision": null, "observed_at": "2026-12-27T00:00:00Z" }
+}
