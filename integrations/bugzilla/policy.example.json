@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "integration": "fsa-bugzilla-maintenance",
+  "enabled": false,
+  "mode": "dry_run",
+  "consumer": "KPort",
+  "issue_reference_fields": ["bugzilla_id", "bugzilla_url"],
+  "correlation_fields": [
+    "package",
+    "edition",
+    "ubuntu_base",
+    "architecture",
+    "package_version",
+    "upstream_version"
+  ],
+  "build_gate": {
+    "bugzilla_availability_required": false,
+    "triage_recommendations_block_publication": false
+  },
+  "mutations": {
+    "enabled": false,
+    "human_approval_required": true
+  }
+}
