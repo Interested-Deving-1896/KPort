@@ -1092,6 +1092,9 @@ fn create_bdfs_job(
         return Err("release commit/revision does not match the immutable admitted Git revision".into());
     }
     validate_relative_path(Path::new(&manifest.namespace_path))?;
+    if !root.ends_with(Path::new(&manifest.namespace_path)) {
+        return Err("release directory does not match the namespace_path recorded in arpe-release.json".into());
+    }
 
     let source_manifest_sha256 = format!("{:x}", Sha256::digest(&manifest_bytes));
     Ok(serde_json::json!({
@@ -1328,12 +1331,12 @@ mod tests {
 
     fn bdfs_job_fixture(root: &Path) -> (PathBuf, PathBuf, BdfsJobOptions) {
         let admission_path = root.join("admission.json");
-        let release_dir = root.join("release");
-        fs::create_dir(&release_dir).unwrap();
+        let commit = "b".repeat(40);
+        let release_dir = root.join("packages").join("demo").join(&commit);
+        fs::create_dir_all(&release_dir).unwrap();
         let payload = b"fixture source";
         fs::write(release_dir.join("payload.txt"), payload).unwrap();
         let files = collect_files(&release_dir, false).unwrap();
-        let commit = "b".repeat(40);
         let tree = "c".repeat(40);
         let manifest = ReleaseManifest {
             schema_version: 1,
