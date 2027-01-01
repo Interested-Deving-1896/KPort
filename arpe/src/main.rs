@@ -977,9 +977,7 @@ fn valid_bdfs_recipe_id(value: &str) -> bool {
 }
 
 fn valid_bdfs_text(value: &str) -> bool {
-    !value.trim().is_empty()
-        && value.len() <= 128
-        && !value.chars().any(char::is_control)
+    !value.trim().is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
 }
 
 fn validate_bdfs_job_options(options: &BdfsJobOptions) -> Result<(), String> {
@@ -997,7 +995,9 @@ fn validate_bdfs_job_options(options: &BdfsJobOptions) -> Result<(), String> {
         ("libc", options.libc.as_str()),
     ] {
         if !valid_bdfs_text(value) {
-            return Err(format!("{name} must be non-empty text without control characters"));
+            return Err(format!(
+                "{name} must be non-empty text without control characters"
+            ));
         }
     }
     for (name, value) in [
@@ -1028,8 +1028,8 @@ fn create_bdfs_job(
     validate_bdfs_job_options(options)?;
     validate_admission(admission_path)?;
 
-    let admission_raw = fs::read(admission_path)
-        .map_err(|e| format!("cannot read admission record: {e}"))?;
+    let admission_raw =
+        fs::read(admission_path).map_err(|e| format!("cannot read admission record: {e}"))?;
     let admission: serde_json::Value = serde_json::from_slice(&admission_raw)
         .map_err(|e| format!("invalid admission JSON: {e}"))?;
     let package = admission["package"]["name"]
@@ -1066,8 +1066,8 @@ fn create_bdfs_job(
     if metadata.file_type().is_symlink() || !metadata.is_file() {
         return Err("release manifest must be a regular, non-symlink file".into());
     }
-    let manifest_bytes = fs::read(&manifest_path)
-        .map_err(|e| format!("cannot read release manifest: {e}"))?;
+    let manifest_bytes =
+        fs::read(&manifest_path).map_err(|e| format!("cannot read release manifest: {e}"))?;
     let manifest: ReleaseManifest = serde_json::from_slice(&manifest_bytes)
         .map_err(|e| format!("invalid release manifest: {e}"))?;
     verify_release(&root)?;
@@ -1084,16 +1084,27 @@ fn create_bdfs_job(
     if !is_lower_hex(&manifest.resolved_commit, &[40, 64])
         || !is_lower_hex(&manifest.resolved_tree, &[40, 64])
     {
-        return Err("release commit and tree identities must be lowercase full Git object IDs".into());
+        return Err(
+            "release commit and tree identities must be lowercase full Git object IDs".into(),
+        );
     }
-    if !manifest.resolved_commit.eq_ignore_ascii_case(admitted_revision)
-        || !manifest.requested_revision.eq_ignore_ascii_case(admitted_revision)
+    if !manifest
+        .resolved_commit
+        .eq_ignore_ascii_case(admitted_revision)
+        || !manifest
+            .requested_revision
+            .eq_ignore_ascii_case(admitted_revision)
     {
-        return Err("release commit/revision does not match the immutable admitted Git revision".into());
+        return Err(
+            "release commit/revision does not match the immutable admitted Git revision".into(),
+        );
     }
     validate_relative_path(Path::new(&manifest.namespace_path))?;
     if !root.ends_with(Path::new(&manifest.namespace_path)) {
-        return Err("release directory does not match the namespace_path recorded in arpe-release.json".into());
+        return Err(
+            "release directory does not match the namespace_path recorded in arpe-release.json"
+                .into(),
+        );
     }
 
     let source_manifest_sha256 = format!("{:x}", Sha256::digest(&manifest_bytes));
@@ -1150,9 +1161,7 @@ fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     }
     let parent = fs::canonicalize(parent)
         .map_err(|e| format!("cannot resolve BDFS job output parent: {e}"))?;
-    let name = path
-        .file_name()
-        .ok_or("BDFS job output must name a file")?;
+    let name = path.file_name().ok_or("BDFS job output must name a file")?;
     let destination = parent.join(name);
     let mut file = fs::OpenOptions::new()
         .write(true)
@@ -1432,8 +1441,7 @@ mod tests {
             .unwrap_err()
             .contains("immutable admitted Git revision"));
         record["source"]["revision"] = serde_json::Value::String("b".repeat(40));
-        record["target"]["target_triple"] =
-            serde_json::Value::String("aarch64-linux-gnu".into());
+        record["target"]["target_triple"] = serde_json::Value::String("aarch64-linux-gnu".into());
         fs::write(&admission, serde_json::to_vec(&record).unwrap()).unwrap();
         assert!(create_bdfs_job(&admission, &release, &options).is_err());
     }
